@@ -21,13 +21,24 @@ if ! xcode-select -p >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
   note "When it finishes, run this script again."; exit 1
 fi
 ok "git $(git --version | awk '{print $3}')"
+G=$(ls -d "$HOME"/.local/gh_*/bin 2>/dev/null | tail -1 || true)
+command -v gh >/dev/null 2>&1 || { [ -n "$G" ] && export PATH="$G:$PATH"; } || true
 if ! command -v gh >/dev/null 2>&1; then
   if command -v brew >/dev/null 2>&1; then note "Installing the GitHub CLI…"; brew install gh
   else
-    note "Install the GitHub CLI: download the macOS installer from https://cli.github.com, open it, then run this script again."
-    open "https://cli.github.com" 2>/dev/null || true; exit 1
+    # No Homebrew: put GitHub's own macOS build in ~/.local (no admin password needed).
+    note "Downloading the GitHub CLI from github.com/cli/cli…"
+    A=$([ "$(uname -m)" = arm64 ] && echo arm64 || echo amd64)
+    U=$(curl -fsS https://api.github.com/repos/cli/cli/releases/latest | grep -oE "https://[^\"]*macOS_(universal|$A)\.zip" | head -1 || true)
+    if [ -z "$U" ] || ! curl -fsSL "$U" -o /tmp/uplozo-gh.zip; then
+      note "Couldn't download it. Install it from https://cli.github.com, then run this script again."
+      open "https://cli.github.com" 2>/dev/null || true; exit 1
+    fi
+    mkdir -p "$HOME/.local" && unzip -oq /tmp/uplozo-gh.zip -d "$HOME/.local" && rm -f /tmp/uplozo-gh.zip
   fi
 fi
+G=$(ls -d "$HOME"/.local/gh_*/bin 2>/dev/null | tail -1 || true)
+command -v gh >/dev/null 2>&1 || { [ -n "$G" ] && export PATH="$G:$PATH"; } || true
 ok "GitHub CLI $(gh --version | head -1 | awk '{print $3}')"
 
 b "2/7  Sign in to GitHub"

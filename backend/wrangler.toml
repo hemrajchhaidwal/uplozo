@@ -3,14 +3,14 @@ name = "uplozo-api"
 main = "src/index.js"
 compatibility_date = "2026-11-07"
 
-# Serve at api.uplozo.globlly.com (needs globlly.com on Cloudflare DNS). Without that, delete these
-# two lines and use the workers.dev address Cloudflare gives you (build the extension with UPLOZO_API=that URL).
+# Serve at api.uplozo.globlly.com (needs globlly.com on Cloudflare DNS). The Deploy API workflow sets or removes
+# this line from the API_DOMAIN repository variable (empty: the free workers.dev address).
 routes = [{ pattern = "api.uplozo.globlly.com", custom_domain = true }]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "uplozo"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"   # filled in by the Deploy API workflow
 migrations_dir = "migrations"
 
 # 60 requests a minute per IP address (the address itself is never stored).
@@ -24,7 +24,7 @@ simple = { limit = 60, period = 60 }
 crons = ["17 * * * *"]
 
 [vars]
-GITHUB_REPO = "OWNER/uplozo"          # your private repo, e.g. "globlly/uplozo"
+GITHUB_REPO = "OWNER/uplozo"          # filled in by the Deploy API workflow
 GITHUB_API = "https://api.github.com"
 RULE_MIN_SUPPORT = "3"                # different people (on different days or devices) reporting the same limit
 RULE_WITHDRAW_BAD = "3"               # Undo / still rejected reports that take a community rule down

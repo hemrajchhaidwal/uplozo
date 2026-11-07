@@ -1,10 +1,15 @@
-# The Uplozo API (backend/) deploys itself when it changes: database migrations first, then the Worker.
+# The Uplozo API (backend/) deploys itself when it changes, and the first time by scripts/setup-cloudflare.sh:
+# create the database if needed, run migrations, deploy the Worker with its secrets, then check it answers.
+# Nothing to edit in wrangler.toml: the database ID, repo name and address are filled in here.
 name: Deploy API
 on:
   push:
     branches: [main]
-    paths: [backend/**, src/lib/telemetry.js]
+    paths: [backend/**, src/lib/telemetry.js, .github/workflows/deploy-api.yml]
   workflow_dispatch:
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
 jobs:
   deploy:
     if: ${{ vars.API_ENABLED == 'true' }}
@@ -14,13 +19,46 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # api.uplozo.globlly.com when globlly.com is on this Cloudflare account; empty = the free workers.dev address.
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: npm ci
       - run: node --test test/logic.test.mjs
+      - name: Database (created the first time) and settings
+        run: |
+          ID=$(npx wrangler d1 list --json | jq -r '.[] | select(.name == "uplozo") | .uuid' | head -1)
+          if [ -z "$ID" ]; then
+            npx wrangler d1 create uplozo
+            ID=$(npx wrangler d1 list --json | jq -r '.[] | select(.name == "uplozo") | .uuid' | head -1)
+          fi
+          [ -n "$ID" ] || { echo "::error::Couldn't create or find the D1 database 'uplozo'. Check the token has Account → D1 → Edit."; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
+          sed -i "s#^GITHUB_REPO = .*#GITHUB_REPO = \"$GITHUB_REPOSITORY\"#" wrangler.toml
+          if [ -n "$API_DOMAIN" ]; then sed -i "s#^routes = .*#routes = [{ pattern = \"$API_DOMAIN\", custom_domain = true }]#" wrangler.toml
+          else sed -i '/^routes = /d' wrangler.toml; fi
+          grep -E '^(database_id|GITHUB_REPO|routes)' wrangler.toml
       - run: npx wrangler d1 migrations apply uplozo --remote
-      - run: npx wrangler deploy
+      - name: Deploy the Worker with its secrets
+        env:
+          # The Worker opens and updates GitHub issues with the automation token.
+          GH_ISSUES_TOKEN: ${{ secrets.AUTOMATION_PAT }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          SALT: ${{ secrets.SALT }}
+        run: |
+          for v in GH_ISSUES_TOKEN ADMIN_TOKEN SALT; do [ -n "${!v}" ] || { echo "::error::Repository secret for $v is missing (run scripts/setup-cloudflare.sh)."; exit 1; }; done
+          umask 077; F=$(mktemp)
+          jq -n --arg g "$GH_ISSUES_TOKEN" --arg a "$ADMIN_TOKEN" --arg s "$SALT" '{GITHUB_TOKEN: $g, ADMIN_TOKEN: $a, SALT: $s}' > "$F"
+          npx wrangler deploy --secrets-file "$F" | tee deploy.log
+          rm -f "$F"
       - name: Health check
-        run: sleep 5 && curl -sf "${{ vars.API_URL || 'https://api.uplozo.globlly.com' }}/v1/health"
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          URL=${API_URL:-$(grep -oE 'https://uplozo-api\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)}
+          echo "Checking $URL"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do curl -sf "$URL/v1/health" && exit 0; sleep 10; done
+          echo "::error::$URL/v1/health didn't answer. A new custom domain can take a few minutes; run this workflow again."; exit 1

@@ -96,6 +96,10 @@ Without this token, the auto-fix workflow stops and comments on the issue. GitHu
 
 ### 3. The API on Cloudflare
 
+**Quick way:** from the source folder run `bash scripts/setup-cloudflare.sh`. You create one Cloudflare API token (the script says what to tick) and paste it; the script checks it, picks the address (`api.uplozo.globlly.com` if globlly.com is on your Cloudflare account, otherwise a free `uplozo-api.<name>.workers.dev`), stores the secrets and variables on GitHub, makes the admin and salt secrets (a copy of the admin token goes to your Keychain as `uplozo-admin-token`), and uploads the code. The **Deploy API** workflow then creates the database, runs the migrations and deploys the Worker with its secrets; the next release is built to report to that address. Moving to `api.uplozo.globlly.com` later: add globlly.com to Cloudflare, then run the script again.
+
+**By hand:**
+
 ```bash
 cd backend
 npm install
@@ -125,7 +129,7 @@ npm run deploy
 curl https://api.uplozo.globlly.com/v1/health      # → {"ok":true}
 ```
 
-If you're using the workers.dev address, put that address in the `curl` check above instead. Then go to the GitHub repo's Settings → Secrets and variables → Actions → **Variables** and add `UPLOZO_API` set to that address, so releases are built to report there.
+If you're using the workers.dev address, put that address in the `curl` check above instead. Then go to the GitHub repo's Settings → Secrets and variables → Actions → **Variables** and add `API_URL` set to that address, so releases are built to report there.
 
 To let GitHub deploy API changes by itself:
 

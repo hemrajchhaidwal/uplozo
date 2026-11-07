@@ -41,8 +41,9 @@ jobs:
         name: Test and build
         env:
           UPLOZO_VERSION: ${{ steps.v.outputs.version }}
-          # Leave the repository variable unset to use https://api.uplozo.globlly.com
-          UPLOZO_API: ${{ vars.UPLOZO_API }}
+          # The API address (repository variable API_URL, set by scripts/setup-cloudflare.sh).
+          # Unset: https://api.uplozo.globlly.com
+          UPLOZO_API: ${{ vars.API_URL }}
         run: |
           npm ci
           npx playwright install --with-deps chromium
