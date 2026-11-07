@@ -14,7 +14,7 @@ jobs:
   deploy:
     if: ${{ vars.API_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults: { run: { working-directory: backend } }
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -60,5 +60,6 @@ jobs:
         run: |
           URL=${API_URL:-$(grep -oE 'https://uplozo-api\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)}
           echo "Checking $URL"
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do curl -sf "$URL/v1/health" && exit 0; sleep 10; done
+          # A new custom domain needs a few minutes for its certificate: wait up to 8 minutes.
+          for i in $(seq 1 48); do curl -sf "$URL/v1/health" && exit 0; sleep 10; done
           echo "::error::$URL/v1/health didn't answer. A new custom domain can take a few minutes; run this workflow again."; exit 1

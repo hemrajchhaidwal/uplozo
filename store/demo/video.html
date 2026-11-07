@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Demo application form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap">
+<!-- Fictional application form used to record the landing-page clips (scripts/site-clips.mjs) with the real extension. -->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif; background: #E9EEEC; color: #14201E; overflow: hidden; }
+.win { position: absolute; inset: 22px 26px 0; display: flex; flex-direction: column; border-radius: 14px 14px 0 0; overflow: hidden; box-shadow: 0 10px 40px rgba(20, 40, 36, .12); }
+.bar { height: 44px; background: #DCE3E1; display: flex; align-items: center; gap: 8px; padding: 0 16px; flex: none; }
+.bar i { width: 12px; height: 12px; border-radius: 6px; background: #BCC7C4; display: block; }
+.bar span { margin-left: 16px; background: #fff; border-radius: 9px; height: 28px; flex: 1; max-width: 640px; font-size: 14px; color: #4B5B58; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+.page { flex: 1; background: #fff; display: flex; }
+.side { width: 230px; flex: none; background: #F6F8F7; border-right: 1px solid #E1E8E6; padding: 26px 22px; font-size: 14px; color: #4B5B58; display: flex; flex-direction: column; gap: 14px; }
+.side b { color: #14201E; font-size: 15px; }
+.side .st { display: flex; gap: 10px; align-items: center; } .side .st i { width: 22px; height: 22px; border-radius: 11px; border: 2px solid #C3CCCA; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; font-weight: 700; }
+.side .st.done i { background: #2E7D6F; border-color: #2E7D6F; color: #fff; } .side .st.now { color: #14201E; font-weight: 600; } .side .st.now i { border-color: #2E7D6F; color: #2E7D6F; }
+.main { flex: 1; padding: 30px 40px; }
+h2 { margin: 0 0 4px; font-size: 26px; } .sub { color: #4B5B58; margin: 0 0 22px; font-size: 15px; }
+.f { border: 1px solid #D9E2E0; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; width: 500px; background: #fff; }
+.f label { font-weight: 600; display: block; font-size: 16px; } .f small { color: #4B5B58; display: block; margin: 3px 0 10px; font-size: 14px; }
+.f input { font-size: 15px; }
+.ok { color: #17673F; font-size: 14px; font-weight: 600; margin-top: 8px; display: none; } .bad { color: #B42318; font-size: 14px; font-weight: 600; margin-top: 8px; }
+/* Pointer and the file being picked: drawn on top of everything (top layer), since a real file dialog can't be recorded. */
+#cur { position: fixed; inset: auto; left: 0; top: 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: 28px; height: 28px; transition: transform .7s cubic-bezier(.45, 0, .2, 1); pointer-events: none; }
+#cur svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+#cur .ring { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #F2A93B; opacity: 0; }
+#cur.click .ring { animation: ring .45s ease-out; }
+@keyframes ring { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.6); } }
+#chip { position: fixed; inset: auto; margin: 0; padding: 10px 14px; border: 0; left: 0; top: 0; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(20, 40, 36, .22); display: flex; gap: 12px; align-items: center; font-size: 15px; transition: transform .8s cubic-bezier(.45, 0, .2, 1), opacity .35s; overflow: visible; }
+#chip:not(:popover-open) { display: none; }
+#chip .ic { width: 40px; height: 48px; border-radius: 7px; background: #E4E9E8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #4B5B58; }
+#chip b { display: block; } #chip span { color: #4B5B58; font-size: 14px; }
+/* Captions and title cards for the demo video, in the top layer above Uplozo's card. */
+#cap { position: fixed; inset: auto; left: 52px; bottom: 30px; margin: 0; max-width: 610px; padding: 14px 22px; border: 0; border-radius: 14px; background: rgba(16, 32, 29, .93); color: #fff; font: 600 24px/1.35 Poppins, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#cap:not(:popover-open) { display: none; }
+#cap b { color: #F6B653; font-weight: 600; }
+#cap.in { animation: capin .35s ease-out; }
+@keyframes capin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#title { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; background: #fff; color: #10201D; font-family: Poppins, system-ui, sans-serif; }
+#title:not(:popover-open) { display: none; }
+#title .in { height: 100%; }
+.f { transition: box-shadow .3s; } .f.hl { box-shadow: 0 0 0 3px #F6B653, 0 0 0 9px rgba(246, 182, 83, .25); }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><i></i><i></i><i></i><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4B5B58" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>apply.example-board.test/application</span></div>
+  <div class="page"><div class="side" id="side"></div><div class="main" id="main"></div></div>
+</div>
+<div id="cur" popover="manual"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M3 2l19 15-8.5 1.2L18 27l-4 1.8-4.4-9L3 25z" fill="#14201E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div class="ring"></div></div>
+<div id="cap" popover="manual"></div>
+<div id="title" popover="manual"><div class="in" id="titleIn"></div></div>
+<div id="chip" popover="manual"><div class="ic" id="chipType">JPG</div><div><b id="chipName"></b><span id="chipSize"></span></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') || 'en';
+const T = {
+  en: { title: 'Upload documents', sub: 'Applicant: demo · Application no. DEMO-2026-0417', steps: ['Personal details', 'Education', 'Upload documents', 'Review and pay'], app: 'Online application (demo)',
+    photo: ['Photograph', 'JPG only · 20 KB to 50 KB · 200 × 230 pixels'], sig: ['Signature', 'JPG only · 10 KB to 20 KB · 140 × 60 pixels'],
+    marks: ['Marksheet', 'PDF · maximum 5 pages · under 500 KB'], id: ['Identity proof', 'Upload a clear scan'], err: 'File size must be between 20 KB and 50 KB.' },
+  hi: { title: 'दस्तावेज़ अपलोड करें', sub: 'आवेदक: डेमो · आवेदन संख्या DEMO-2026-0417', steps: ['व्यक्तिगत विवरण', 'शिक्षा', 'दस्तावेज़ अपलोड', 'जाँच और भुगतान'], app: 'ऑनलाइन आवेदन (डेमो)',
+    photo: ['फ़ोटो', 'केवल JPG · 20 KB से 50 KB के बीच · 200 × 230 पिक्सेल'], sig: ['हस्ताक्षर', 'केवल JPG · 10 KB से 20 KB · 140 × 60 पिक्सेल'],
+    marks: ['अंकतालिका', 'PDF · ज़्यादा से ज़्यादा 5 पेज · 500 KB से कम'], id: ['पहचान पत्र', 'साफ़ स्कैन अपलोड करें'], err: 'फ़ाइल का साइज़ 20 KB से 50 KB के बीच होना चाहिए।' },
+}[lang];
+document.documentElement.lang = lang;
+document.getElementById('side').innerHTML = '<b>' + T.app + '</b>' + T.steps.map((s, i) => '<div class="st' + (i < 2 ? ' done' : i === 2 ? ' now' : '') + '"><i>' + (i < 2 ? '✓' : i + 1) + '</i>' + s + '</div>').join('');
+const fields = (q.get('fields') || 'photo,sig').split(',');
+document.getElementById('main').innerHTML = '<h2>' + T.title + '</h2><p class="sub">' + T.sub + '</p>' + fields.map((k) => '<div class="f"><label for="' + k + '">' + T[k][0] + '</label><small>' + T[k][1] + '</small><input type="file" id="' + k + '"' + (k === 'marks' ? ' accept=".pdf"' : '') + '><div class="ok" id="ok-' + k + '"></div></div>').join('');
+window.__got = {};
+for (const k of fields) document.getElementById(k).addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return; window.__got[k] = { name: f.name, kb: Math.round(f.size / 1024), type: f.type };
+  const el = document.getElementById('ok-' + k);
+  // Like a real portal's server check: the identity field rejects anything outside 20–50 KB after upload.
+  if (k === 'id' && (f.size > 50 * 1024 || f.size < 20 * 1024)) { el.className = 'bad'; el.style.display = 'block'; el.textContent = T.err; return; }
+  el.className = 'ok'; el.style.display = 'block'; el.textContent = '✓ ' + f.name + ' · ' + Math.round(f.size / 1024) + ' KB';
+});
+
+// ---- helpers the recorder calls ----
+const cur = document.getElementById('cur'), chip = document.getElementById('chip');
+const capRoot = document.getElementById('cap').attachShadow({ mode: 'closed' });
+const titleRoot = document.getElementById('titleIn').attachShadow({ mode: 'closed' });
+const TITLE_CSS = '<style>.in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;animation:capin .5s ease-out}@keyframes capin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.lg{display:flex;align-items:center;gap:14px;font-weight:700;font-size:40px}h1{margin:0;font-size:50px;line-height:1.15;font-weight:700;max-width:900px;letter-spacing:-.5px}p{margin:0;font-size:24px;color:#4A5B57}.pill{font-size:20px;font-weight:600;color:#0B6E63;background:#E3F2EF;padding:10px 20px;border-radius:999px}</style>';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const raise = (el) => { try { el.hidePopover(); } catch {} el.showPopover(); };
+let pos = { x: 1000, y: 640 };
+cur.style.transform = `translate(${pos.x}px, ${pos.y}px)`; raise(cur);
+window.demo = {
+  async move(x, y, ms = 700) { cur.style.transitionDuration = ms + 'ms'; raise(cur); pos = { x, y }; cur.style.transform = `translate(${x}px, ${y}px)`; await sleep(ms + 60); },
+  async click() { cur.classList.remove('click'); void cur.offsetWidth; cur.classList.add('click'); await sleep(260); },
+  // Moves to the field's "Choose file" button, clicks, and shows the picked file flying into the field.
+  async pick(id, name, size, type) {
+    const r = document.getElementById(id).getBoundingClientRect();
+    await demo.move(r.left + 48, r.top + r.height / 2 - 4);
+    await demo.click();
+    document.getElementById('chipName').textContent = name; document.getElementById('chipSize').textContent = size; document.getElementById('chipType').textContent = type;
+    chip.style.transition = 'none'; chip.style.opacity = '0'; chip.style.transform = `translate(${r.left + 380}px, ${r.top + 110}px) scale(.96)`; raise(chip); raise(cur);
+    void chip.offsetWidth; chip.style.transition = '';
+    chip.style.opacity = '1'; await sleep(900);
+    chip.style.transform = `translate(${r.left + 10}px, ${r.top - 8}px) scale(.8)`; await sleep(650);
+    chip.style.opacity = '0'; await sleep(300); chip.hidePopover();
+    document.getElementById('chipName').textContent = ''; document.getElementById('chipSize').textContent = '';
+  },
+  // Captions and title cards live in closed shadow roots: the extension never reads them as the site's own messages.
+  caption(html) { const c = document.getElementById('cap'); if (!html) { c.hidePopover(); capRoot.innerHTML = ''; return; } capRoot.innerHTML = '<style>b{color:#F6B653;font-weight:600}</style>' + html; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); raise(c); raise(cur); },
+  highlight(id) { document.querySelectorAll('.f').forEach((f) => f.classList.remove('hl')); if (id) document.getElementById(id).closest('.f').classList.add('hl'); },
+  title(html) { const t = document.getElementById('title'); if (!html) { t.hidePopover(); titleRoot.innerHTML = ''; return; } titleRoot.innerHTML = TITLE_CSS + '<div class="in">' + html + '</div>'; raise(t); },
+  logo: '<svg width="56" height="56" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0B6E63"/><path d="M11.5 22v6.5h17V22" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 24.5V11.5M15 16.5l5-5 5 5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.5" cy="10.5" r="3.6" fill="#F2A93B"/></svg>',
+  // Point at an element inside Uplozo's card (or the page) and click it.
+  async at(el, clickIt = true) { const r = el.getBoundingClientRect(); await demo.move(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2 - 4, 600); if (clickIt) await demo.click(); },
+};
+</script>
+</body></html>

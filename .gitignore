@@ -12,3 +12,4 @@ backend/.wrangler/
 backend/.wrangler-test/
 backend/.dev.vars
 .dev.vars
+.wrangler/

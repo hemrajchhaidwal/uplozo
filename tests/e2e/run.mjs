@@ -313,6 +313,27 @@ await check('site alert(): "should be less than 30 KB" pop-up is read, Uplozo re
   return r;
 });
 
+await check('a site restyling the field after a pick is not a rejection: no second fix from the help text', async () => {
+  const cp = await ctx.newPage();
+  await cp.goto('http://localhost:8123/classes.html'); await cp.waitForTimeout(400);
+  await cp.setInputFiles('#styled', join(FIX, 'medium-photo.jpg'));
+  await cp.locator('uplozo-card .card').getByText('Fixed for this field').waitFor({ timeout: 20000 });
+  await cp.waitForTimeout(2500);
+  const r = await cp.evaluate(() => ({ changes: window.__changes.styled, got: window.__results.styled, siteError: !!document.querySelector('uplozo-card')?.shadowRoot?.textContent.includes('From the site\u2019s error') }));
+  await cp.close();
+  if (r.changes !== 1 || r.siteError) throw new Error('fixed again after a class change: ' + JSON.stringify(r));
+  return r;
+});
+
+await check('an error message the site reveals by changing a class is still read, and Uplozo retries', async () => {
+  const cp = await ctx.newPage();
+  await cp.goto('http://localhost:8123/classes.html'); await cp.waitForTimeout(400);
+  await cp.setInputFiles('#reveal', join(FIX, 'medium-photo.jpg'));
+  const r = await cp.waitForFunction(() => window.__results.reveal && window.__results.reveal.accepted, null, { timeout: 30000 }).then(() => cp.evaluate(() => window.__results.reveal));
+  await cp.close();
+  return r;
+});
+
 await check('vague site error with no limits: Uplozo says so instead of guessing', async () => {
   await ep.setInputFiles('#vague', join(FIX, 'medium-photo.jpg'));
   await ecard.getByText('The site didn\u2019t accept the file').waitFor({ timeout: 10000 });

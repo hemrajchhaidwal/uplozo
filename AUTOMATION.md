@@ -137,6 +137,13 @@ To let GitHub deploy API changes by itself:
 2. Add two repo secrets: `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` (shown in the Cloudflare dashboard's right sidebar).
 3. Add two repo variables: `API_ENABLED` = `true`, and `API_URL` = your API address.
 
+### Landing page (uplozo.globlly.com)
+
+`site/` is the website: the landing page (simple English, light theme, with the 1-minute demo video), the privacy policy at `/privacy` (the address the store listing uses) and a 404 page. The **Deploy site** workflow publishes it with the same Cloudflare token whenever `site/` changes: at `uplozo.globlly.com` when the API is on `api.uplozo.globlly.com`, otherwise on a free `uplozo-site.<name>.workers.dev` address (or set the repository variable `SITE_DOMAIN`). If `uplozo.globlly.com` already has a DNS record in Cloudflare, delete it first.
+
+- **After the store listing is live:** add the repository variable `CWS_EXTENSION_ID` (the 32-letter ID) and run **Deploy site**. Every "Coming soon" button becomes "Add to Chrome".
+- **Demo video** `site/media/uplozo-demo.mp4` and the card pictures are real recordings of the extension on a fictional form (`store/demo/video.html`), with captions and a voiceover (one file per line in `store/demo/voice/`, made free and offline by `scripts/voice-lines.py`). To re-record after the cards change: `node build.mjs --test && node scripts/demo-video.mjs`. To change what the narrator says, edit `VOICE` in `scripts/demo-video.mjs`, run `python3 scripts/voice-lines.py`, then record again.
+
 ### 4. Chrome Web Store publishing (after your first manual submission)
 
 The very first upload and the store listing must be done by hand in the Developer Dashboard (see `store/LISTING.md`). After that, publishing can be automated:

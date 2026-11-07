@@ -1,0 +1,53 @@
+# The landing page (site/) deploys itself when it changes: uplozo.globlly.com, with the privacy policy at /privacy.
+# Uses the same Cloudflare token as the API. Once the Chrome Web Store listing exists, set the repository variable
+# CWS_EXTENSION_ID and run this workflow: every "Coming soon" button becomes "Add to Chrome".
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/deploy-site.yml]
+  workflow_dispatch:
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ vars.API_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # uplozo.globlly.com when the API runs on api.uplozo.globlly.com; empty = the free workers.dev address.
+      SITE_DOMAIN: ${{ vars.SITE_DOMAIN || (vars.API_DOMAIN && 'uplozo.globlly.com') || '' }}
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+        working-directory: backend
+      - name: Settings (domain, store link)
+        working-directory: site
+        run: |
+          if [ -n "$SITE_DOMAIN" ]; then sed -i "s#^routes = .*#routes = [{ pattern = \"$SITE_DOMAIN\", custom_domain = true }]#" wrangler.toml
+          else sed -i '/^routes = /d' wrangler.toml; fi
+          if [ -n "$CWS_EXTENSION_ID" ]; then
+            echo "$CWS_EXTENSION_ID" | grep -Eq '^[a-p]{32}$' || { echo "::error::CWS_EXTENSION_ID should be the 32-letter ID from the store listing."; exit 1; }
+            sed -i "s#__CWS_URL__#https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID#" app.js
+          fi
+          grep -E '^routes' wrangler.toml || echo "(workers.dev address)"; grep -o "STORE_URL = '[^']*'" app.js
+      - name: Deploy
+        working-directory: site
+        run: ../backend/node_modules/.bin/wrangler deploy | tee deploy.log
+      - name: Check
+        working-directory: site
+        run: |
+          URL=${SITE_DOMAIN:+https://$SITE_DOMAIN}; URL=${URL:-$(grep -oE 'https://uplozo-site\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)}
+          echo "Checking $URL and $URL/privacy/"
+          # A new custom domain needs a few minutes for its certificate: wait up to 8 minutes.
+          for i in $(seq 1 48); do
+            if curl -sf "$URL/" | grep -q 'Uplozo' && curl -sf "$URL/privacy/" | grep -qi 'privacy'; then echo "Live: $URL"; exit 0; fi; sleep 10
+          done
+          echo "::error::$URL didn't answer. If uplozo.globlly.com already has a DNS record in Cloudflare, delete it and run this workflow again."; exit 1

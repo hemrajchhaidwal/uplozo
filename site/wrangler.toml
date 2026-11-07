@@ -1,0 +1,10 @@
+# The landing page and privacy policy at uplozo.globlly.com, served as static files by Cloudflare.
+# Deployed by .github/workflows/deploy-site.yml; the custom-domain line below is set or removed there.
+name = "uplozo-site"
+compatibility_date = "2026-11-07"
+routes = [{ pattern = "uplozo.globlly.com", custom_domain = true }]
+
+[assets]
+directory = "."
+html_handling = "auto-trailing-slash"   # /privacy serves privacy/index.html
+not_found_handling = "404-page"

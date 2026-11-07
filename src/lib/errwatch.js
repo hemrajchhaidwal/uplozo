@@ -59,18 +59,25 @@ export function watchForRejection(field, onError, ms = 6000) {
   };
 
   // Text the site writes (or re-writes) after the pick counts, even if the same message was already showing.
+  // A class, style or text change on an ordinary element (a site marking the field "has-file" or "was-validated")
+  // only counts for lines that weren't showing before the pick; otherwise the field's own help text
+  // ("JPG only, 20 KB to 50 KB") would be read as a rejection. Error boxes themselves always count when re-shown.
   const fresh = new Set();
-  const consider = (node) => {
+  const consider = (node, added) => {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || !visible(el)) return;
-    const inScope = scope.contains(el) || (el.closest && el.closest(ALERTISH));
-    if (!inScope) return;
-    for (const l of lines(el.innerText || el.textContent)) if (looksLikeLimitError(l)) fresh.add(l);
+    const alertish = !!(el.closest && el.closest(ALERTISH));
+    if (!scope.contains(el) && !alertish) return;
+    for (const l of lines(el.innerText || el.textContent)) {
+      if (!looksLikeLimitError(l)) continue;
+      if (!added && !alertish && before.has(l)) continue;
+      fresh.add(l);
+    }
   };
   const mo = new MutationObserver((records) => {
     for (const r of records) {
-      if (r.type === 'childList') r.addedNodes.forEach(consider);
-      else consider(r.target);
+      if (r.type === 'childList') r.addedNodes.forEach((n) => consider(n, true));
+      else consider(r.target, false);
     }
     clearTimeout(debounce);
     debounce = setTimeout(() => { if (fresh.size) return finish([...fresh][0]); scan(); }, 120);
