@@ -40,14 +40,16 @@ jobs:
           grep -E '^routes' wrangler.toml || echo "(workers.dev address)"; grep -o "STORE_URL = '[^']*'" app.js
       - name: Deploy
         working-directory: site
-        run: ../backend/node_modules/.bin/wrangler deploy | tee deploy.log
+        run: |
+          set -o pipefail
+          ../backend/node_modules/.bin/wrangler deploy | tee "$RUNNER_TEMP/deploy.log"
       - name: Check
         working-directory: site
         run: |
-          URL=${SITE_DOMAIN:+https://$SITE_DOMAIN}; URL=${URL:-$(grep -oE 'https://uplozo-site\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)}
+          URL=${SITE_DOMAIN:+https://$SITE_DOMAIN}; URL=${URL:-$(grep -oE 'https://uplozo-site\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)}
           echo "Checking $URL and $URL/privacy/"
           # A new custom domain needs a few minutes for its certificate: wait up to 8 minutes.
           for i in $(seq 1 48); do
-            if curl -sf "$URL/" | grep -q 'Uplozo' && curl -sf "$URL/privacy/" | grep -qi 'privacy'; then echo "Live: $URL"; exit 0; fi; sleep 10
+            if curl -sf "$URL/" | grep -q 'uplozo-demo.mp4' && curl -sf "$URL/privacy/" | grep -qi 'privacy'; then echo "Live: $URL"; exit 0; fi; sleep 10
           done
           echo "::error::$URL didn't answer. If uplozo.globlly.com already has a DNS record in Cloudflare, delete it and run this workflow again."; exit 1

@@ -52,13 +52,14 @@ jobs:
           for v in GH_ISSUES_TOKEN ADMIN_TOKEN SALT; do [ -n "${!v}" ] || { echo "::error::Repository secret for $v is missing (run scripts/setup-cloudflare.sh)."; exit 1; }; done
           umask 077; F=$(mktemp)
           jq -n --arg g "$GH_ISSUES_TOKEN" --arg a "$ADMIN_TOKEN" --arg s "$SALT" '{GITHUB_TOKEN: $g, ADMIN_TOKEN: $a, SALT: $s}' > "$F"
-          npx wrangler deploy --secrets-file "$F" | tee deploy.log
+          set -o pipefail
+          npx wrangler deploy --secrets-file "$F" | tee "$RUNNER_TEMP/deploy.log"
           rm -f "$F"
       - name: Health check
         env:
           API_URL: ${{ vars.API_URL }}
         run: |
-          URL=${API_URL:-$(grep -oE 'https://uplozo-api\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)}
+          URL=${API_URL:-$(grep -oE 'https://uplozo-api\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)}
           echo "Checking $URL"
           # A new custom domain needs a few minutes for its certificate: wait up to 8 minutes.
           for i in $(seq 1 48); do curl -sf "$URL/v1/health" && exit 0; sleep 10; done
