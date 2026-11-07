@@ -47,10 +47,19 @@ jobs:
             echo "::notice::The store already has $STORE_MAX (submitted or published), which is the same as or newer than $V. Nothing uploaded."
             echo "SKIPPED_STORE=1" >> "$GITHUB_ENV"; exit 0
           fi
+          # Something waiting in review whose version we can't read: leave it alone rather than risk cancelling it.
+          IN_REVIEW=$(jq -r '[.submittedItemRevisionStatus.state? // empty] | map(select(. != "PUBLISHED" and . != "REJECTED" and . != "CANCELLED")) | length' status-before.json 2>/dev/null || echo 0)
+          if [ -z "$STORE_MAX" ] && { [ "${IN_REVIEW:-0}" != 0 ] || grep -q 'PENDING_REVIEW\|IN_REVIEW' status-before.json; }; then
+            echo "::notice::The store has a submission in review and its version couldn't be read. Nothing uploaded; upload $V by hand after that review ends."
+            echo "SKIPPED_STORE=1" >> "$GITHUB_ENV"; exit 0
+          fi
           upload() { curl -s -o upload.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -X POST -T uplozo-extension.zip "$UPLOAD"; }
           CODE=$(upload); cat upload.json; echo
+          if [ "${CODE:0:1}" != "2" ] && [ -z "$STORE_MAX" ]; then
+            echo "::error::Upload refused ($CODE) and the store's current version is unknown, so nothing was cancelled. See upload.json above."; exit 1
+          fi
           if [ "${CODE:0:1}" != "2" ]; then
-            # Usually an older update still in review: cancel that submission (this version replaces it), then retry once.
+            # An OLDER version ($STORE_MAX) is still in review: cancel that submission (this one replaces it), then retry once.
             echo "Upload refused ($CODE). Cancelling the pending submission and retrying."
             curl -s -H "Authorization: Bearer $TOKEN" -X POST "$ITEM:cancelSubmission"; echo
             sleep 10
