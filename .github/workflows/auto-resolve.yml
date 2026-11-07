@@ -17,7 +17,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       ((github.event.label.name == 'auto-fix' || github.event.label.name == 'triage') && github.event.issue.state == 'open')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: a new runner image must not change test results without a code change
     timeout-minutes: 60
     permissions: { contents: write, pull-requests: write, issues: write, id-token: write }
     env:
