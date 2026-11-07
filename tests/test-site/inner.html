@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Embedded form</title></head>
+<body style="font-family:system-ui;margin:12px">
+<label for="f">Photograph: JPG only, 20 KB to 50 KB</label><br><input type="file" id="f">
+<p id="out"></p>
+<script>window.__got = null; document.getElementById('f').addEventListener('change', (e) => { const f = e.target.files[0]; window.__got = f ? { name: f.name, kb: +(f.size / 1024).toFixed(1), type: f.type } : null; });</script>
+</body></html>

@@ -1,0 +1,76 @@
+# Every merge to main that changes the extension: test, pick the next version (last tag + 1), build all zips
+# with that version, tag, and make a PRE-release. Nothing is published yet: the scheduled live Chrome test
+# (tests/live/CHECKLIST.md) tests the NEWEST pre-release in the owner's Chrome and, if it passes, starts Publish.
+# Pull requests never touch the version number or CHANGELOG.md; they add a note in changes/ instead.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [src/**, build.mjs, package.json, package-lock.json, changes/**]
+  workflow_dispatch:
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write, issues: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Pick the next version
+        id: v
+        run: |
+          if [ -n "$(git tag --points-at HEAD 'v*')" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "This commit is already released."; exit 0; fi
+          BASE=$(node -p "require('./src/static/manifest.json').version")
+          LAST=$(git tag -l 'v*' | sed 's/^v//' | sort -V | tail -1)
+          if [ -z "$LAST" ]; then V="$BASE"
+          else
+            NEXT=$(echo "$LAST" | awk -F. '{print $1"."$2"."$3+1}')
+            # A higher base version in the manifest (a deliberate minor/major bump) wins.
+            V=$(printf '%s\n%s\n' "$NEXT" "$BASE" | sort -V | tail -1)
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"; echo "last=$LAST" >> "$GITHUB_OUTPUT"; echo "Next version: $V (last: ${LAST:-none})"
+      - if: steps.v.outputs.skip != '1'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.v.outputs.skip != '1'
+        name: Test and build
+        env:
+          UPLOZO_VERSION: ${{ steps.v.outputs.version }}
+          # Leave the repository variable unset to use https://api.uplozo.globlly.com
+          UPLOZO_API: ${{ vars.UPLOZO_API }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          node build.mjs --test && npm test && npm run e2e
+          npm run package && npm run package:ask && npm run package:dev
+          for z in uplozo-extension uplozo-extension-ask-per-site uplozo-dev; do unzip -p $z.zip manifest.json | grep -q "\"version\": \"$UPLOZO_VERSION\"" || { echo "$z.zip has the wrong version"; exit 1; }; done
+      - if: steps.v.outputs.skip != '1'
+        name: Release notes from changes/
+        run: |
+          LAST=${{ steps.v.outputs.last }}
+          RANGE=${LAST:+v$LAST..}HEAD
+          FILES=$(git diff --name-only --diff-filter=A $RANGE -- changes/ | grep -v README.md || true)
+          { for f in $FILES; do sed 's/^/- /' "$f"; done
+            echo; echo "Commits:"; git log --no-merges --format='- %s' $RANGE | head -40; } > notes.md
+          cat notes.md
+      - if: steps.v.outputs.skip != '1'
+        name: Tag, pre-release, replace older waiting releases, ask for the live test
+        run: |
+          V=${{ steps.v.outputs.version }}
+          git tag "v$V" && git push origin "v$V"
+          gh label create live-test-pending --force
+          # Only the newest version gets tested and published: older waiting ones are replaced.
+          for N in $(gh issue list --label live-test-pending --state open --json number -q '.[].number'); do
+            OLD=$(gh issue view "$N" --json title -q .title | grep -o 'v[0-9.]*' | head -1)
+            gh issue close "$N" --comment "Replaced by v$V, which includes these changes. Only the newest version is tested and published."
+            [ -n "$OLD" ] && gh release edit "$OLD" --title "Uplozo ${OLD#v} (replaced by v$V)" || true
+          done
+          gh release create "v$V" uplozo-extension.zip uplozo-extension-ask-per-site.zip uplozo-dev.zip --prerelease \
+            --title "Uplozo $V (waiting for live test)" --notes-file notes.md
+          gh issue create --label live-test-pending --title "[release] v$V: waiting for live Chrome test" \
+            --body "The scheduled live test will load \`uplozo-dev.zip\` from this release into the owner's Chrome, run tests/live/CHECKLIST.md, and start the Publish workflow if everything passes. To skip the test, run the Publish workflow by hand with tag v$V."

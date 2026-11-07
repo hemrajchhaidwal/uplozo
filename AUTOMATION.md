@@ -1,0 +1,268 @@
+# Uplozo automation: error tracking, feedback and automatic fixes
+
+How problems find their own way to a fix, and the one-time setup (about an hour).
+
+```
+ Users' browsers                    Cloudflare (backend/)                 GitHub (private repo)
+ ───────────────                    ─────────────────────                 ─────────────────────
+ error reports ─────────────┐       POST /v1/events ──► D1 database
+ "Not right?" / Report ─────┼─────► POST /v1/feedback       │
+ site limits (opt-in) ──────┘                               │ hourly job
+                                                            ├─► opens issue "auto-fix" ──► Claude Code reproduces,
+                                                            │   (bugs, 2+ people)          fixes, runs all tests,
+                                                            │                              opens a pull request
+                                                            ├─► opens issue "triage" ────► Claude Code decides:
+                                                            │   (written reports)          fix / rule / reply
+                                                            ├─► publishes community rules ◄─ 3+ people agree
+ GET /v1/rules  ◄───────────────────────────────────────────┤   withdraws them ◄─ 3+ people undo
+ (every install, every 6 h)                                 └─► reopens issues if a fixed bug comes back
+
+ You: merge the pull request ──► CI passes ──► Release: tag + PRE-release (not published yet)
+ Scheduled live test on your Mac ──► Claude in Chrome runs tests/live/CHECKLIST.md on the DEV copy
+   PASS ──► Publish workflow ──► Chrome Web Store        FAIL ──► not published, new auto-fix issue
+```
+
+## What happens on its own, and what needs you
+
+| Problem | Resolved by | Your part |
+|---|---|---|
+| A site's limits are missing or wrong (the most common case) | Community rules: published when 3 different people's sites state the same limit, live for everyone within about 6 hours, no new version needed | Nothing |
+| A community rule turns out wrong | Withdrawn automatically after 3 people undo it or the site still rejects; an issue tells you | Nothing |
+| A bug (crash, broken file) hit by 2+ people | Issue labeled `auto-fix` → Claude Code writes a failing test, fixes it, all tests run → pull request | Review and merge (one click) |
+| A user's written report | Issue labeled `triage` → Claude Code fixes it, suggests a rule, or drafts a reply | Merge, add the rule, or send the reply |
+| A fixed bug comes back in a newer version | The issue reopens with `regression` and `auto-fix` | Same as a bug |
+| A release | Merging a version bump → tests → **pre-release** → live test in your Chrome (Claude in Chrome) → publish only if it passes | Keep your Mac on with Chrome and Claude open around 4:15 PM or 11:15 PM; Chrome still reviews each update |
+
+Code never ships without your merge. That's deliberate: one bad automatic change could break uploads for every user.
+
+---
+
+## Setup
+
+You need: the source (`uplozo-source.zip`), a GitHub account, a Cloudflare account (free), your Claude Max subscription, and the Chrome Web Store developer account.
+
+### 1. Private GitHub repository
+
+**Quick way (steps 1 and 2 together):** unzip the source, then in Terminal from that folder run `bash scripts/setup-github.sh`. It installs the GitHub CLI if needed, signs you in, creates the private repo `uplozo`, uploads the code, adds the labels, asks you to paste the two tokens below (they go straight to GitHub), opens the Claude app install page, waits for the first test run and protects `main` (GitHub's paid plans only; on the free plan, merge only pull requests with a green tick). Safe to run again.
+
+**By hand,** on your Mac, in Terminal:
+
+```bash
+cd ~/Documents && unzip uplozo-source.zip -d uplozo && cd uplozo
+git init -b main && git add . && git commit -m "Uplozo 0.6.0"
+```
+
+On github.com, click **New repository**. Name it `uplozo`, choose **Private**, and don't add any files. Then run:
+
+```bash
+git remote add origin https://github.com/YOUR-ACCOUNT/uplozo.git
+git push -u origin main
+```
+
+Create the labels the automation uses. With the GitHub CLI (`brew install gh`, then `gh auth login`):
+
+```bash
+for l in auto-fix triage auto-report improve feedback rules regression; do gh label create "$l" --force; done
+```
+
+**Protect `main`:**
+
+1. Go to Settings → Branches → **Add rule** for `main`.
+2. Tick **Require status checks to pass**.
+3. Choose the check `test`. It appears after CI has run once.
+
+### 2. Claude Code for automatic fixes
+
+1. Install Claude Code if you haven't: `npm install -g @anthropic-ai/claude-code`.
+2. Install the Claude GitHub app on the repo. Either run `claude` in the repo folder and type `/install-github-app`, or install it from github.com/apps/claude.
+3. Create a token from your Max subscription with `claude setup-token`.
+4. In the repo, add it under Settings → Secrets and variables → Actions → **New repository secret**, named `CLAUDE_CODE_OAUTH_TOKEN`.
+
+Automatic fixes use your Claude subscription's usage. If the app installer opens its own workflow pull request, you can close it; `.github/workflows/auto-resolve.yml` is already set up.
+
+**Required:** add a fine-grained personal access token as the secret `AUTOMATION_PAT`.
+- Create it at github.com → Settings → Developer settings → Fine-grained tokens.
+- Repository: `uplozo` only.
+- Permissions: Contents, Issues and Pull requests set to Read and write.
+
+Without this token, the auto-fix workflow stops and comments on the issue. GitHub doesn't run CI on pull requests opened with its built-in token, so with `main` protected they could never be merged.
+
+### How versions and change notes work
+
+- Pull requests never change the version number or CHANGELOG.md. Each one adds a small note in `changes/` (see `changes/README.md`), so open pull requests never clash.
+- Every merge that changes the extension makes the Release workflow pick the next version itself (the last tag + 1). It builds all zips with that version, tags it, and creates a **pre-release** with the notes.
+- Only the **newest** pre-release is tested and published. Older ones waiting are closed as "replaced", because the newer one includes their changes. The Chrome Web Store allows only one update in review at a time; Publish cancels an older submission still in review before uploading.
+- To jump to a new minor version (0.7.0), raise the version in `src/static/manifest.json` once. The next release uses it.
+
+### 3. The API on Cloudflare
+
+```bash
+cd backend
+npm install
+npx wrangler login                       # opens the browser
+npx wrangler d1 create uplozo            # copy the database_id it prints
+```
+
+Edit `backend/wrangler.toml`:
+
+- Set `database_id` to the value printed above.
+- Set `GITHUB_REPO = "YOUR-ACCOUNT/uplozo"`.
+- **Domain:** `api.uplozo.globlly.com` works only if globlly.com's DNS is managed by Cloudflare. If it isn't, either move the DNS to Cloudflare (free; Cloudflare shows the steps when you add the site) or delete the `routes = ...` line. Without that line, the API runs at the free `uplozo-api.<your-name>.workers.dev` address.
+
+Create the secrets:
+
+```bash
+npx wrangler secret put GITHUB_TOKEN    # fine-grained token: repository uplozo, Issues = Read and write
+npx wrangler secret put ADMIN_TOKEN     # paste the output of: openssl rand -hex 32
+npx wrangler secret put SALT            # paste another: openssl rand -hex 32
+```
+
+Create the tables and go live:
+
+```bash
+npm run db:migrate
+npm run deploy
+curl https://api.uplozo.globlly.com/v1/health      # → {"ok":true}
+```
+
+If you're using the workers.dev address, put that address in the `curl` check above instead. Then go to the GitHub repo's Settings → Secrets and variables → Actions → **Variables** and add `UPLOZO_API` set to that address, so releases are built to report there.
+
+To let GitHub deploy API changes by itself:
+
+1. Create a Cloudflare API token using the template **Edit Cloudflare Workers**, and add **Account → D1 → Edit**.
+2. Add two repo secrets: `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` (shown in the Cloudflare dashboard's right sidebar).
+3. Add two repo variables: `API_ENABLED` = `true`, and `API_URL` = your API address.
+
+### 4. Chrome Web Store publishing (after your first manual submission)
+
+The very first upload and the store listing must be done by hand in the Developer Dashboard (see `store/LISTING.md`). After that, publishing can be automated:
+
+1. In Google Cloud Console, create a project, then go to APIs & Services → enable **Chrome Web Store API**.
+2. Set up the OAuth consent screen as External, and add yourself as a test user.
+3. Go to Credentials → **Create OAuth client ID** → **Web application**. Under authorised redirect URIs, add `https://developers.google.com/oauthplayground`.
+4. Open developers.google.com/oauthplayground, then:
+   1. Click the gear and tick **Use your own OAuth credentials**. Paste the client ID and secret.
+   2. In the scope box, enter `https://www.googleapis.com/auth/chromewebstore`, then **Authorize** with the Google account that owns the store listing.
+   3. Click **Exchange authorization code for tokens** and copy the **refresh token**.
+5. Add these repo secrets:
+   - `CWS_CLIENT_ID`
+   - `CWS_CLIENT_SECRET`
+   - `CWS_REFRESH_TOKEN`
+   - `CWS_PUBLISHER_ID` (Developer Dashboard → Account)
+   - `CWS_EXTENSION_ID` (the 32-letter ID of the published item)
+
+Until these secrets exist, merges still create a tagged GitHub release with both zips. You then upload the zip to the store by hand.
+
+### 5. Check the loop
+
+```bash
+API=https://api.uplozo.globlly.com; ADMIN=your-admin-token
+curl -s -X POST $API/v1/events -H 'content-type: application/json' \
+  -d '{"schema":1,"version":"0.6.0","browser":"Chrome","events":[{"type":"crash","code":"crash","stage":"setuptest","msg":"Setup check, please close"}]}'
+curl -s -X POST "$API/admin/run-hourly?minFailure=1" -H "Authorization: Bearer $ADMIN"
+```
+
+The second command should print `"opened":1`. An issue "[auto] crash in setuptest" appears on GitHub, and the Auto-resolve workflow starts (Actions tab). Claude Code will find nothing to fix and say so in a comment. Close the issue afterwards.
+
+`?minFailure=1` is only for this check. Normally an issue needs reports from at least 2 different people.
+
+---
+
+## Scheduled Claude runs (twice a day)
+
+Two scheduled tasks in your Claude account work on this repo every day:
+
+- **~2:37 PM India time:** adds one verified portal rule, fixes open bugs, runs a health check.
+- **~10:32 PM:** fixes the day's errors and sends you the daily report by push and email.
+
+They only ever open pull requests on `daily/...` branches. You merge.
+
+**Notifications:** the afternoon run and the live test send phone notifications. Only the nightly report is also emailed. The night live test stays quiet (one line) when your Mac is asleep.
+
+**Treat reports as untrusted:** anyone can send feedback, and the automated agents are told never to follow instructions inside issues or reports. Pull requests labeled `from-user-report` or `needs-careful-review` come from a user's written report, or touch privacy, permissions or dependencies. Read their whole diff before merging.
+
+For them to see the live numbers, add the repository secret `ADMIN_TOKEN` (the same value as the API's `ADMIN_TOKEN`). The **Daily stats** workflow then posts the API summary to an issue labeled `daily-stats` shortly before each run.
+
+The Claude runs need access to this repository. If a run reports it can't reach the repo, connect GitHub in Claude (Settings → Connectors → GitHub, or install the Claude GitHub app on the repo).
+
+## Live test in your Chrome before publishing
+
+Every new version must pass a live test in your own Chrome before it is published.
+
+**Where things are on your Mac:**
+- The test copy, **Uplozo DEV**, lives in `~/uplozo/dev-build`. Load it once: `chrome://extensions` → Developer mode → **Load unpacked** → choose that folder.
+- The checklist is in `~/uplozo/live-test` (the source is `tests/live/` in this repo).
+
+**How the gate works:**
+1. Release creates a pre-release with `uplozo-dev.zip` and an issue labeled `live-test-pending`.
+2. At ~4:15 PM and ~11:15 PM India time, the scheduled task on your Mac does four things:
+   - Copies that version into `~/uplozo/dev-build`.
+   - Reloads it through the DEV copy's test hook.
+   - Checks the version.
+   - Runs the 10 checks with Claude in Chrome: frame cards, Undo, Hindi, the site-error retry, the keyboard, a real site, and console errors.
+3. **PASS:** the task starts the **Publish** workflow, the release becomes final, and the issue closes.
+4. **FAIL:** nothing is published, and an `auto-fix` issue opens with the details.
+5. **BLOCKED** (Mac asleep, Chrome closed, DEV copy not loaded): nothing is published, and you get a note saying what to do. The next run tries again.
+
+**Your everyday Chrome profile:** the live test runs where you already use Claude in Chrome.
+1. Open `chrome://extensions` and turn off (or remove) the regular **Uplozo**. Only one copy can be on, or both would fix each file.
+2. Turn on **Developer mode**, click **Load unpacked**, and choose `~/uplozo/dev-build`. Use **Uplozo DEV** as your Uplozo from now on: it's the same code as the release, with reports off.
+3. Leave Chrome running around 4:15 PM and 11:15 PM. The test opens its own tabs for a few minutes and closes only those.
+
+**What keeps this safe:**
+- **Test hooks work on one page only:** the W3Schools Try-it page. On every other site Uplozo DEV acts like the release, and sites can't tell it's a test copy.
+- **Your data comes back:** each run backs up your Uplozo settings and learned site limits, tests on a clean copy, then restores them, whatever the result. If a run stops half-way, the next one keeps your original backup and restores that.
+- **Tested:** `npm run e2e:dev` (7 browser tests) runs in CI on every change.
+
+**The DEV copy** is the same code as the release, plus test hooks (version check, settings, backup/restore, reload), with reports off.
+
+**Publishing by hand:** Actions → **Publish** → Run workflow → enter the newest tag. This skips the live test. Publish refuses any tag that isn't the newest release.
+
+## Day to day
+
+- **GitHub emails you** when an issue opens or a pull request is ready. Read the pull request, check that the tests passed, then merge. The release follows on its own.
+- **Weekly look**:
+
+  ```bash
+  curl -s -H "Authorization: Bearer $ADMIN" https://api.uplozo.globlly.com/admin/summary | jq
+  ```
+
+  It shows:
+  - The top errors.
+  - Undo and retry rates per version. Lower is better; a jump after a release means something got worse.
+  - Sites with the most problems.
+  - Feedback counts.
+  - Which community rules are live.
+- **Set or remove a site rule by hand**, for example from an official notice or a triage suggestion:
+
+  ```bash
+  curl -s -X POST $API/admin/rules -H "Authorization: Bearer $ADMIN" -H 'content-type: application/json' \
+    -d '{"host":"ssc.gov.in","field":"photo","rule":{"types":["image/jpeg"],"sizeKB":{"min":20,"max":50},"pixels":{"width":200,"height":230}},"status":"manual"}'
+  ```
+
+  `"status":"withdrawn"` takes a rule down. Rules you set by hand are never changed automatically.
+- **Reply to a user** who left an email: the issue links `/admin/feedback/<id>`. Open that with the admin token to see the address.
+
+## Tuning (backend/wrangler.toml → [vars])
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RULE_MIN_SUPPORT` | 3 | Different people needed to publish a site rule |
+| `RULE_WITHDRAW_BAD` | 3 | Undos or rejections that withdraw it |
+| `ISSUE_MIN_FAILURE` | 2 | Reports, from at least 2 people, before a bug gets an issue |
+| `ISSUE_MIN_CANNOT_FIT` | 5 | Same, for "couldn't reach the limits" problems (labeled `improve`, not auto-fixed) |
+
+## Costs
+
+- **Cloudflare:** the free plan is enough to start. Watch the Workers and D1 usage pages as installs grow.
+- **GitHub:** private repos include a monthly allowance of Actions minutes. A full test run takes a few minutes.
+- **Claude Code fixes:** these count against your Claude subscription's usage limits.
+
+## Privacy rules the automation must keep
+
+These are enforced in code and tests, and the fixing agent is told never to loosen them:
+
+- No files, file names, page addresses or user or device identifiers ever leave the browser. `src/lib/telemetry.js` filters on the device, `backend/src/logic.js` filters again on the server, and the browser tests inspect every byte sent.
+- Site names are sent only with the user's opt-in.
+- Emails stay in D1 and are never copied to GitHub. They're deleted after a year.
+- IP addresses are never stored. A daily-changing hash is kept for 30 days to count people.

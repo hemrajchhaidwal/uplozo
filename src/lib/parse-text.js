@@ -1,0 +1,172 @@
+// Reads upload limits out of human help text, for example
+// "JPG/JPEG only, 20 KB to 50 KB, 200 x 230 pixels" or "PDF, max 2MB, up to 5 pages".
+// Pure functions: no DOM, so they run in Node tests and in the content script.
+
+const TYPE_WORDS = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  txt: 'text/plain',
+};
+
+const NUM = '(\\d+(?:\\.\\d+)?)';
+const UNIT = '(kb|kib|k|mb|mib|m)\\b';
+
+// Hindi help text and error messages ("50 केबी से कम", "20 से 50 KB के बीच", "केवल जेपीजी") become the
+// English forms the readers below understand. Word order differs in Hindi, so comparisons are rewritten whole.
+const HI_NUM = '(\\d+(?:\\.\\d+)?)';
+const HI_WORDS = [
+  [/[\u0966-\u096f]/g, (d) => String(d.charCodeAt(0) - 0x966)],
+  [/\u095b/g, '\u091c'], [/\u093c/g, ''], // ज़ -> ज, drop nukta: both spellings match
+  [/किलो\s*बाइट|केबी|के\.बी\.?/g, ' kb '], [/मेगा\s*बाइट|एमबी|एम\.बी\.?/g, ' mb '],
+  [/पिक्से?ल/g, ' pixels '], [/सेमी|से\.मी\.?/g, ' cm '], [/मिमी|मि\.मी\.?/g, ' mm '],
+  [/पृष्ठों|पृष्ठ|पेजों|पेज/g, ' pages '],
+  [/जेपीई?जी/g, ' jpg '], [/पीडीएफ/g, ' pdf '], [/पीएनजी/g, ' png '],
+  [/केवल|सिर्फ/g, ' only '], [/अधिकतम/g, ' max '], [/न्यूनतम/g, ' min '],
+  [/फोटो|तस्वीर|छायाचित्र/g, ' photo '], [/हस्ताक्षर/g, ' signature '], [/दस्तावेज/g, ' document '], [/प्रमाण\s*पत्र/g, ' certificate '],
+];
+function hindiToEnglish(t) {
+  if (!/[\u0900-\u097f]/.test(t)) return t;
+  t = t.toLowerCase();
+  for (const [re, to] of HI_WORDS) t = t.replace(re, to);
+  t = t.replace(/\s+/g, ' ');
+  const U = '\\s*(kb|mb)';
+  // "20 से 50 kb (तक | के बीच)" -> "20 kb to 50 kb"
+  t = t.replace(new RegExp(HI_NUM + '\\s*(kb|mb)?\\s*से\\s*' + HI_NUM + U + '(?:\\s*(?:तक|के\\s*बीच|के\\s*मध्य))?', 'g'), (_, a, ua, b, ub) => a + ' ' + (ua || ub) + ' to ' + b + ' ' + ub);
+  // "50 kb से कम / से अधिक नहीं / या उससे कम / तक" -> "max 50 kb";  "10 kb से अधिक / से कम नहीं" -> "min 10 kb"
+  t = t.replace(new RegExp(HI_NUM + U + '\\s*(?:(?:या\\s*उससे|से)\\s*(?:कम(?!\\s*नहीं)|अधिक\\s*नहीं|ज्यादा\\s*नहीं)|तक)', 'g'), (_, n, u) => 'max ' + n + ' ' + u);
+  t = t.replace(new RegExp(HI_NUM + U + '\\s*(?:(?:या\\s*उससे|से)\\s*(?:अधिक|ज्यादा)|से\\s*कम\\s*नहीं)', 'g'), (_, n, u) => 'min ' + n + ' ' + u);
+  t = t.replace(new RegExp(HI_NUM + '\\s*pages\\s*(?:तक|से\\s*कम|से\\s*अधिक\\s*नहीं)', 'g'), (_, n) => 'up to ' + n + ' pages');
+  return t;
+}
+
+export function normalize(text) {
+  return hindiToEnglish(String(text || '').normalize('NFC'))
+    .toLowerCase()
+    .replace(/[‒–—−]/g, '-')
+    .replace(/[×✕✖*]/g, ' x ')
+    .replace(/(\d),(\d{3})\b/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function toKB(value, unit) {
+  const v = parseFloat(value);
+  return /^m/.test(unit) ? Math.round(v * 1024) : Math.round(v);
+}
+
+/** @returns {{min?:number,max?:number}|null} */
+export function parseSize(t) {
+  // "20 kb to 50 kb", "20kb-50kb", "between 10 kb and 20 kb"
+  let m = t.match(new RegExp(NUM + '\\s*' + UNIT + '\\s*(?:-|to|and|till|upto|up to)\\s*' + NUM + '\\s*' + UNIT));
+  if (m) return order(toKB(m[1], m[2]), toKB(m[3], m[4]));
+  // "20-50 kb", "between 10 and 20 kb", "10 to 20kb"
+  m = t.match(new RegExp(NUM + '\\s*(?:-|to|and)\\s*' + NUM + '\\s*' + UNIT));
+  if (m) return order(toKB(m[1], m[3]), toKB(m[2], m[3]));
+  const out = {};
+  // maximum
+  m = t.match(new RegExp('(?:max(?:imum)?(?:\\s*(?:file\\s*)?size)?|up\\s*to|upto|less\\s*than|lesser\\s*than|not\\s*(?:to\\s*)?(?:exceed(?:ing)?|more\\s*than|greater\\s*than)|should\\s*not\\s*exceed|must\\s*not\\s*exceed|must\\s*be\\s*(?:under|below|less\\s*than)|under|below|within|size\\s*limit|limit|<=?)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
+  if (m) out.max = toKB(m[1], m[2]);
+  // minimum
+  m = t.match(new RegExp('(?:min(?:imum)?(?:\\s*(?:file\\s*)?size)?|at\\s*least|not\\s*less\\s*than|(?<!not\\s|no\\s)more\\s*than|(?<!not\\s|no\\s)greater\\s*than|above)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
+  if (m) out.min = toKB(m[1], m[2]);
+  // "size: 2 mb" with nothing else: treat a lone size next to "size" as a maximum
+  if (out.max == null && out.min == null) {
+    m = t.match(new RegExp('(?:file\\s*)?size\\s*(?:should\\s*be\\s*|must\\s*be\\s*|:|-)?\\s*' + NUM + '\\s*' + UNIT));
+    if (m) out.max = toKB(m[1], m[2]);
+  }
+  if (out.min != null && out.max != null && out.min > out.max) return order(out.min, out.max);
+  return out.max != null || out.min != null ? out : null;
+}
+
+function order(a, b) {
+  return a <= b ? { min: a, max: b } : { min: b, max: a };
+}
+
+/** @returns {{width:number,height:number,mode:'exact'|'max'|'min'}|null} */
+export function parsePixels(t) {
+  const hasPxWord = /\b(px|pixels?|dimension|resolution)\b/.test(t);
+  let m = t.match(/(\d{2,4})\s*(?:px|pixels?)?\s*x\s*(\d{2,4})\s*(px|pixels?)?/);
+  let w, h, at;
+  if (m && (m[3] || hasPxWord || /\d\s*(px|pixels?)\s*x/.test(m[0]))) {
+    w = +m[1]; h = +m[2]; at = m.index;
+  } else {
+    m = t.match(/width\s*(?:of\s*|:|-|=)?\s*(\d{2,4})\s*(?:px|pixels?)?[^\d]{0,40}?height\s*(?:of\s*|:|-|=)?\s*(\d{2,4})/);
+    if (m) { w = +m[1]; h = +m[2]; at = m.index; }
+    else {
+      m = t.match(/height\s*(?:of\s*|:|-|=)?\s*(\d{2,4})\s*(?:px|pixels?)?[^\d]{0,40}?width\s*(?:of\s*|:|-|=)?\s*(\d{2,4})/);
+      if (m) { h = +m[1]; w = +m[2]; at = m.index; }
+    }
+  }
+  if (!w || !h) return null;
+  if (w < 16 || h < 16 || w > 8000 || h > 8000) return null;
+  const before = t.slice(Math.max(0, at - 30), at);
+  let mode = 'exact';
+  if (/(max(imum)?|up\s*to|not\s*(more|greater|exceed)|less\s*than|within)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/.test(before)) mode = 'max';
+  else if (/(min(imum)?|at\s*least|not\s*less)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/.test(before)) mode = 'min';
+  return { width: w, height: h, mode };
+}
+
+/** Physical size such as "3.5 cm x 4.5 cm" or "35mm x 45mm", converted to pixels at the stated DPI (default 200). */
+export function parsePhysical(t) {
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(cm|mm|inch|inches|in)\s*x\s*(\d+(?:\.\d+)?)\s*(cm|mm|inch|inches|in)?\b/);
+  if (!m) return null;
+  const unit = m[4] || m[2];
+  const toIn = (v, u) => (u === 'cm' ? v / 2.54 : u === 'mm' ? v / 25.4 : v);
+  const dpiM = t.match(/(\d{2,4})\s*dpi/);
+  const dpi = dpiM ? +dpiM[1] : 200;
+  const width = Math.round(toIn(+m[1], m[2] || unit) * dpi);
+  const height = Math.round(toIn(+m[3], unit) * dpi);
+  if (width < 16 || height < 16) return null;
+  return { width, height, mode: 'exact', dpi, guessedDpi: !dpiM };
+}
+
+export function parseTypes(t) {
+  const found = new Set();
+  const re = /(?:^|[^a-z0-9])\.?(jpe?g|png|webp|gif|heic|heif|pdf|docx?|txt)(?![a-z0-9])/g;
+  let m;
+  while ((m = re.exec(t))) found.add(TYPE_WORDS[m[1]]);
+  if (/\bimage\s*(?:file|format)?s?\s*only\b/.test(t) && !found.size) {
+    found.add('image/jpeg'); found.add('image/png');
+  }
+  return [...found];
+}
+
+export function parsePages(t) {
+  if (/\b(single|one)\s*page\b|\b1\s*page\b/.test(t)) return 1;
+  const m = t.match(/(?:max(?:imum)?(?:\s*of)?|up\s*to|upto|not\s*more\s*than|no\s*more\s*than|less\s*than|within)\s*(\d{1,3})\s*pages?/)
+    || t.match(/(\d{1,3})\s*pages?\s*(?:max(?:imum)?|only|or\s*less)/);
+  return m ? +m[1] : null;
+}
+
+export function parseKind(t) {
+  if (/\bsignature|\bsign\b/.test(t)) return 'signature';
+  if (/\bthumb\s*(impression|print)|left\s*thumb/.test(t)) return 'thumb';
+  if (/\bphoto(graph)?\b|\bpassport\s*size|\bselfie|\bpicture\b/.test(t)) return 'photo';
+  if (/\bcertificate|marksheet|mark\s*sheet|\bdocument|\bproof\b|\bresume\b|\bcv\b|\bid\s*card|aadha?ar|\bpan\s*card/.test(t)) return 'document';
+  return null;
+}
+
+/**
+ * Parse everything we can from one piece of help text.
+ * @returns {{types:string[], sizeKB:{min?:number,max?:number}|null, pixels:object|null, pages:number|null, kind:string|null}}
+ */
+export function parseText(text) {
+  const t = normalize(text);
+  return {
+    types: parseTypes(t),
+    sizeKB: parseSize(t),
+    pixels: parsePixels(t) || parsePhysical(t),
+    pages: parsePages(t),
+    kind: parseKind(t),
+  };
+}
+
+export { TYPE_WORDS };

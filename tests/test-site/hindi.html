@@ -1,0 +1,7 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>आवेदन पत्र</title></head>
+<body style="font-family:system-ui;margin:16px">
+<h1>आवेदन पत्र</h1>
+<div><label for="photo">फ़ोटो अपलोड करें</label><br><small>केवल JPG फ़ॉर्मेट, फ़ाइल का आकार 20 KB से 50 KB के बीच होना चाहिए।</small><br><input type="file" id="photo"></div>
+<div style="margin-top:16px"><label for="sig">हस्ताक्षर</label><br><small>जेपीजी, 20 केबी से कम</small><br><input type="file" id="sig"></div>
+<script>window.__results = {}; for (const id of ['photo', 'sig']) document.getElementById(id).addEventListener('change', (e) => { const f = e.target.files[0]; window.__results[id] = f ? { name: f.name, kb: +(f.size / 1024).toFixed(1), type: f.type } : null; });</script>
+</body></html>

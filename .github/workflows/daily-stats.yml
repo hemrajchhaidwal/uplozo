@@ -1,0 +1,34 @@
+# Twice a day, before the scheduled Claude runs: fetch the API summary (with the admin token kept as a
+# GitHub secret) and post it to the "Daily stats" issue, so the runs can read the numbers without the token.
+name: Daily stats
+on:
+  schedule:
+    - cron: "40 8 * * *"    # 14:10 India time, before the ~14:37 run
+    - cron: "40 16 * * *"   # 22:10 India time, before the ~22:32 run
+  workflow_dispatch:
+jobs:
+  stats:
+    if: ${{ vars.API_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions: { issues: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: ${{ vars.API_URL || 'https://api.uplozo.globlly.com' }}
+    steps:
+      - name: Fetch summary
+        run: |
+          curl -sf -H "Authorization: Bearer ${{ secrets.ADMIN_TOKEN }}" "$API/admin/summary" > summary.json || echo '{"error":"API not reachable"}' > summary.json
+          curl -sf "$API/v1/rules" | jq '{version, count: (.rules | length)}' > rules.json || echo '{}' > rules.json
+      - name: Post to the Daily stats issue
+        run: |
+          N=$(gh issue list --label daily-stats --state open --json number -q '.[0].number' --repo "$GITHUB_REPOSITORY")
+          if [ -z "$N" ]; then
+            gh label create daily-stats --force --repo "$GITHUB_REPOSITORY"
+            N=$(gh issue create --title "Daily stats" --label daily-stats --body "Numbers from the Uplozo API, posted twice a day. Read by the scheduled Claude runs." --repo "$GITHUB_REPOSITORY" | grep -o '[0-9]*$')
+          fi
+          {
+            echo "### $(date -u +'%Y-%m-%d %H:%M') UTC"
+            echo '```json'; jq '{week: .week, communityRules: .communityRules, lastHourly: .lastHourly, error: .error}' summary.json; echo '```'
+            echo "Community rules served: $(cat rules.json)"
+          } > body.md
+          gh issue comment "$N" --body-file body.md --repo "$GITHUB_REPOSITORY"

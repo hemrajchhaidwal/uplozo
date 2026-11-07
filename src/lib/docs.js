@@ -1,0 +1,214 @@
+// PDF and Office work. Runs in the offscreen document (extension page): pdf.js renders pages in a real
+// worker, pdf-lib builds PDFs, JSZip opens Office files. Image encoding is delegated to the sandboxed
+// image converter (passed in as `img`), so HEIC and JPEG handling stay in one place.
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { PDFDocument } from 'pdf-lib';
+import JSZip from 'jszip';
+import { t } from './i18n.js';
+
+let workerReady = false;
+function initPdfjs() {
+  if (workerReady) return;
+  pdfjs.GlobalWorkerOptions.workerPort = new Worker(chrome.runtime.getURL('vendor/pdf.worker.mjs'), { type: 'module' });
+  workerReady = true;
+}
+
+const A4 = { w: 595.28, h: 841.89 }; // points
+
+export const OFFICE_RE = /\.(docx|xlsx|pptx|odt|ods|odp)$/i;
+export const LEGACY_RE = /\.(doc|xls|ppt)$/i;
+
+async function openPdf(bytes) {
+  initPdfjs();
+  return pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: false, useSystemFonts: true }).promise;
+}
+
+/** Render one page (0-based) to a canvas at `dpi`. */
+async function renderPage(doc, index, dpi) {
+  const page = await doc.getPage(index + 1);
+  const vp = page.getViewport({ scale: dpi / 72 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(vp.width));
+  canvas.height = Math.max(1, Math.floor(vp.height));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // intent 'print' renders without requestAnimationFrame, which never fires in a hidden (offscreen) page.
+  await page.render({ canvasContext: ctx, viewport: vp, intent: 'print' }).promise;
+  const size = page.getViewport({ scale: 1 });
+  page.cleanup();
+  return { canvas, wPt: size.width, hPt: size.height };
+}
+
+function canvasJpeg(canvas, q) {
+  const url = canvas.toDataURL('image/jpeg', q);
+  const bin = atob(url.slice(url.indexOf(',') + 1));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Small thumbnails of every page (up to 40), for the page picker. */
+export async function pdfThumbs(bytes) {
+  const doc = await openPdf(bytes);
+  const n = doc.numPages, thumbs = [];
+  for (let i = 0; i < Math.min(n, 40); i++) {
+    const { canvas } = await renderPage(doc, i, 18);
+    thumbs.push(canvasJpeg(canvas, 0.7));
+  }
+  await doc.destroy();
+  return { pages: n, thumbs };
+}
+
+/** Keep only some pages (0-based indices), losslessly. */
+async function keepPages(bytes, keep) {
+  const src = await PDFDocument.load(bytes, { ignoreEncryption: false });
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(src, keep);
+  pages.forEach((p) => out.addPage(p));
+  return new Uint8Array(await out.save({ useObjectStreams: true }));
+}
+
+/** Rebuild a PDF from page images, each page JPEG-encoded to fit a byte budget. */
+async function rasterize(bytes, maxBytes, keep) {
+  const doc = await openPdf(bytes);
+  const idx = keep || [...Array(doc.numPages).keys()];
+  const overhead = 2000 + idx.length * 600;
+  const perPage = (maxBytes * 0.95 - overhead) / idx.length;
+  for (const dpi of [150, 120, 100, 85, 72]) {
+    const out = await PDFDocument.create();
+    let ok = true, minQ = 1;
+    for (const i of idx) {
+      const { canvas, wPt, hPt } = await renderPage(doc, i, dpi);
+      let lo = 0.3, hi = 0.92, best = null;
+      const top = canvasJpeg(canvas, hi);
+      if (top.length <= perPage) best = { b: top, q: hi };
+      else {
+        for (let k = 0; k < 6; k++) { const q = (lo + hi) / 2, b = canvasJpeg(canvas, q); if (b.length <= perPage) { best = { b, q }; lo = q; } else hi = q; }
+      }
+      canvas.width = 0;
+      if (!best) { ok = false; break; }
+      minQ = Math.min(minQ, best.q);
+      const img = await out.embedJpg(best.b);
+      out.addPage([wPt, hPt]).drawImage(img, { x: 0, y: 0, width: wPt, height: hPt });
+    }
+    if (!ok) continue;
+    const saved = new Uint8Array(await out.save({ useObjectStreams: true }));
+    if (saved.length <= maxBytes) { await doc.destroy(); return { bytes: saved, dpi, quality: minQ }; }
+  }
+  await doc.destroy();
+  return null;
+}
+
+/**
+ * Fit a PDF to a rule: page limit and size limit.
+ * @returns {{ok, unchanged?, bytes?, report?, needPages?, pages?, thumbs?, reason?}}
+ */
+export async function fitPdf({ bytes, rule, keep }) {
+  let pageCount;
+  try { pageCount = (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount(); }
+  catch { return { ok: false, code: 'pdfDamaged', reason: t('pdfDamaged') }; }
+  try { await PDFDocument.load(bytes, { updateMetadata: false }); }
+  catch (e) { if (/encrypt/i.test(String(e))) return { ok: false, code: 'pdfLocked', reason: t('pdfLocked') }; }
+
+  const maxPages = rule.pages || null;
+  if (maxPages && pageCount > maxPages && !keep) {
+    const t = await pdfThumbs(bytes);
+    return { ok: true, needPages: true, pages: pageCount, maxPages, thumbs: t.thumbs };
+  }
+  const report = { fromType: 'PDF', toType: 'PDF', fromBytes: bytes.length, fromPages: pageCount };
+  const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : Infinity;
+  if (!keep && bytes.length <= maxB) return { ok: true, unchanged: true, report };
+
+  let cur = bytes;
+  if (keep) cur = await keepPages(bytes, keep);
+  const pagesNow = keep ? keep.length : pageCount;
+  if (cur.length <= maxB) return { ok: true, bytes: cur, report: { ...report, toBytes: cur.length, toPages: pagesNow, how: 'pages' } };
+
+  // Lossless re-save first (drops unused objects, packs object streams).
+  try {
+    const resaved = new Uint8Array(await (await PDFDocument.load(cur)).save({ useObjectStreams: true }));
+    if (resaved.length <= maxB) return { ok: true, bytes: resaved, report: { ...report, toBytes: resaved.length, toPages: pagesNow, how: 'lossless' } };
+  } catch { /* fall through to rasterizing */ }
+
+  const r = await rasterize(cur, maxB, null);
+  if (!r) return { ok: false, code: 'pdfTooBig', reason: t('pdfTooBig', { max: rule.sizeKB.max }) };
+  return { ok: true, bytes: r.bytes, report: { ...report, toBytes: r.bytes.length, toPages: pagesNow, how: 'pages-as-images', dpi: r.dpi, quality: r.quality } };
+}
+
+/**
+ * Put one or more images on A4 pages as a single PDF under the size limit.
+ * `img(file, rule)` converts an image with the sandboxed converter and returns JPEG bytes.
+ */
+export async function imagesToPdf({ files, rule, img }) {
+  const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : 1024 * 1024;
+  let budget = (maxB * 0.95 - 3000) / files.length;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const out = await PDFDocument.create();
+    const kb = Math.max(8, Math.floor(budget / 1024));
+    for (const f of files) {
+      const res = await img(f, { types: ['image/jpeg'], sizeKB: { max: kb }, pixels: { width: 1654, height: 2339, mode: 'max' }, kind: 'document' });
+      if (!res.ok || !res.bytes) return { ok: false, reason: res.reason || t('pdfImageFail'), code: res.code || 'pdfImageFail' };
+      const jpg = await out.embedJpg(res.bytes);
+      const page = out.addPage([A4.w, A4.h]);
+      const m = 28, s = Math.min((A4.w - 2 * m) / jpg.width, (A4.h - 2 * m) / jpg.height);
+      const w = jpg.width * s, h = jpg.height * s;
+      page.drawImage(jpg, { x: (A4.w - w) / 2, y: (A4.h - h) / 2, width: w, height: h });
+    }
+    const bytes = new Uint8Array(await out.save({ useObjectStreams: true }));
+    if (bytes.length <= maxB) {
+      return { ok: true, bytes, mime: 'application/pdf', name: 'document.pdf', report: { fromType: files.length > 1 ? files.length + ' images' : (files[0].name.split('.').pop() || 'IMG').toUpperCase(), toType: 'PDF', fromBytes: files.reduce((a, f) => a + f.bytes.length, 0), toBytes: bytes.length, toPages: files.length, how: 'images-to-pdf' } };
+    }
+    budget *= 0.75;
+  }
+  return { ok: false, code: 'imagesPdfTooBig', reason: t('imagesPdfTooBig', { kb: Math.round(maxB / 1024) }) };
+}
+
+/** Render a PDF page to PNG bytes so the image converter can fit it to an image field. */
+export async function pdfPageToPng({ bytes, page = 0, dpi = 200 }) {
+  const doc = await openPdf(bytes);
+  const { canvas } = await renderPage(doc, Math.min(page, doc.numPages - 1), dpi);
+  const url = canvas.toDataURL('image/png');
+  canvas.width = 0;
+  const n = doc.numPages;
+  await doc.destroy();
+  const bin = atob(url.slice(url.indexOf(',') + 1));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return { png: out, pages: n };
+}
+
+const MEDIA_RE = /^(word\/media|xl\/media|ppt\/media|Pictures)\/[^/]+\.(jpe?g|png)$/i;
+
+/** Shrink an Office file by recompressing the pictures inside it. Text and layout are untouched. */
+export async function shrinkOffice({ bytes, name, rule, img }) {
+  const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : Infinity;
+  const report = { fromType: (name.split('.').pop() || '').toUpperCase(), fromBytes: bytes.length };
+  report.toType = report.fromType;
+  if (bytes.length <= maxB) return { ok: true, unchanged: true, report };
+  let zip;
+  try { zip = await JSZip.loadAsync(bytes); } catch { return { ok: false, code: 'officeDamaged', reason: t('officeDamaged') }; }
+  const media = Object.keys(zip.files).filter((p) => MEDIA_RE.test(p));
+  const repack = async () => new Uint8Array(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 9 } }));
+  let out = await repack();
+  if (out.length <= maxB) return { ok: true, bytes: out, mime: undefined, name, report: { ...report, toBytes: out.length, how: 'repacked' } };
+  if (!media.length) return { ok: false, code: 'officeNoPics', reason: t('officeNoPics', { kb: Math.round(out.length / 1024) }) };
+
+  const sizes = await Promise.all(media.map(async (p) => (await zip.file(p).async('uint8array')).length));
+  const mediaTotal = sizes.reduce((a, b) => a + b, 0);
+  const rest = out.length - mediaTotal;
+  for (const [scale, maxSide] of [[1, 1600], [0.7, 1200], [0.5, 900], [0.35, 700]]) {
+    const room = Math.max(0, maxB * 0.95 - rest);
+    for (let k = 0; k < media.length; k++) {
+      const p = media[k];
+      const orig = await zip.file(p).async('uint8array');
+      const isPng = /\.png$/i.test(p);
+      const share = Math.max(6, Math.floor(((room * (sizes[k] / mediaTotal)) * scale) / 1024));
+      const res = await img({ bytes: orig, mime: isPng ? 'image/png' : 'image/jpeg', name: p }, { types: [isPng ? 'image/png' : 'image/jpeg'], sizeKB: { max: share }, pixels: { width: maxSide, height: maxSide, mode: 'max' } });
+      if (res.ok && res.bytes && res.bytes.length < orig.length) zip.file(p, res.bytes);
+    }
+    out = await repack();
+    if (out.length <= maxB) return { ok: true, bytes: out, name, report: { ...report, toBytes: out.length, how: 'pictures-shrunk', pictures: media.length } };
+  }
+  return { ok: false, code: 'officeStillBig', reason: t('officeStillBig', { kb: Math.round(out.length / 1024), max: Math.round(maxB / 1024) }) };
+}

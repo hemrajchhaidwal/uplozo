@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Portal that rejects files</title>
+<style>body{font-family:system-ui;max-width:760px;margin:24px auto;padding:0 16px}fieldset{margin:0 0 20px;border:1px solid #ccd;border-radius:6px;padding:14px}.error{color:#b42318;margin-top:6px}.ok{color:#1e7f4f;margin-top:6px}</style></head>
+<body>
+<h1>Portal that only says its limits after you upload</h1>
+
+<fieldset><legend>Photo</legend>
+  <label for="inline">Upload photo</label>
+  <input type="file" id="inline" name="photo">
+  <div id="inline-msg"></div>
+</fieldset>
+
+<fieldset><legend>Signature</legend>
+  <label for="alerting">Upload signature</label>
+  <input type="file" id="alerting" name="sign">
+</fieldset>
+
+<fieldset><legend>Document</legend>
+  <label for="vague">Upload document image</label>
+  <input type="file" id="vague" name="docimg">
+  <div id="vague-msg"></div>
+</fieldset>
+
+<fieldset><legend>Web component</legend>
+  <x-uploader id="comp"></x-uploader>
+</fieldset>
+
+<script>
+window.__results = {};
+function rec(id, f, ok) { window.__results[id] = { name: f.name, type: f.type, kb: +(f.size / 1024).toFixed(1), accepted: ok }; }
+
+// 1. Inline error text after a short delay, like a portal validating on change.
+document.getElementById('inline').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const kb = f.size / 1024, ok = f.type === 'image/jpeg' && kb >= 20 && kb <= 50;
+  rec('inline', f, ok);
+  setTimeout(() => {
+    const m = document.getElementById('inline-msg');
+    m.className = ok ? 'ok' : 'error';
+    m.textContent = ok ? 'Photo uploaded.' : 'Error: File size must be between 20 KB and 50 KB.';
+  }, 300);
+});
+
+// 2. alert(), very common on government portals.
+document.getElementById('alerting').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const ok = f.size / 1024 <= 30;
+  rec('alerting', f, ok);
+  if (!ok) { alert('Signature file size should be less than 30 KB'); e.target.value = ''; }
+});
+
+// 3. A vague error that doesn't say the limits.
+document.getElementById('vague').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const ok = f.size / 1024 <= 100;
+  rec('vague', f, ok);
+  const m = document.getElementById('vague-msg');
+  m.className = ok ? 'ok' : 'error';
+  m.textContent = ok ? 'Uploaded.' : 'Invalid file size. Please upload a valid file.';
+});
+
+// 4. A web component with the field inside an open shadow root; its change listener lives inside the shadow.
+customElements.define('x-uploader', class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<label for="in">Photo (JPG only, max 100 KB)</label> <input type="file" id="in">';
+    const input = root.getElementById('in');
+    input.addEventListener('change', () => {
+      const f = input.files[0];
+      window.__results.shadowFirst = window.__results.shadowFirst || f.name;
+      rec('shadow', f, f.type === 'image/jpeg' && f.size / 1024 <= 100);
+    });
+  }
+});
+</script>
+</body></html>

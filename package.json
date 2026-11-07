@@ -1,0 +1,33 @@
+{
+  "name": "uplozo-extension",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "e2e": "node tests/e2e/run.mjs",
+    "package": "node build.mjs && cd dist && zip -qr ../uplozo-extension.zip .",
+    "e2e:ask": "node tests/e2e/ask.mjs",
+    "build:ask": "node build.mjs --ask",
+    "package:ask": "node build.mjs --ask && cd dist-ask && zip -qr ../uplozo-extension-ask-per-site.zip .",
+    "build:dev": "node build.mjs --dev",
+    "package:dev": "node build.mjs --dev && cd dist-dev && zip -qr ../uplozo-dev.zip .",
+    "e2e:dev": "node tests/e2e/dev.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "esbuild": "^0.24.0",
+    "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "libheif-js": "^1.18.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "type": "module"
+}

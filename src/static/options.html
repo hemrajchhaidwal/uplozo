@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Uplozo</title><link rel="stylesheet" href="ui.css">
+<style>
+header { background: var(--card); border-bottom: 1px solid var(--line); }
+.in { max-width: 960px; margin: 0 auto; padding: 16px 24px; }
+header .in { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+main.in { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; padding-bottom: 48px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+h2 { margin: 0; font-size: 18px; }
+.set { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.set div { display: flex; flex-direction: column; flex: 1 1 320px; min-width: 0; } .set span { font-size: 13px; color: var(--muted); }
+select { height: 36px; border: 1px solid #B9C7C4; border-radius: 8px; padding: 0 10px; font: inherit; background: var(--card); color: var(--ink); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 12px; } th { background: var(--bg); font-weight: 600; } tr + tr td, tbody tr td { border-top: 1px solid var(--line); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.flow div { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; } .flow .me { border: 2px solid var(--main); background: var(--tint); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+ul { margin: 0; padding-left: 20px; line-height: 1.8; }
+kbd { font: 600 13px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 4px 8px; background: var(--bg); }
+</style></head>
+<body>
+<header><div class="in"><img src="icons/32.png" width="32" height="32" alt=""><h1 style="margin:0;font-size:20px" data-i18n="setTitle"></h1></div></header>
+<main class="in">
+  <p id="msg" role="status" class="muted" style="margin:0"></p>
+  <section aria-labelledby="g"><h2 id="g" data-i18n="general"></h2>
+    <div class="set"><div><strong id="l-en" data-i18n="autoFix"></strong><span data-i18n="autoFixWhy"></span></div><button class="sw" id="enabled" role="switch" aria-checked="true" aria-labelledby="l-en"></button></div>
+    <div class="set"><div><label for="language"><strong data-i18n="language"></strong></label><span data-i18n="languageWhy"></span></div><select id="language"><option value="auto" data-i18n="lang_auto"></option><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select></div>
+    <div class="set"><div><label for="position"><strong data-i18n="cardPos"></strong></label><span data-i18n="cardPosWhy"></span></div><select id="position"><option value="right" data-i18n="bottomRight"></option><option value="left" data-i18n="bottomLeft"></option></select></div>
+    <div class="set"><div><label for="autoHide"><strong data-i18n="hideAfter"></strong></label><span data-i18n="hideAfterWhy"></span></div><select id="autoHide"><option value="8000" data-i18n="sec8"></option><option value="15000" data-i18n="sec15"></option><option value="30000" data-i18n="sec30"></option><option value="0" data-i18n="never"></option></select></div>
+    <div class="set"><div><strong data-i18n="shortcut"></strong><span data-i18n="shortcutWhy"></span></div><kbd>Alt+Shift+U</kbd></div>
+  </section>
+  <section aria-labelledby="r"><div class="set"><h2 id="r" data-i18n="savedRules"></h2><div class="row"><button class="btn" id="export" data-i18n="exportBtn"></button><button class="btn" id="importBtn" data-i18n="importBtn"></button><input type="file" id="import" accept=".json,application/json" hidden></div></div>
+    <div class="tbl"><table><thead><tr><th scope="col" data-i18n="th_site"></th><th scope="col" data-i18n="th_field"></th><th scope="col" data-i18n="th_type"></th><th scope="col" data-i18n="th_size"></th><th scope="col" data-i18n="th_pixels"></th><th scope="col"><span class="sr" data-i18n="th_remove"></span></th></tr></thead><tbody id="rules"></tbody></table></div>
+  </section>
+  <section aria-labelledby="al" id="allowedBox" hidden><h2 id="al" data-i18n="allowedSites"></h2><ul id="allowed"></ul></section>
+  <section aria-labelledby="s"><h2 id="s" data-i18n="sitesOff"></h2><ul id="sites"></ul></section>
+  <section aria-labelledby="p"><h2 id="p" data-i18n="privacy"></h2>
+    <p style="margin:0" data-i18n="privacyLead"></p>
+    <div class="flow" role="img" data-i18n-aria="flowLabel"><div data-i18n="flowYou"></div><span aria-hidden="true">→</span><div class="me" data-i18n="flowBrowser"></div><span aria-hidden="true">→</span><div data-i18n="flowSite"></div></div>
+    <ul><li data-i18n="priv1"></li><li data-i18n="priv2"></li><li data-i18n="priv3"></li></ul>
+    <div class="set"><div><strong id="l-tel" data-i18n="telemetry"></strong><span data-i18n="telemetryWhy"></span></div><button class="sw" id="telemetry" role="switch" aria-checked="true" aria-labelledby="l-tel"></button></div>
+    <div class="set"><div><strong id="l-share" data-i18n="shareSites"></strong><span data-i18n="shareSitesWhy"></span></div><button class="sw" id="shareSites" role="switch" aria-checked="false" aria-labelledby="l-share"></button></div>
+    <div class="set"><div><strong id="l-rr" data-i18n="remoteRules"></strong><span data-i18n="remoteRulesWhy"></span></div><button class="sw" id="remoteRules" role="switch" aria-checked="true" aria-labelledby="l-rr"></button></div>
+    <p style="margin:0"><span id="contact"></span> · <a href="https://uplozo.globlly.com/privacy" target="_blank" rel="noopener" data-i18n="fullPolicy"></a> · <a href="https://uplozo.globlly.com" target="_blank" rel="noopener" data-i18n="website"></a> · <a href="feedback.html" target="_blank" data-i18n="reportProblem"></a></p>
+    <div><button class="btn danger" id="clear" data-i18n="clearAll"></button></div>
+  </section>
+</main>
+<script src="options.js"></script>
+</body></html>

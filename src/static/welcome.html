@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title data-i18n="welcomeTitle">Uplozo</title><link rel="stylesheet" href="ui.css">
+<style>
+.in { max-width: 980px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 36px; }
+h1 { font-size: 48px; line-height: 1.1; margin: 0; letter-spacing: -.5px; }
+.lead { font-size: 18px; color: var(--muted); margin: 0; max-width: 640px; }
+ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+li b { font-size: 16px; } .n { width: 32px; height: 32px; border-radius: 16px; background: var(--tint); color: var(--main); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.try { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+.field { border: 1px dashed #B9C7C4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+#result { font-weight: 600; }
+</style></head>
+<body><main class="in">
+  <div style="display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700"><img src="icons/48.png" width="40" height="40" alt="">Uplozo</div>
+  <div style="display:flex;flex-direction:column;gap:14px"><span class="pill on" style="align-self:flex-start" data-i18n="ready"></span><h1 data-i18n="hero"></h1><p class="lead" data-i18n="lead"></p></div>
+  <ol><li><span class="n" aria-hidden="true">1</span><b data-i18n="step1"></b><span class="muted" data-i18n="step1b"></span></li><li><span class="n" aria-hidden="true">2</span><b data-i18n="step2"></b><span class="muted" data-i18n="step2b"></span></li><li><span class="n" aria-hidden="true">3</span><b data-i18n="step3"></b><span class="muted" data-i18n="step3b"></span></li></ol>
+  <section class="try" aria-labelledby="t"><h2 id="t" style="margin:0" data-i18n="tryNow"></h2>
+    <div class="field"><label for="practice"><b data-i18n="practiceSig"></b></label><span id="help" class="muted" data-i18n="practiceHelp"></span>
+      <input type="file" id="practice" accept="image/jpeg" aria-describedby="help"><span id="result" class="muted" role="status" data-i18n="practicePick"></span></div>
+  </section>
+  <section class="try" aria-labelledby="imp"><h2 id="imp" style="margin:0" data-i18n="improveTitle"></h2>
+    <p class="muted" style="margin:0" data-i18n="improveLead"></p>
+    <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="shareSites" style="margin-top:4px;width:18px;height:18px;accent-color:var(--main)"><span data-i18n="improveSites"></span></label>
+  </section>
+  <p class="muted" style="text-align:center;margin:0"><span data-i18n="turnOffHint"></span> <a href="options.html" data-i18n="openSettings"></a></p>
+</main><script src="content.js"></script><script src="welcome.js"></script></body></html>

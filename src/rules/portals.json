@@ -1,0 +1,12 @@
+{
+  "_readme": "Built-in rules for popular portals. An entry is used ONLY when \"verified\": true. Fill each from the portal's official notice, put the notice link in sourceUrl and the date in verifiedAt. Never guess values.",
+  "_fields": "host: exact hostname. path: optional prefix. match: the field's name/id contains `name`, or its label/help text contains `labelIncludes` (lowercase). rule: types (MIME), sizeKB {min,max}, pixels {width,height,mode: exact|max|min}, pages, kind.",
+  "portals": [
+    { "host": "ssc.gov.in", "path": "", "match": { "labelIncludes": "signature" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "signature" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null },
+    { "host": "upsconline.nic.in", "path": "", "match": { "labelIncludes": "photo" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "photo" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null },
+    { "host": "upsconline.nic.in", "path": "", "match": { "labelIncludes": "signature" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "signature" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null },
+    { "host": "ibpsonline.ibps.in", "path": "", "match": { "labelIncludes": "photo" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "photo" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null },
+    { "host": "ibpsonline.ibps.in", "path": "", "match": { "labelIncludes": "signature" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "signature" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null },
+    { "host": "rpsc.rajasthan.gov.in", "path": "", "match": { "labelIncludes": "photo" }, "rule": { "types": ["image/jpeg"], "sizeKB": null, "pixels": null, "kind": "photo" }, "verified": false, "sourceUrl": "TODO", "verifiedAt": null }
+  ]
+}

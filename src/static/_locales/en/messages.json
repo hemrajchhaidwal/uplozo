@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Uplozo"
+  },
+  "extDescription": {
+    "message": "Every upload, accepted. Fixes your photos, signatures and PDFs on your device so upload fields accept them."
+  },
+  "actionTitle": {
+    "message": "Uplozo"
+  },
+  "cmdFocusCard": {
+    "message": "Go to the Uplozo card on this page"
+  }
+}

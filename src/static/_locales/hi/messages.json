@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Uplozo"
+  },
+  "extDescription": {
+    "message": "हर अपलोड, स्वीकार। आपकी फ़ोटो, हस्ताक्षर और PDF को आपके ही डिवाइस पर ठीक करता है, ताकि अपलोड फ़ील्ड उन्हें स्वीकार करें।"
+  },
+  "actionTitle": {
+    "message": "Uplozo"
+  },
+  "cmdFocusCard": {
+    "message": "इस पेज पर Uplozo कार्ड पर जाएँ"
+  }
+}

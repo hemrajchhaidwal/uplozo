@@ -1,0 +1,59 @@
+# Publishes a release to the Chrome Web Store. Started by the scheduled live Chrome test when it passes
+# (or by hand: Actions → Publish → Run workflow → tag). Only the newest release can be published, and if an
+# older update is still in Google's review, that submission is cancelled first (the store allows one at a time).
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Release tag, e.g. v0.6.1", required: true }
+      live_test: { description: "Live test result (for the record)", required: false, default: "manual" }
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write, issues: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Only the newest release
+        run: |
+          NEWEST=$(git tag -l 'v*' | sort -V | tail -1)
+          if [ "$TAG" != "$NEWEST" ]; then echo "::error::$TAG is not the newest release ($NEWEST is). Publish $NEWEST instead."; exit 1; fi
+          gh release download "$TAG" -p uplozo-extension.zip
+      - name: Publish to the Chrome Web Store (API v2)
+        if: env.CWS_REFRESH_TOKEN != ''
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+        run: |
+          TOKEN=$(curl -sf https://oauth2.googleapis.com/token -d client_id="$CWS_CLIENT_ID" -d client_secret="$CWS_CLIENT_SECRET" -d refresh_token="$CWS_REFRESH_TOKEN" -d grant_type=refresh_token | jq -r .access_token)
+          ITEM="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
+          UPLOAD="https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
+          echo "Store status before:"; curl -s -H "Authorization: Bearer $TOKEN" "$ITEM:fetchStatus" | tee status-before.json; echo
+          upload() { curl -s -o upload.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -X POST -T uplozo-extension.zip "$UPLOAD"; }
+          CODE=$(upload); cat upload.json; echo
+          if [ "${CODE:0:1}" != "2" ]; then
+            # Usually an older update still in review: cancel that submission (this version replaces it), then retry once.
+            echo "Upload refused ($CODE). Cancelling the pending submission and retrying."
+            curl -s -H "Authorization: Bearer $TOKEN" -X POST "$ITEM:cancelSubmission"; echo
+            sleep 10
+            CODE=$(upload); cat upload.json; echo
+            [ "${CODE:0:1}" = "2" ] || { echo "::error::Upload failed twice ($CODE). See upload.json above."; exit 1; }
+          fi
+          curl -sf -H "Authorization: Bearer $TOKEN" -X POST "$ITEM:publish" | tee publish.json; echo
+          curl -s -H "Authorization: Bearer $TOKEN" "$ITEM:fetchStatus" | tee status.json; echo
+      - name: Mark the release as published
+        run: |
+          STORE=$([ -n "$CWS_REFRESH_TOKEN" ] && echo "submitted to the Chrome Web Store" || echo "store API keys not set: upload uplozo-extension.zip by hand")
+          gh release edit "$TAG" --prerelease=false --latest --title "Uplozo ${TAG#v}"
+          N=$(gh issue list --label live-test-pending --state open --search "$TAG in:title" --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue close "$N" --comment "Published: $STORE. Live test: ${{ inputs.live_test }}."; fi

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Uplozo</title><link rel="stylesheet" href="ui.css">
+<style>
+main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
+h1 { margin: 0; font-size: 28px; }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.r { display: flex; gap: 10px; align-items: flex-start; } .r input { margin-top: 3px; accent-color: var(--main); }
+.f { display: flex; flex-direction: column; gap: 6px; } .f label { font-weight: 600; } .f small { color: var(--muted); }
+textarea, input[type=email], input[type=text] { font: inherit; border: 1px solid #B9C7C4; border-radius: 8px; padding: 10px; background: var(--card); color: var(--ink); width: 100%; }
+textarea { min-height: 120px; resize: vertical; }
+#status { margin: 0; font-weight: 600; }
+</style></head>
+<body><main>
+<header><img src="icons/32.png" width="32" height="32" alt="">Uplozo</header>
+<h1 data-i18n="fbPageTitle"></h1>
+<p class="muted" style="margin:0" data-i18n="fbPageLead"></p>
+<form id="fb" novalidate>
+  <fieldset><legend data-i18n="fbTitle"></legend>
+    <label class="r"><input type="radio" name="cat" value="rejected" checked><span data-i18n="fb_rejected"></span></label>
+    <label class="r"><input type="radio" name="cat" value="looks_bad"><span data-i18n="fb_looks_bad"></span></label>
+    <label class="r"><input type="radio" name="cat" value="wrong_size"><span data-i18n="fb_wrong_size"></span></label>
+    <label class="r"><input type="radio" name="cat" value="not_caught"><span data-i18n="fb_not_caught"></span></label>
+    <label class="r"><input type="radio" name="cat" value="idea"><span data-i18n="fb_idea"></span></label>
+    <label class="r"><input type="radio" name="cat" value="other"><span data-i18n="fb_other"></span></label>
+  </fieldset>
+  <div class="f"><label for="text" data-i18n="fbWhat"></label><textarea id="text" maxlength="2000" aria-describedby="text-h"></textarea><small id="text-h" data-i18n="fbNote"></small></div>
+  <div class="f"><label for="site" data-i18n="fbSite"></label><input type="text" id="site" maxlength="120" autocomplete="off" aria-describedby="site-h" placeholder="example.com"><small id="site-h" data-i18n="fbSiteWhy"></small></div>
+  <div class="f"><label for="email" data-i18n="fbEmail"></label><input type="email" id="email" maxlength="120" autocomplete="email" aria-describedby="email-h"><small id="email-h" data-i18n="fbEmailWhy"></small></div>
+  <p class="muted" style="margin:0" data-i18n="fbNoFile"></p>
+  <div><button class="btn pri" type="submit" id="send" data-i18n="fbSend"></button></div>
+  <p id="status" role="status"></p>
+</form>
+</main><script src="feedback.js"></script></body></html>

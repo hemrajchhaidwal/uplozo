@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="font-family:sans-serif">
+<h2>Uplozo live test</h2>
+<p><label for="photo"><b>Photograph</b></label><br><small>JPG only, 20 KB to 50 KB, 200 x 230 pixels</small><br><input type="file" id="photo"></p>
+<p><label for="hphoto"><b>फ़ोटो</b></label><br><small>केवल JPG, फ़ाइल का आकार 20 KB से 50 KB के बीच होना चाहिए</small><br><input type="file" id="hphoto"></p>
+<p><label for="idp"><b>ID proof</b></label><br><input type="file" id="idp"><span id="iderr" class="error" style="color:#b00"></span></p>
+<p><label for="att"><b>Attachment</b></label><br><input type="file" id="att"></p>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById('out'); window.got = {};
+['photo','hphoto','idp','att'].forEach(id => document.getElementById(id).addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return; window.got[id] = { name: f.name, type: f.type, kb: Math.round(f.size/1024) };
+  if (id === 'idp') document.getElementById('iderr').textContent = (f.size > 50*1024 || f.size < 20*1024) ? ' File size must be between 20 KB and 50 KB.' : ' OK';
+  out.textContent = JSON.stringify(window.got, null, 1);
+}));
+</script></body></html>

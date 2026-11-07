@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Uplozo</title><link rel="stylesheet" href="ui.css">
+<style>
+body { width: 360px; background: var(--card); }
+h2.lbl { font-size: 12px; }
+.allow { display: flex; flex-direction: column; gap: 10px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.site { display: flex; align-items: center; gap: 12px; background: var(--bg); border-radius: 10px; padding: 12px; }
+.fav { width: 32px; height: 32px; border-radius: 8px; background: var(--main); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.site .t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .site b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .site span { font-size: 12px; color: var(--muted); }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+li { display: flex; gap: 8px; font-size: 13px; } li .w { color: var(--muted); font-size: 12px; margin-left: auto; white-space: nowrap; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.empty { font-size: 13px; color: var(--muted); }
+footer { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+footer span { flex: 1; }
+footer a + a { margin-left: 10px; }
+.na { padding: 24px 16px; text-align: center; color: var(--muted); }
+</style></head>
+<body>
+<header><div class="brand"><img src="icons/32.png" width="28" height="28" alt="">Uplozo</div><span id="status" class="pill on"><span class="dot"></span><span id="statusText"></span></span></header>
+<main id="main" aria-live="polite">
+  <div class="site"><div class="fav" id="fav" aria-hidden="true">?</div><div class="t"><b id="host" data-i18n="thisSite"></b><span id="count"></span></div><button class="sw" id="siteSw" role="switch" aria-checked="true" data-i18n-aria="fixOnSite"></button></div>
+  <section><h2 class="lbl" id="h-recent" data-i18n="recentHere"></h2><ul id="recent" aria-labelledby="h-recent"></ul></section>
+  <section><h2 class="lbl" id="h-rules" data-i18n="rulesHere"></h2><ul id="rules" aria-labelledby="h-rules"></ul></section>
+  <button class="btn" id="pause"></button>
+</main>
+<footer><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="neverLeave"></span><a href="feedback.html" target="_blank" id="report" data-i18n="reportProblem"></a><a href="options.html" target="_blank" data-i18n="settings"></a></footer>
+<script src="popup.js"></script>
+</body></html>

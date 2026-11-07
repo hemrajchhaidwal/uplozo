@@ -1,0 +1,40 @@
+# Every push and pull request: build both versions and run every test (unit, browser, backend).
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build (all five variants)
+        run: |
+          node build.mjs
+          node build.mjs --test
+          node build.mjs --ask
+          node build.mjs --ask --test
+          node build.mjs --dev
+      - name: Unit tests
+        run: npm test
+      - name: Browser tests (real extension in Chromium)
+        run: PROGRESS=1 npm run e2e
+      - name: Browser tests, ask-per-site build
+        run: npm run e2e:ask
+      - name: DEV test copy (hooks only on the test page; owner's data restored)
+        run: npm run e2e:dev
+      - name: Backend tests (Worker with local database)
+        working-directory: backend
+        run: npm ci && npm test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-screens, path: tests/e2e/*.png, if-no-files-found: ignore }

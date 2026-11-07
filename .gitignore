@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-test/
+dist-ask/
+dist-ask-test/
+dist-dev/
+*.zip
+tests/e2e/*.png
+tests/e2e/sheet/
+*.log
+backend/.wrangler/
+backend/.wrangler-test/
+backend/.dev.vars
+.dev.vars

@@ -1,0 +1,92 @@
+// The offscreen document: a hidden extension page. Images go to the sandboxed converter frame (HEIC needs it);
+// PDF and Office work runs here, using that same image converter for the pictures inside.
+import { fromB64, toB64 } from './lib/b64.js';
+import { fitPdf, imagesToPdf, pdfPageToPng, shrinkOffice } from './lib/docs.js';
+import { t, setLang } from './lib/i18n.js';
+
+// Exposed for debugging in the converter page only.
+self.__uplozoDocs = { fitPdf, pdfPageToPng };
+const frame = document.getElementById('converter');
+const ready = new Promise((r) => (frame.contentDocument?.readyState === 'complete' ? r() : frame.addEventListener('load', r, { once: true })));
+const waiting = new Map();
+let seq = 0;
+let currentLang = 'en'; // the language of the page that sent the job, for messages written here
+
+// Crashes in this page or the converter frame are reported (scrubbed by the background page).
+const logCrash = (where, err) => { try { chrome.runtime.sendMessage({ type: 'uplozo:log', event: { type: 'crash', code: 'crash', stage: where, msg: String((err && err.message) || err), stack: err && err.stack } }); } catch { /* closing */ } };
+self.addEventListener('error', (e) => logCrash('offscreen', e.error || e.message));
+self.addEventListener('unhandledrejection', (e) => logCrash('offscreen', e.reason));
+
+window.addEventListener('message', (e) => {
+  if (e.source === frame.contentWindow && e.data && e.data.kind === 'uplozo-crash') { logCrash('sandbox', { message: e.data.msg, stack: e.data.stack }); return; }
+  if (e.source !== frame.contentWindow || !e.data || e.data.kind !== 'uplozo-result') return;
+  const done = waiting.get(e.data.id);
+  if (done) { waiting.delete(e.data.id); done(e.data); }
+});
+
+/** Convert one image in the sandbox. Returns bytes (Uint8Array) rather than base64. */
+async function sandboxImage({ bytes, mime, name }, rule) {
+  await ready;
+  const id = ++seq;
+  const copy = bytes.slice();
+  const res = await new Promise((resolve) => {
+    waiting.set(id, resolve);
+    frame.contentWindow.postMessage({ kind: 'uplozo-job', id, buffer: copy.buffer, mime, name, rule, lang: currentLang }, '*', [copy.buffer]);
+  });
+  return { ...res, bytes: res.buffer ? new Uint8Array(res.buffer) : null, before: res.beforeBuffer ? new Uint8Array(res.beforeBuffer) : null };
+}
+
+function pack(res) {
+  return {
+    ok: res.ok, unchanged: res.unchanged, reason: res.reason, code: res.code, stack: res.stack, report: res.report,
+    b64: res.bytes ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null,
+    mime: res.mime, name: res.name,
+    needPages: res.needPages, pages: res.pages, maxPages: res.maxPages, thumbs: res.thumbs ? res.thumbs.map(toB64) : null,
+  };
+}
+
+async function job(msg) {
+  currentLang = msg.lang === 'hi' ? 'hi' : 'en';
+  setLang(currentLang);
+  const files = (msg.files || []).map((f) => ({ bytes: fromB64(f.b64), mime: f.mime, name: f.name }));
+  const rule = msg.rule || {};
+  switch (msg.op) {
+    case 'image':
+      return pack(await sandboxImage(files[0], rule));
+    case 'pdf': {
+      const res = await fitPdf({ bytes: files[0].bytes, rule, keep: msg.keep || null });
+      return pack({ ...res, mime: 'application/pdf', name: res.bytes ? (files[0].name.replace(/\.pdf$/i, '') || 'document') + '.pdf' : undefined });
+    }
+    case 'images2pdf':
+      return pack(await imagesToPdf({ files, rule, img: sandboxImage }));
+    case 'pdf2img': {
+      const { png, pages } = await pdfPageToPng({ bytes: files[0].bytes, page: msg.page || 0 });
+      const res = await sandboxImage({ bytes: png, mime: 'image/png', name: 'page.png' }, rule);
+      if (res.report) { res.report.fromType = 'PDF'; res.report.fromBytes = files[0].bytes.length; res.report.fromPages = pages; }
+      // A rendered page is never "already fine": the field needs an image, so always hand over the image.
+      if (res.ok && res.unchanged) return pack(await sandboxImage({ bytes: png, mime: 'image/png', name: 'page.png' }, { ...rule, fallback: true }));
+      return pack(res);
+    }
+    case 'office': {
+      const res = await shrinkOffice({ bytes: files[0].bytes, name: files[0].name, rule, img: sandboxImage });
+      return pack({ ...res, mime: res.bytes ? files[0].mime : undefined });
+    }
+    default:
+      return { ok: false, code: 'unknownJob', reason: t('unknownJob') };
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  if (!msg || msg.target !== 'offscreen') return false;
+  if (msg.type === 'convert') {
+    // Older single-image path kept for compatibility.
+    sandboxImage({ bytes: fromB64(msg.b64), mime: msg.mime, name: msg.name }, msg.rule || {})
+      .then((r) => reply(pack(r)), (e) => reply({ ok: false, code: 'convNoStart', reason: (e && e.message) || t('convNoStart'), stack: e && e.stack }));
+    return true;
+  }
+  if (msg.type === 'job') {
+    job(msg).then(reply, (e) => reply({ ok: false, code: (e && e.code) || 'exception', reason: (e && e.message) || t('convFailed'), stack: e && e.stack }));
+    return true;
+  }
+  return false;
+});

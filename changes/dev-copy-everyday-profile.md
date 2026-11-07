@@ -1,0 +1,1 @@
+Uplozo DEV (the live-test copy) can now be used as your everyday Uplozo: its test hooks answer only on the W3Schools Try-it page, and each live test backs up and restores your settings and learned site limits. New tests: `npm run e2e:dev`.

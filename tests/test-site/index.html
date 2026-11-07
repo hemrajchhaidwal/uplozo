@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample Exam Portal · Upload documents</title>
+<style>body{font-family:system-ui;max-width:760px;margin:24px auto;padding:0 16px}fieldset{margin:0 0 20px;border:1px solid #ccd;border-radius:6px;padding:14px}legend{font-weight:700}.out{display:block;margin-top:8px;font-size:13px}.zone{border:2px dashed #99a;padding:30px;text-align:center}</style></head>
+<body>
+<h1>Sample Exam Portal</h1>
+<fieldset><legend>Photograph</legend>
+  <label for="photo">Upload photograph *</label>
+  <p id="photo-help">JPG/JPEG only, 20 KB to 50 KB, 200 × 230 pixels.</p>
+  <input type="file" id="photo" name="photo" accept=".jpg,.jpeg" aria-describedby="photo-help" data-check='{"types":["image/jpeg"],"min":20,"max":50,"w":200,"h":230}'>
+  <span class="out" id="photo-out"></span>
+</fieldset>
+<fieldset><legend>Signature</legend>
+  <label for="sig">Signature</label>
+  <div class="hint">Signature in JPEG format, size between 10 KB and 20 KB, dimension 140 x 60 pixels</div>
+  <input type="file" id="sig" name="signature" data-check='{"types":["image/jpeg"],"min":10,"max":20,"w":140,"h":60}'>
+  <span class="out" id="sig-out"></span>
+</fieldset>
+<fieldset><legend>Profile picture</legend>
+  <div class="wpforms-field"><label for="plugin">Profile picture</label>
+  <input type="file" id="plugin" name="wpforms[fields][3]" accept="image/png,image/jpeg" data-max-size="200 KB" data-check='{"max":200}'></div>
+  <span class="out" id="plugin-out"></span>
+</fieldset>
+<fieldset><legend>Attachment</legend>
+  <label for="nolimits">Attach a picture</label>
+  <input type="file" id="nolimits" name="attachment" data-check='{}'>
+  <span class="out" id="nolimits-out"></span>
+</fieldset>
+<fieldset><legend>React uploader</legend>
+  <label for="react">Photo (max 100 KB, JPG)</label>
+  <input type="file" id="react" name="react" data-check='{"types":["image/jpeg"],"max":100}'>
+  <span class="out" id="react-out"></span>
+</fieldset>
+<fieldset><legend>Drop zone</legend>
+  <div class="zone" id="zone" data-check='{"types":["image/jpeg"],"max":300}'>Drop an image here (JPG, max 300 KB) <input type="file" hidden></div>
+  <span class="out" id="zone-out"></span>
+</fieldset>
+<fieldset><legend>Thumbnail</legend>
+  <label for="tiny">Thumbnail image (JPG, max 12 KB)</label>
+  <input type="file" id="tiny" name="thumb" data-check='{"types":["image/jpeg"],"max":12}'>
+  <span class="out" id="tiny-out"></span>
+</fieldset>
+<fieldset><legend>Category certificate</legend>
+  <label for="cert">Category certificate</label>
+  <p>PDF only, maximum 500 KB, up to 5 pages.</p>
+  <input type="file" id="cert" accept=".pdf" data-check='{"types":["application/pdf"],"max":500}'>
+  <span class="out" id="cert-out"></span>
+</fieldset>
+<fieldset><legend>Marksheet</legend>
+  <label for="marks">Marksheet</label>
+  <p>Upload the marksheet as JPG/JPEG, max 200 KB.</p>
+  <input type="file" id="marks" accept=".jpg,.jpeg" data-check='{"types":["image/jpeg"],"max":200}'>
+  <span class="out" id="marks-out"></span>
+</fieldset>
+<fieldset><legend>ID proof</legend>
+  <label for="idproof">ID proof</label>
+  <p>PDF format only, max 300 KB.</p>
+  <input type="file" id="idproof" accept=".pdf" data-check='{"types":["application/pdf"],"max":300}'>
+  <span class="out" id="idproof-out"></span>
+</fieldset>
+<fieldset><legend>Resume</legend>
+  <label for="resume">Resume</label>
+  <p>DOCX or PDF, maximum 1 MB.</p>
+  <input type="file" id="resume" accept=".docx,.pdf" data-check='{"max":1024}'>
+  <span class="out" id="resume-out"></span>
+</fieldset>
+<fieldset><legend>Document</legend>
+  <label for="pdf">Certificate (PDF, max 1 MB)</label>
+  <input type="file" id="pdf" accept=".pdf" data-check='{}'>
+  <span class="out" id="pdf-out"></span>
+</fieldset>
+<button type="submit" id="submit">Save and continue</button>
+<script src="check.js"></script>
+</body></html>

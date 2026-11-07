@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Frame built with document.write</title></head><body>
+<h1>Editor preview</h1><iframe id="preview" style="width:700px;height:300px"></iframe>
+<script>
+const d = document.getElementById('preview').contentDocument;
+d.open();
+d.write('<!doctype html><html><body><label for="f">Photo (JPG, max 100 KB)</label> <input type="file" id="f"><p id="out"></p><script>window.__got=null;document.getElementById("f").addEventListener("change",e=>{const f=e.target.files[0];window.__got={name:f.name,kb:+(f.size/1024).toFixed(1),type:f.type};});<\/script></body></html>');
+d.close();
+</script></body></html>

@@ -1,0 +1,403 @@
+// Runs in every page and frame at document_start, in the extension's isolated world.
+// It catches a file pick before the site's own code sees it, works out the field's rules,
+// has the file fixed on the device, and puts the fixed file back into the field.
+import { detectRule, fieldKey, presetFor, FALLBACK, PRESETS } from './lib/rules.js';
+import { activeOn, savedRule, saveRule, addRecent, settings } from './lib/store.js';
+import { toB64, fromB64 } from './lib/b64.js';
+import { createUI } from './ui/card.js';
+import { QUALITY_WARN } from './lib/quality.js';
+import { watchForRejection } from './lib/errwatch.js';
+import { parseText } from './lib/parse-text.js';
+import { t, setLang, resolveLang, getLang } from './lib/i18n.js';
+import { createRemoteUI, hostRemoteCards, relayRects } from './ui/remote.js';
+import { isDevTestPage } from './lib/devpage.js';
+
+const HOST = location.hostname || 'local-file';
+const IMAGE_RE = /\.(jpe?g|png|webp|heic|heif|bmp)$/i;
+const BIG = 2 * 1024 * 1024;
+const TIMEOUT_MS = 25000;
+
+let active = true;           // cached so we can decide synchronously inside the event
+let ui = null;
+let reinjecting = false;     // true while we dispatch our own events
+const handling = new WeakSet();
+// Reports go to the background page, which strips them down (lib/telemetry.js) and sends them only if allowed.
+const log = (event) => { try { chrome.runtime.sendMessage({ type: 'uplozo:log', event: { host: HOST, ...event } }).catch(() => {}); } catch { /* context gone */ } };
+const tally = (name, extra) => { try { chrome.runtime.sendMessage({ type: 'uplozo:count', name, extra }).catch(() => {}); } catch { /* context gone */ } };
+const kindOf = (f) => (isImage(f) ? 'image' : isPdf(f) ? 'pdf' : isOffice(f) ? 'office' : isLegacy(f) ? 'legacy' : 'other');
+let community = null; // field limits learned from many users, downloaded by the background page
+async function loadCommunity() { try { community = (await chrome.storage.local.get('communityRules')).communityRules || null; } catch { community = null; } }
+loadCommunity();
+try { chrome.storage.onChanged.addListener((c) => { if (c.communityRules) loadCommunity(); }); } catch { /* context gone */ }
+const retried = new WeakSet(); // fields we already retried once after a site error (one retry per field per page)
+const watchers = new WeakMap(); // field -> stop() for the rejection watcher of its last delivery
+
+function alive() { try { return !!chrome.runtime && !!chrome.runtime.id; } catch { return false; } }
+
+async function refreshActive() {
+  try { active = await activeOn(HOST); } catch { active = false; }
+  try { setLang(resolveLang((await settings()).language)); } catch { /* keep the last language */ }
+}
+refreshActive();
+try { chrome.storage.onChanged.addListener(refreshActive); } catch { /* context gone */ }
+
+let localUI = null;
+async function getLocalUI() {
+  if (!localUI) { const s = await settings(); setLang(resolveLang(s.language)); localUI = createUI({ position: s.position, autoHideMs: s.autoHideMs }); }
+  return localUI;
+}
+const inFrame = (() => { try { return window !== window.top; } catch { return true; } })();
+// In a frame, cards are drawn by the main page (see ui/remote.js); the frame draws its own only if that fails.
+async function getUI() {
+  if (!ui) ui = inFrame && !location.protocol.startsWith('chrome-extension') ? createRemoteUI(getLocalUI) : await getLocalUI();
+  return ui;
+}
+
+const isImage = (f) => /^image\/(jpeg|png|webp|heic|heif|bmp)$/i.test(f.type) || IMAGE_RE.test(f.name);
+const isHeicFile = (f) => /hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+
+function fieldLabel(input, rule) {
+  const l = input.labels && input.labels[0] ? (input.labels[0].innerText || '').trim().split('\n')[0] : '';
+  if (l && l.length < 40) return l.replace(/[*:]+\s*$/, '').trim();
+  const k = rule && rule.kind;
+  return k ? t('kind_' + k) : t('upload');
+}
+
+// ---- Putting files back --------------------------------------------------
+
+function filesToList(files) {
+  const dt = new DataTransfer();
+  files.forEach((f) => dt.items.add(f));
+  return dt;
+}
+
+function deliverToInput(input, files) {
+  const dt = filesToList(files);
+  reinjecting = true;
+  try {
+    input.files = dt.files;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  } finally {
+    reinjecting = false;
+  }
+}
+
+function deliverDrop(target, files, at) {
+  const dt = filesToList(files);
+  reinjecting = true;
+  try {
+    target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, composed: true, dataTransfer: dt, clientX: at.x, clientY: at.y }));
+  } finally {
+    reinjecting = false;
+  }
+}
+
+// ---- Kinds of file -------------------------------------------------------------
+
+const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const OFFICE_RE = /\.(docx|xlsx|pptx|odt|ods|odp)$/i;
+const LEGACY_RE = /\.(doc|xls|ppt)$/i;
+const isOffice = (f) => OFFICE_RE.test(f.name);
+const isLegacy = (f) => LEGACY_RE.test(f.name);
+const handled = (f) => isImage(f) || isPdf(f) || isOffice(f) || isLegacy(f);
+
+// ---- Converting -------------------------------------------------------------
+
+/** Send one job to the converter. ops: image | pdf | images2pdf | pdf2img | office */
+async function runJob(op, files, rule, extra = {}) {
+  const t0 = performance.now();
+  const payload = await Promise.all(files.map(async (f) => ({ b64: toB64(new Uint8Array(await f.arrayBuffer())), mime: f.type, name: f.name })));
+  const res = await chrome.runtime.sendMessage({ type: 'uplozo:job', op, files: payload, rule, lang: getLang(), ...extra });
+  if (!res) return { ok: false, code: 'noAnswer', reason: t('noAnswer') };
+  if (!res.ok && !res.reason) { res.reason = t('noAnswer'); res.code = res.code || 'noAnswer'; }
+  if (res.report) res.report.totalMs = Math.round(performance.now() - t0);
+  const out = { ...res, before: res.beforeB64 ? fromB64(res.beforeB64) : null, thumbs: res.thumbs ? res.thumbs.map(fromB64) : null };
+  if (res.ok && res.b64) out.file = new File([fromB64(res.b64)], res.name || files[0].name, { type: res.mime || files[0].type, lastModified: Date.now() });
+  return out;
+}
+
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(t('tooLong'))), ms))]);
+}
+
+function plainRule(r) {
+  return { types: r.types || [], sizeKB: r.sizeKB || null, pixels: r.pixels || null, pages: r.pages || null, kind: r.kind || null, fallback: !!r.fallback };
+}
+
+const overMax = (f, rule) => rule.sizeKB && rule.sizeKB.max != null && f.size > rule.sizeKB.max * 1024;
+
+/**
+ * Decide what to do with one file and do it.
+ * @returns {Promise<{ok:boolean, unchanged?:boolean, file?:File, report?:object, before?:Uint8Array, reason?:string, title?:string, steps?:string[]}>}
+ */
+async function processFile(f, rule, ask) {
+  const types = rule.types || [];
+  const pdfOnly = types.length > 0 && types.every((t) => t === 'application/pdf');
+  const imagesOnly = types.length > 0 && types.every((t) => t.startsWith('image/'));
+
+  if (isLegacy(f)) {
+    if (pdfOnly || overMax(f, rule)) return { ok: false, code: 'oldOffice', title: t('oldOfficeTitle'), reason: t('oldFormat', { name: f.name }), steps: [t('openInOffice'), pdfOnly ? t('saveAsPdf') : t('saveAsNew'), t('pickNewFile')] };
+    return { ok: true, unchanged: true, file: f };
+  }
+  if (isOffice(f)) {
+    if (pdfOnly) return { ok: false, code: 'officeNeedsPdf', title: t('needsPdfTitle'), reason: t('officeNoPdf'), steps: [t('openFileInOffice'), t('saveAsPdf'), t('pickNewPdf')] };
+    if (!overMax(f, rule)) return { ok: true, unchanged: true, file: f };
+    return runJob('office', [f], rule);
+  }
+  if (isPdf(f)) {
+    if (imagesOnly) return runJob('pdf2img', [f], rule);
+    if (!rule.pages && !overMax(f, rule)) return { ok: true, unchanged: true, file: f };
+    let res = await runJob('pdf', [f], rule);
+    if (res.ok && res.needPages) {
+      const keep = await ask.pages(res);
+      if (!keep) return { ok: true, unchanged: true, file: f, cancelled: true };
+      res = await runJob('pdf', [f], rule, { keep });
+    }
+    return res;
+  }
+  if (isImage(f)) {
+    if (pdfOnly) return runJob('images2pdf', [f], rule);
+    const res = await runJob('image', [f], rule);
+    if (res.ok && res.unchanged) res.file = f;
+    return res;
+  }
+  return { ok: true, unchanged: true, file: f };
+}
+
+/**
+ * The whole job for one pick.
+ * @param {HTMLInputElement|null} input the field (null for a drop zone with no input we can find)
+ * @param {File[]} files what the user picked
+ * @param {(files: File[]) => void} deliver hands files to the site
+ * @param {Element} anchor what the card must not cover
+ * @param {object} [forced] a rule the user chose with Change, used instead of detection
+ */
+async function handle(input, files, deliver, anchor, forced) {
+  const key = input ? fieldKey(input) : 'drop';
+  let saved = null;
+  try { saved = await savedRule(HOST, key); } catch { /* storage unavailable */ }
+  const det = forced ? { rule: forced.rule, confidence: 1, source: forced.source }
+    : input ? detectRule(input, saved, community) : { rule: saved || {}, confidence: saved ? 0.95 : 0, source: saved ? 'saved' : 'none' };
+  let rule = det.rule, source = det.source;
+  const card = await getUI();
+  const label = input ? fieldLabel(input, rule) : t('upload');
+
+  // After we hand a file over, watch briefly for the site rejecting it, and retry once with the limits it states.
+  const onRejected = (text) => {
+    if (!input || retried.has(input)) return;
+    retried.add(input);
+    if (source === 'community') log({ type: 'rule_outcome', code: 'rejected', ruleId: det.ruleId, field: key, good: false });
+    // File names in the message ("resume.docx is too big") say nothing about the field's rules: drop them.
+    const p = parseText(String(text).replace(/\S+\.(jpe?g|png|webp|heic|heif|gif|bmp|pdf|docx?|xlsx?|pptx?|odt|txt)\b/gi, ' '));
+    const learned = {};
+    if (p.types.length) learned.types = p.types;
+    if (p.sizeKB) learned.sizeKB = p.sizeKB;
+    if (p.pixels) learned.pixels = p.pixels;
+    if (p.pages) learned.pages = p.pages;
+    if (!Object.keys(learned).length) { log({ type: 'error', code: 'siteVague', stage: 'site', siteText: text, field: key, rule: plainRule(rule), source }); card.siteSaid(text, anchor); return; }
+    const merged = plainRule({ ...plainRule(rule), ...learned, kind: rule.kind || p.kind });
+    saveRule(HOST, key, merged, 'error').catch(() => {});
+    tally('retry', { source });
+    // With "include site names" on, this teaches the server the field's real limits (see backend: community rules).
+    log({ type: 'rule', code: 'learned', stage: 'site', field: key, rule: merged, siteText: text });
+    card.retry(text, anchor);
+    handle(input, files, deliver, anchor, { rule: merged, source: 'error' }).catch(() => {});
+  };
+  // The user chose their original on purpose (Undo / Upload original): stop watching, never re-fix it.
+  const sendOriginal = (why) => {
+    if (why === 'undo') { tally('undo', { source }); if (source === 'community') log({ type: 'rule_outcome', code: 'undo', ruleId: det.ruleId, field: key, good: false }); }
+    if (input) { const prev = watchers.get(input); if (prev) { prev(); watchers.delete(input); } }
+    deliver(files);
+  };
+  const send = (fs) => {
+    // Start watching before handing over, so an error the site shows instantly still counts as new.
+    if (input && !retried.has(input) && !(forced && forced.source === 'error')) {
+      const prev = watchers.get(input); if (prev) prev();
+      watchers.set(input, watchForRejection(input, onRejected));
+    }
+    deliver(fs);
+  };
+
+  const askPreset = () => new Promise((resolve) => card.confirm({ guess: rule.kind, canPdf: true, onPick: (k, remember) => resolve({ k, remember }), onOriginal: () => resolve(null) }, anchor));
+  const applyPreset = (choice) => {
+    const base = choice.k === 'light' ? FALLBACK : PRESETS[choice.k] || presetFor(choice.k);
+    const r = plainRule({ ...base, kind: base.kind || rule.kind });
+    if (choice.remember && choice.k !== 'light' && input) saveRule(HOST, key, r, 'preset').catch(() => {});
+    return { rule: r, source: choice.k === 'light' ? 'fallback' : 'preset' };
+  };
+
+  const hasLimits = !!(rule.sizeKB || rule.pixels || rule.pages);
+  if (!forced && (!hasLimits || det.confidence < 0.5)) {
+    // No usable limits. Images that are clearly a problem get the question; everything else goes through.
+    const needsHelp = files.some((f) => isImage(f) && (isHeicFile(f) || f.size > BIG || (rule.types && rule.types.length && !rule.types.includes(f.type))));
+    const pdfField = rule.types && rule.types.length && rule.types.every((t) => t === 'application/pdf');
+    const wrongKind = files.some((f) => (pdfField && (isImage(f) || isOffice(f))) || isLegacy(f));
+    if (!needsHelp && !wrongKind) return send(files);
+    if (needsHelp && !pdfField) {
+      const choice = await askPreset();
+      if (!choice) return sendOriginal();
+      ({ rule, source } = applyPreset(choice));
+    }
+  }
+  rule = plainRule(rule);
+
+  const ask = {
+    pages: (res) => new Promise((resolve) => card.pages({ thumbs: res.thumbs, pages: res.pages, maxPages: res.maxPages, onKeep: resolve, onCancel: () => resolve(null) }, anchor)),
+  };
+
+  const workingTimer = setTimeout(() => card.working(rule, anchor), 500);
+  let results;
+  try {
+    const pdfOnly = rule.types.length > 0 && rule.types.every((t) => t === 'application/pdf');
+    const imgs = files.filter(isImage);
+    if (pdfOnly && imgs.length > 1 && imgs.length === files.length) {
+      // Several images for one PDF field: one PDF with a page per image.
+      results = [await withTimeout(runJob('images2pdf', imgs, rule), TIMEOUT_MS * 2)];
+    } else {
+      results = [];
+      for (const f of files) results.push(await withTimeout(processFile(f, rule, { pages: (r) => { clearTimeout(workingTimer); return ask.pages(r); } }), TIMEOUT_MS * 2));
+    }
+  } catch (e) {
+    clearTimeout(workingTimer);
+    deliver(files);
+    card.error({ title: t('couldntFix'), reason: e.message }, anchor);
+    log({ type: 'error', code: e.message === t('tooLong') ? 'timeout' : (e.code || 'exception'), stage: 'content', msg: e.message, stack: e.stack, kind: kindOf(files[0]), fromType: (files[0].name.split('.').pop() || ''), bytes: files[0].size, rule, source, field: key });
+    tally('failed');
+    return;
+  }
+  clearTimeout(workingTimer);
+
+  const failed = results.find((r) => !r.ok);
+  if (failed) {
+    deliver(files);
+    card.error({ title: failed.title || t('couldntFit'), reason: failed.reason, steps: failed.steps }, anchor);
+    const ff = files[results.indexOf(failed)] || files[0];
+    log({ type: 'error', code: failed.code || 'exception', stage: 'convert', msg: failed.code ? '' : failed.reason, stack: failed.stack, kind: kindOf(ff), fromType: (ff.name.split('.').pop() || ''), bytes: ff.size, rule, source, field: key });
+    tally('failed');
+    return;
+  }
+  const changed = results.filter((r) => !r.unchanged);
+  if (!changed.length) { card.hide(); return send(files); }
+
+  const fixedFiles = results.map((r) => r.file);
+  const finish = () => {
+    send(fixedFiles);
+    const r = changed[0].report || {};
+    const isImg = changed[0].file && /^image\//.test(changed[0].file.type);
+    card.fixed({
+      field: label,
+      report: r,
+      source,
+      many: changed.length > 1 ? t('manyFixed', { n: changed.length }) : null,
+      preview: isImg ? { before: changed[0].before, after: changed[0].file } : null,
+      onUndo: () => sendOriginal('undo'),
+      site: HOST.replace(/^www\./, ''),
+      onFeedback: (fb) => {
+        try { chrome.runtime.sendMessage({ type: 'uplozo:feedback', data: { ...fb, host: HOST, field: key, fix: { ...r, source, rule } } }).catch(() => {}); } catch { /* context gone */ }
+      },
+      onChange: async () => {
+        const choice = await askPreset();
+        if (!choice) { card.hide(); sendOriginal(); return; }
+        const pick = applyPreset(choice);
+        handle(input, files, deliver, anchor, pick);
+      },
+    }, anchor);
+    tally('fixed', { source });
+    addRecent(HOST, { field: label, from: r.fromType + ' ' + Math.round((r.fromBytes || 0) / 1024) + ' KB', to: r.toType + ' ' + Math.round((r.toBytes || 0) / 1024) + ' KB' }).catch(() => {});
+  };
+
+  // Quality guard for images: warn when the file lost visible detail, or got too small to read.
+  const risky = changed.find((r) => r.report && r.file && /^image\//.test(r.file.type) && ((r.report.ssim != null && r.report.ssim < QUALITY_WARN) || r.report.quality < 0.35 || (r.report.shrunk && Math.min(r.report.toW, r.report.toH) < 200)));
+  if (risky) {
+    card.readability({ report: risky.report, preview: { before: risky.before, after: risky.file }, onUse: finish, onOriginal: sendOriginal }, anchor);
+    return;
+  }
+  finish();
+}
+
+// ---- Catching picks -----------------------------------------------------------
+
+function shouldCatch(input) {
+  return input instanceof HTMLInputElement && input.type === 'file' && !reinjecting && active && alive() && input.files && input.files.length && [...input.files].some(handled);
+}
+
+const shadowHooked = new WeakSet();
+function realTarget(e) {
+  const path = e.composedPath ? e.composedPath() : null;
+  return (path && path[0]) || e.target;
+}
+
+function onPick(e) {
+  const input = realTarget(e);
+  // A field inside a shadow root: its `change` event doesn't reach the window, so listen on that root too.
+  const root = input && input.getRootNode && input.getRootNode();
+  if (root instanceof ShadowRoot && !shadowHooked.has(root)) {
+    shadowHooked.add(root);
+    root.addEventListener('input', onPick, true);
+    root.addEventListener('change', onPick, true);
+  }
+  if (reinjecting) return;
+  if (handling.has(input)) { e.stopImmediatePropagation(); return; } // the change that follows an input event we already took
+  if (!shouldCatch(input)) return;
+  e.stopImmediatePropagation();
+  // A new pick from the user replaces whatever we were watching for on this field, and gets its own retry.
+  const prev = watchers.get(input); if (prev) { prev(); watchers.delete(input); }
+  retried.delete(input);
+  handling.add(input);
+  const files = [...input.files];
+  handle(input, files, (fs) => deliverToInput(input, fs), input)
+    .catch(() => deliverToInput(input, files))
+    .finally(() => setTimeout(() => handling.delete(input), 0));
+}
+
+// Drop zones: catch dropped files we can fix and re-drop the fixed ones on the same spot.
+function onDrop(e) {
+  if (reinjecting || !active || !alive()) return;
+  const files = e.dataTransfer && e.dataTransfer.files ? [...e.dataTransfer.files] : [];
+  if (!files.length || !files.some(handled)) return;
+  const t0 = realTarget(e);
+  const target = t0 instanceof Element ? t0 : document.body;
+  if (target instanceof HTMLInputElement && target.type === 'file') return; // native input drops raise change
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  let input = null;
+  for (let el = target, i = 0; el && i < 6 && !input; el = el.parentElement, i++) input = el.querySelector && el.querySelector('input[type=file]');
+  const at = { x: e.clientX, y: e.clientY };
+  handle(input, files, (fs) => deliverDrop(target, fs, at), input || target).catch(() => deliverDrop(target, files, at));
+}
+
+// The `input` event fires before `change` for file pickers; catch whichever comes first.
+function attach() {
+  window.addEventListener('input', onPick, true);
+  window.addEventListener('change', onPick, true);
+  window.addEventListener('drop', onDrop, true);
+}
+attach();
+relayRects();
+hostRemoteCards(getLocalUI);
+// DEV test copy only (never in the published build): lets the live tester check the version, switch settings,
+// back up and restore the owner's data, and reload the extension, since it can't open chrome://extensions.
+// Only on the W3Schools Try-it page's main frame (src/lib/devpage.js); other sites see a normal Uplozo.
+/* global UPLOZO_DEV */
+if (UPLOZO_DEV && window.top === window && isDevTestPage(location.href)) { // UPLOZO_DEV is false in the published build, so this block is dropped
+  try { document.documentElement.dataset.uplozoDev = chrome.runtime.getManifest().version; } catch { /* no root yet */ }
+  window.addEventListener('message', (e) => {
+    if (e.source !== window || !e.data || typeof e.data.__uplozoDev !== 'string') return;
+    const cmd = e.data.__uplozoDev;
+    chrome.runtime.sendMessage({ type: 'uplozo:dev', cmd, patch: e.data.patch })
+      .then((r) => window.postMessage({ __uplozoDevReply: cmd, ...(r || {}) }, '*'))
+      .catch(() => window.postMessage({ __uplozoDevReply: cmd, ok: false }, '*'));
+  });
+}
+// Alt+Shift+U (from the background page): the frame showing a card takes keyboard focus into it.
+try {
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg && msg.type === 'uplozo:focus-card' && localUI) localUI.focusCard();
+    return false;
+  });
+} catch { /* context gone */ }
+// Pages that rebuild a frame with document.open()/document.write() (editors, previews, some portals)
+// erase every listener on the window. Re-attach when the document is replaced; adding the same
+// listener twice is a no-op, so this is safe to run often.
+try { new MutationObserver(attach).observe(document, { childList: true }); } catch { /* very old engines */ }
