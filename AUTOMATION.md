@@ -146,21 +146,11 @@ To let GitHub deploy API changes by itself:
 
 ### 4. Chrome Web Store publishing (after your first manual submission)
 
-The very first upload and the store listing must be done by hand in the Developer Dashboard (see `store/LISTING.md`). After that, publishing can be automated:
+The very first upload and the store listing must be done by hand in the Developer Dashboard (see `store/LISTING.md`). After that, publishing can be automated.
 
-1. In Google Cloud Console, create a project, then go to APIs & Services → enable **Chrome Web Store API**.
-2. Set up the OAuth consent screen as External, and add yourself as a test user.
-3. Go to Credentials → **Create OAuth client ID** → **Web application**. Under authorised redirect URIs, add `https://developers.google.com/oauthplayground`.
-4. Open developers.google.com/oauthplayground, then:
-   1. Click the gear and tick **Use your own OAuth credentials**. Paste the client ID and secret.
-   2. In the scope box, enter `https://www.googleapis.com/auth/chromewebstore`, then **Authorize** with the Google account that owns the store listing.
-   3. Click **Exchange authorization code for tokens** and copy the **refresh token**.
-5. Add these repo secrets:
-   - `CWS_CLIENT_ID`
-   - `CWS_CLIENT_SECRET`
-   - `CWS_REFRESH_TOKEN`
-   - `CWS_PUBLISHER_ID` (Developer Dashboard → Account)
-   - `CWS_EXTENSION_ID` (the 32-letter ID of the published item)
+**Quick way:** from the source folder run `bash scripts/setup-store-publish.sh`. It opens each Google Cloud page in turn and says what to click: make a project, enable the **Chrome Web Store API**, set the consent screen to External and **In production** (in "Testing" the key expires after 7 days), and create an OAuth client of type **Desktop app**. You paste the client ID and secret, sign in once in the browser with the account that owns the listing, and the script checks the key reaches the store item before saving five repo secrets: `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`. Google may warn that the app isn't verified: it's your own app, so click Advanced → Go to Uplozo publish.
+
+After that, when the live Chrome test passes, **Publish** uploads that release and sends it for review. It never replaces or cancels a version the store already has that is the same or newer (for example one you uploaded by hand). To stop automatic publishing, delete the `CWS_REFRESH_TOKEN` secret.
 
 Until these secrets exist, merges still create a tagged GitHub release with both zips. You then upload the zip to the store by hand.
 

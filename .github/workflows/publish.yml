@@ -38,7 +38,15 @@ jobs:
           TOKEN=$(curl -sf https://oauth2.googleapis.com/token -d client_id="$CWS_CLIENT_ID" -d client_secret="$CWS_CLIENT_SECRET" -d refresh_token="$CWS_REFRESH_TOKEN" -d grant_type=refresh_token | jq -r .access_token)
           ITEM="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
           UPLOAD="https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
+          [ -n "$TOKEN" ] && [ "$TOKEN" != null ] || { echo "::error::Couldn't get a Google access token. Run scripts/setup-store-publish.sh again (the refresh token may have been revoked)."; exit 1; }
           echo "Store status before:"; curl -s -H "Authorization: Bearer $TOKEN" "$ITEM:fetchStatus" | tee status-before.json; echo
+          # Never replace or cancel a store version that is the same or newer (for example one uploaded by hand).
+          V=${TAG#v}
+          STORE_MAX=$(jq -r '[.. | .crxVersion? // empty] | map(split(".") | map(tonumber)) | max // [] | map(tostring) | join(".")' status-before.json 2>/dev/null || true)
+          if [ -n "$STORE_MAX" ] && [ "$(printf '%s\n%s\n' "$STORE_MAX" "$V" | sort -V | tail -1)" = "$STORE_MAX" ]; then
+            echo "::notice::The store already has $STORE_MAX (submitted or published), which is the same as or newer than $V. Nothing uploaded."
+            echo "SKIPPED_STORE=1" >> "$GITHUB_ENV"; exit 0
+          fi
           upload() { curl -s -o upload.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -X POST -T uplozo-extension.zip "$UPLOAD"; }
           CODE=$(upload); cat upload.json; echo
           if [ "${CODE:0:1}" != "2" ]; then
@@ -53,7 +61,9 @@ jobs:
           curl -s -H "Authorization: Bearer $TOKEN" "$ITEM:fetchStatus" | tee status.json; echo
       - name: Mark the release as published
         run: |
-          STORE=$([ -n "$CWS_REFRESH_TOKEN" ] && echo "submitted to the Chrome Web Store" || echo "store API keys not set: upload uplozo-extension.zip by hand")
+          if [ -z "$CWS_REFRESH_TOKEN" ]; then STORE="store API keys not set: upload uplozo-extension.zip by hand"
+          elif [ -n "$SKIPPED_STORE" ]; then STORE="the store already had this version or a newer one, so nothing was uploaded"
+          else STORE="submitted to the Chrome Web Store"; fi
           gh release edit "$TAG" --prerelease=false --latest --title "Uplozo ${TAG#v}"
           N=$(gh issue list --label live-test-pending --state open --search "$TAG in:title" --json number -q '.[0].number')
           if [ -n "$N" ]; then gh issue close "$N" --comment "Published: $STORE. Live test: ${{ inputs.live_test }}."; fi
