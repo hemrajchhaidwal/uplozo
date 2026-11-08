@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Portal look-alikes · Upload documents</title>
+<!-- Fictional forms using the upload limits real Indian portals publish (2026 notices, see tests/live/PORTALS.md).
+     The wording copies how those portals phrase their limits. Nothing here is a real portal. -->
+<style>body{font-family:system-ui;max-width:760px;margin:24px auto;padding:0 16px}fieldset{margin:0 0 20px;border:1px solid #ccd;border-radius:6px;padding:14px}legend{font-weight:700}.out{display:block;margin-top:8px;font-size:13px}td{padding:4px 8px;border:1px solid #ccd}</style></head>
+<body>
+<h1>Portal look-alikes</h1>
+
+<fieldset><legend>Civil services style: photograph</legend>
+  <label for="upsc-photo">Upload Photo</label>
+  <p class="note">Photo should be in JPG format. File size should be between 20 KB to 200 KB.</p>
+  <input type="file" id="upsc-photo" data-check='{"types":["image/jpeg"],"min":20,"max":200}'>
+  <span class="out" id="upsc-photo-out"></span>
+</fieldset>
+<fieldset><legend>Civil services style: signature</legend>
+  <label for="upsc-sig">Upload Signature</label>
+  <p class="note">Signature (three signatures one below the other) in JPG format, file size 20 KB to 100 KB.</p>
+  <input type="file" id="upsc-sig" data-check='{"types":["image/jpeg"],"min":20,"max":100}'>
+  <span class="out" id="upsc-sig-out"></span>
+</fieldset>
+
+<fieldset><legend>Medical entrance style</legend>
+  <table>
+    <tr><td><label for="neet-photo">Passport size photograph</label></td><td>JPG/JPEG, 10 KB to 200 KB</td>
+        <td><input type="file" id="neet-photo" accept="image/jpeg" data-check='{"types":["image/jpeg"],"min":10,"max":200}'></td></tr>
+    <tr><td><label for="neet-postcard">Postcard size photograph (4" x 6")</label></td><td>JPG/JPEG, 10 KB to 200 KB</td>
+        <td><input type="file" id="neet-postcard" accept="image/jpeg" data-check='{"types":["image/jpeg"],"min":10,"max":200}'></td></tr>
+    <tr><td><label for="neet-sig">Signature</label></td><td>JPG/JPEG, 4 KB to 30 KB</td>
+        <td><input type="file" id="neet-sig" accept="image/jpeg" data-check='{"types":["image/jpeg"],"min":4,"max":30}'></td></tr>
+    <tr><td><label for="neet-cert">Category certificate</label></td><td>PDF, 50 KB to 300 KB</td>
+        <td><input type="file" id="neet-cert" accept="application/pdf" data-check='{"types":["application/pdf"],"min":50,"max":300}'></td></tr>
+  </table>
+  <span class="out" id="neet-photo-out"></span><span class="out" id="neet-postcard-out"></span><span class="out" id="neet-sig-out"></span><span class="out" id="neet-cert-out"></span>
+</fieldset>
+
+<fieldset><legend>State portal style: caste certificate</legend>
+  <label for="state-cert">Caste certificate</label>
+  <p>Upload in PDF format only. File size: Minimum 50 KB, Maximum 300 KB.</p>
+  <input type="file" id="state-cert" accept=".pdf" data-check='{"types":["application/pdf"],"min":50,"max":300}'>
+  <span class="out" id="state-cert-out"></span>
+</fieldset>
+<fieldset><legend>Scanned photo style: 300 DPI</legend>
+  <label for="dpi-photo">Photograph</label>
+  <p>JPG, 20 KB to 100 KB, scanned at 300 DPI.</p>
+  <input type="file" id="dpi-photo" data-check='{"types":["image/jpeg"],"min":20,"max":100,"dpi":300}'>
+  <span class="out" id="dpi-photo-out"></span>
+</fieldset>
+
+<fieldset><legend>Railway style: signature</legend>
+  <label for="rrb-sig">Signature *</label>
+  <small>(JPG/JPEG, Min 30 KB, Max 49 KB, minimum 140 x 60 pixels)</small>
+  <input type="file" id="rrb-sig" data-check='{"types":["image/jpeg"],"min":30,"max":49,"minW":140,"minH":60}'>
+  <span class="out" id="rrb-sig-out"></span>
+</fieldset>
+
+<fieldset><legend>Banking style: thumb and declaration</legend>
+  <label for="ibps-thumb">Left thumb impression</label>
+  <p>JPG/JPEG, 20 KB to 50 KB, 240 x 240 pixels (200 DPI).</p>
+  <input type="file" id="ibps-thumb" data-check='{"types":["image/jpeg"],"min":20,"max":50,"w":240,"h":240,"dpi":200}'>
+  <span class="out" id="ibps-thumb-out"></span>
+  <label for="ibps-decl">Hand-written declaration</label>
+  <p>JPG/JPEG, 50 KB to 100 KB, 800 x 400 pixels (200 DPI).</p>
+  <input type="file" id="ibps-decl" data-check='{"types":["image/jpeg"],"min":50,"max":100,"w":800,"h":400,"dpi":200}'>
+  <span class="out" id="ibps-decl-out"></span>
+</fieldset>
+
+<fieldset><legend>Bank style: photograph with background rule</legend>
+  <label for="face-photo">Recent passport size photograph</label>
+  <p>JPG/JPEG, 20 KB to 50 KB, 200 x 230 pixels. Plain white background. The face should cover about 75% of the photograph.</p>
+  <input type="file" id="face-photo" data-check='{"types":["image/jpeg"],"min":20,"max":50,"w":200,"h":230}'>
+  <span class="out" id="face-photo-out"></span>
+</fieldset>
+
+<fieldset><legend>Exam style: photograph with name and date</legend>
+  <label for="stamp-photo">Photograph</label>
+  <p>JPG, 10 KB to 200 KB. Name and date of taking the photograph should be printed at the bottom of the photo.</p>
+  <input type="file" id="stamp-photo" data-check='{"types":["image/jpeg"],"min":10,"max":200}'>
+  <span class="out" id="stamp-photo-out"></span>
+</fieldset>
+
+<fieldset><legend>Photographed signature</legend>
+  <label for="photo-sig">Signature</label>
+  <p>Signature in JPEG format, 10 KB to 20 KB, 140 x 60 pixels, black ink on white paper.</p>
+  <input type="file" id="photo-sig" data-check='{"types":["image/jpeg"],"min":10,"max":20,"w":140,"h":60}'>
+  <span class="out" id="photo-sig-out"></span>
+</fieldset>
+
+<fieldset><legend>Staff selection style: signature</legend>
+  <label for="ssc-sig">Signature</label>
+  <p>Signature in JPEG format, 10 KB to 20 KB, size 4.0 cm (width) x 2.0 cm (height).</p>
+  <input type="file" id="ssc-sig" data-check='{"types":["image/jpeg"],"min":10,"max":20}'>
+  <span class="out" id="ssc-sig-out"></span>
+</fieldset>
+
+<fieldset><legend>Passport style: photograph</legend>
+  <label for="pass-photo">Photograph</label>
+  <p>JPEG only, 20 KB to 100 KB. The photo must be square, minimum 350 x 350 and maximum 1000 x 1000 pixels.</p>
+  <input type="file" id="pass-photo" accept=".jpg,.jpeg" data-check='{"types":["image/jpeg"],"min":20,"max":100,"square":true,"minW":350,"minH":350,"maxW":1000,"maxH":1000}'>
+  <span class="out" id="pass-photo-out"></span>
+</fieldset>
+<script src="check.js"></script>
+</body></html>

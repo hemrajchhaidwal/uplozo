@@ -2,7 +2,7 @@
 // worker, pdf-lib builds PDFs, JSZip opens Office files. Image encoding is delegated to the sandboxed
 // image converter (passed in as `img`), so HEIC and JPEG handling stay in one place.
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import JSZip from 'jszip';
 import { t } from './i18n.js';
 
@@ -101,6 +101,39 @@ async function rasterize(bytes, maxBytes, keep) {
 }
 
 /**
+ * Some portals also want a MINIMUM size ("PDF, 50 KB to 300 KB"), which a small digital PDF misses.
+ * Pad with an XMP metadata packet: XMP allows trailing whitespace for exactly this kind of growth, so the pages
+ * and every reader's view stay the same. When the file already has metadata, the padding goes in its own stream.
+ */
+export async function padPdf(bytes, targetBytes) {
+  if (bytes.length >= targetBytes) return bytes;
+  let extra = targetBytes - bytes.length;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+    const ws = ' '.repeat(99) + '\n';
+    const fill = ws.repeat(Math.ceil(Math.max(0, extra) / 100));
+    const xmp = '<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/></x:xmpmeta>\n' + fill + '<?xpacket end="w"?>';
+    const hasMeta = !!doc.catalog.get(PDFName.of('Metadata'));
+    const stream = doc.context.stream(new TextEncoder().encode(xmp), hasMeta ? {} : { Type: 'Metadata', Subtype: 'XML' });
+    doc.catalog.set(PDFName.of(hasMeta ? 'UplozoPadding' : 'Metadata'), doc.context.register(stream));
+    const out = new Uint8Array(await doc.save({ useObjectStreams: false }));
+    if (out.length >= targetBytes) return out;
+    extra += targetBytes - out.length + 200;
+  }
+  return bytes;
+}
+
+/** Pads a result up to the rule's minimum (a little above it), never past the maximum. */
+async function atLeastMin(bytes, rule) {
+  const kb = rule.sizeKB;
+  if (!kb || kb.min == null || bytes.length >= kb.min * 1024) return bytes;
+  const max = kb.max != null ? kb.max * 1024 : Infinity;
+  const target = Math.min(Math.ceil(kb.min * 1024 * 1.03), max - 512);
+  const out = await padPdf(bytes, target);
+  return out.length <= max ? out : bytes;
+}
+
+/**
  * Fit a PDF to a rule: page limit and size limit.
  * @returns {{ok, unchanged?, bytes?, report?, needPages?, pages?, thumbs?, reason?}}
  */
@@ -118,22 +151,29 @@ export async function fitPdf({ bytes, rule, keep }) {
   }
   const report = { fromType: 'PDF', toType: 'PDF', fromBytes: bytes.length, fromPages: pageCount };
   const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : Infinity;
-  if (!keep && bytes.length <= maxB) return { ok: true, unchanged: true, report };
+  const minB = rule.sizeKB && rule.sizeKB.min != null ? rule.sizeKB.min * 1024 : 0;
+  if (!keep && bytes.length <= maxB && bytes.length >= minB) return { ok: true, unchanged: true, report };
+  if (!keep && bytes.length < minB) {
+    const padded = await atLeastMin(bytes, rule);
+    if (padded.length < minB) return { ok: false, code: 'pdfTooSmall', reason: t('pdfTooSmall', { min: rule.sizeKB.min }) };
+    return { ok: true, bytes: padded, report: { ...report, toBytes: padded.length, toPages: pageCount, how: 'padded', padded: true } };
+  }
 
   let cur = bytes;
   if (keep) cur = await keepPages(bytes, keep);
   const pagesNow = keep ? keep.length : pageCount;
-  if (cur.length <= maxB) return { ok: true, bytes: cur, report: { ...report, toBytes: cur.length, toPages: pagesNow, how: 'pages' } };
+  if (cur.length <= maxB) { cur = await atLeastMin(cur, rule); return { ok: true, bytes: cur, report: { ...report, toBytes: cur.length, toPages: pagesNow, how: 'pages' } }; }
 
   // Lossless re-save first (drops unused objects, packs object streams).
   try {
     const resaved = new Uint8Array(await (await PDFDocument.load(cur)).save({ useObjectStreams: true }));
-    if (resaved.length <= maxB) return { ok: true, bytes: resaved, report: { ...report, toBytes: resaved.length, toPages: pagesNow, how: 'lossless' } };
+    if (resaved.length <= maxB) { const b = await atLeastMin(resaved, rule); return { ok: true, bytes: b, report: { ...report, toBytes: b.length, toPages: pagesNow, how: 'lossless' } }; }
   } catch { /* fall through to rasterizing */ }
 
   const r = await rasterize(cur, maxB, null);
   if (!r) return { ok: false, code: 'pdfTooBig', reason: t('pdfTooBig', { max: rule.sizeKB.max }) };
-  return { ok: true, bytes: r.bytes, report: { ...report, toBytes: r.bytes.length, toPages: pagesNow, how: 'pages-as-images', dpi: r.dpi, quality: r.quality } };
+  const rb = await atLeastMin(r.bytes, rule);
+  return { ok: true, bytes: rb, report: { ...report, toBytes: rb.length, toPages: pagesNow, how: 'pages-as-images', dpi: r.dpi, quality: r.quality } };
 }
 
 /**
@@ -155,8 +195,9 @@ export async function imagesToPdf({ files, rule, img }) {
       const w = jpg.width * s, h = jpg.height * s;
       page.drawImage(jpg, { x: (A4.w - w) / 2, y: (A4.h - h) / 2, width: w, height: h });
     }
-    const bytes = new Uint8Array(await out.save({ useObjectStreams: true }));
+    let bytes = new Uint8Array(await out.save({ useObjectStreams: true }));
     if (bytes.length <= maxB) {
+      bytes = await atLeastMin(bytes, rule);
       return { ok: true, bytes, mime: 'application/pdf', name: 'document.pdf', report: { fromType: files.length > 1 ? files.length + ' images' : (files[0].name.split('.').pop() || 'IMG').toUpperCase(), toType: 'PDF', fromBytes: files.reduce((a, f) => a + f.bytes.length, 0), toBytes: bytes.length, toPages: files.length, how: 'images-to-pdf' } };
     }
     budget *= 0.75;

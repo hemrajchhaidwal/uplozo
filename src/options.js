@@ -16,7 +16,7 @@ async function render() {
   $('contact').replaceChildren(before, mail, after || '');
   $('enabled').setAttribute('aria-checked', String(s.enabled));
   $('enabled').onclick = async () => { await saveSettings({ enabled: !s.enabled }); render(); };
-  for (const k of ['telemetry', 'shareSites', 'remoteRules']) {
+  for (const k of ['telemetry', 'shareSites', 'remoteRules', 'cleanup']) {
     $(k).setAttribute('aria-checked', String(!!s[k]));
     $(k).onclick = async () => { await saveSettings({ [k]: !s[k] }); if (k === 'remoteRules') chrome.runtime.sendMessage({ type: 'uplozo:rules-changed' }).catch(() => {}); render(); };
   }
@@ -24,6 +24,8 @@ async function render() {
   $('language').onchange = async (e) => { await saveSettings({ language: e.target.value }); render(); };
   $('position').value = s.position;
   $('position').onchange = (e) => saveSettings({ position: e.target.value });
+  $('photoName').value = s.photoName || '';
+  $('photoName').onchange = (e) => saveSettings({ photoName: e.target.value.trim().slice(0, 40) });
   $('autoHide').value = String(s.autoHideMs);
   $('autoHide').onchange = (e) => saveSettings({ autoHideMs: Number(e.target.value) });
 

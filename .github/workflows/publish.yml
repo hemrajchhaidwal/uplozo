@@ -53,6 +53,12 @@ jobs:
             echo "::notice::The store has a submission in review and its version couldn't be read. Nothing uploaded; upload $V by hand after that review ends."
             echo "SKIPPED_STORE=1" >> "$GITHUB_ENV"; exit 0
           fi
+          # The very first review (nothing published yet) is never cancelled: a newer version waits until it ends.
+          PUBLISHED=$(jq -r '.publishedItemRevisionStatus.state? // empty' status-before.json 2>/dev/null || true)
+          if [ "$PUBLISHED" != PUBLISHED ] && { [ "${IN_REVIEW:-0}" != 0 ] || grep -q 'PENDING_REVIEW\|IN_REVIEW' status-before.json; }; then
+            echo "::notice::The store's first review is still going on. Nothing uploaded; $V goes up once Uplozo is approved (run Publish again for it then)."
+            echo "SKIPPED_STORE=1" >> "$GITHUB_ENV"; exit 0
+          fi
           upload() { curl -s -o upload.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -X POST -T uplozo-extension.zip "$UPLOAD"; }
           CODE=$(upload); cat upload.json; echo
           if [ "${CODE:0:1}" != "2" ] && [ -z "$STORE_MAX" ]; then
@@ -71,7 +77,7 @@ jobs:
       - name: Mark the release as published
         run: |
           if [ -z "$CWS_REFRESH_TOKEN" ]; then STORE="store API keys not set: upload uplozo-extension.zip by hand"
-          elif [ -n "$SKIPPED_STORE" ]; then STORE="the store already had this version or a newer one, so nothing was uploaded"
+          elif [ -n "$SKIPPED_STORE" ]; then STORE="not uploaded this time (see the Publish run: a review is in progress or the store has this version)"
           else STORE="submitted to the Chrome Web Store"; fi
           gh release edit "$TAG" --prerelease=false --latest --title "Uplozo ${TAG#v}"
           N=$(gh issue list --label live-test-pending --state open --search "$TAG in:title" --json number -q '.[0].number')

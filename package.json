@@ -13,7 +13,8 @@
     "package:ask": "node build.mjs --ask && cd dist-ask && zip -qr ../uplozo-extension-ask-per-site.zip .",
     "build:dev": "node build.mjs --dev",
     "package:dev": "node build.mjs --dev && cd dist-dev && zip -qr ../uplozo-dev.zip .",
-    "e2e:dev": "node tests/e2e/dev.mjs"
+    "e2e:dev": "node tests/e2e/dev.mjs",
+    "e2e:portals": "node tests/e2e/portals.mjs"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
     "playwright": "^1.63.0"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.1.1",
     "jszip": "^3.10.1",
     "libheif-js": "^1.18.2",
     "pdf-lib": "^1.17.1",

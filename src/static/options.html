@@ -9,7 +9,7 @@ section { background: var(--card); border: 1px solid var(--line); border-radius:
 h2 { margin: 0; font-size: 18px; }
 .set { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .set div { display: flex; flex-direction: column; flex: 1 1 320px; min-width: 0; } .set span { font-size: 13px; color: var(--muted); }
-select { height: 36px; border: 1px solid #B9C7C4; border-radius: 8px; padding: 0 10px; font: inherit; background: var(--card); color: var(--ink); }
+select, input[type=text] { height: 36px; border: 1px solid #B9C7C4; border-radius: 8px; padding: 0 10px; font: inherit; background: var(--card); color: var(--ink); }
 .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 10px 12px; } th { background: var(--bg); font-weight: 600; } tr + tr td, tbody tr td { border-top: 1px solid var(--line); }
@@ -27,6 +27,8 @@ kbd { font: 600 13px ui-monospace, monospace; border: 1px solid var(--line); bor
     <div class="set"><div><strong id="l-en" data-i18n="autoFix"></strong><span data-i18n="autoFixWhy"></span></div><button class="sw" id="enabled" role="switch" aria-checked="true" aria-labelledby="l-en"></button></div>
     <div class="set"><div><label for="language"><strong data-i18n="language"></strong></label><span data-i18n="languageWhy"></span></div><select id="language"><option value="auto" data-i18n="lang_auto"></option><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select></div>
     <div class="set"><div><label for="position"><strong data-i18n="cardPos"></strong></label><span data-i18n="cardPosWhy"></span></div><select id="position"><option value="right" data-i18n="bottomRight"></option><option value="left" data-i18n="bottomLeft"></option></select></div>
+    <div class="set"><div><strong id="l-cl" data-i18n="cleanup"></strong><span data-i18n="cleanupWhy"></span></div><button class="sw" id="cleanup" role="switch" aria-checked="true" aria-labelledby="l-cl"></button></div>
+    <div class="set"><div><label for="photoName"><strong data-i18n="photoName"></strong></label><span data-i18n="photoNameWhy"></span></div><input type="text" id="photoName" maxlength="40" autocomplete="name"></div>
     <div class="set"><div><label for="autoHide"><strong data-i18n="hideAfter"></strong></label><span data-i18n="hideAfterWhy"></span></div><select id="autoHide"><option value="8000" data-i18n="sec8"></option><option value="15000" data-i18n="sec15"></option><option value="30000" data-i18n="sec30"></option><option value="0" data-i18n="never"></option></select></div>
     <div class="set"><div><strong data-i18n="shortcut"></strong><span data-i18n="shortcutWhy"></span></div><kbd>Alt+Shift+U</kbd></div>
   </section>

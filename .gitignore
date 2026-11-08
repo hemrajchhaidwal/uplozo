@@ -13,3 +13,4 @@ backend/.wrangler-test/
 backend/.dev.vars
 .dev.vars
 .wrangler/
+tests/e2e/*.jpg

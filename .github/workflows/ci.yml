@@ -28,6 +28,8 @@ jobs:
         run: npm test
       - name: Browser tests (real extension in Chromium)
         run: PROGRESS=1 npm run e2e
+      - name: Portal look-alikes (limits real Indian portals publish)
+        run: PROGRESS=1 npm run e2e:portals
       - name: Browser tests, ask-per-site build
         run: npm run e2e:ask
       - name: DEV test copy (hooks only on the test page; owner's data restored)

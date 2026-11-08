@@ -45,6 +45,10 @@ copyFileSync('node_modules/libheif-js/libheif-wasm/libheif-bundle.js', OUT + '/v
 copyFileSync('node_modules/libheif-js/libheif-wasm/LICENSE', OUT + '/vendor/LICENSE-libheif.txt');
 copyFileSync('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', OUT + '/vendor/pdf.worker.mjs');
 copyFileSync('node_modules/pdfjs-dist/LICENSE', OUT + '/vendor/LICENSE-pdfjs.txt');
+// On-device photo help (face finding, white background): MediaPipe's wasm runtime. Models are in src/static/models.
+copyFileSync('node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js', OUT + '/vendor/vision_wasm_internal.js');
+copyFileSync('node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm', OUT + '/vendor/vision_wasm_internal.wasm');
+writeFileSync(OUT + '/vendor/LICENSE-mediapipe.txt', 'MediaPipe Tasks Vision (@mediapipe/tasks-vision) and the models in models/ (BlazeFace short range, Selfie Segmenter)\nare by Google LLC, licensed under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0\n');
 // Release builds get their version from the release workflow (next tag), so pull requests never edit it.
 if (process.env.UPLOZO_VERSION) {
   if (!/^\d+\.\d+\.\d+$/.test(process.env.UPLOZO_VERSION)) throw new Error('UPLOZO_VERSION must look like 1.2.3');

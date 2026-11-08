@@ -154,6 +154,8 @@ After that, when the live Chrome test passes, **Publish** uploads that release a
 
 Until these secrets exist, merges still create a tagged GitHub release with both zips. You then upload the zip to the store by hand.
 
+**Portal look-alikes:** `npm run e2e:portals` runs Uplozo against fictional forms that use the limits real Indian portals publish (`tests/test-site/portals.html`, sources in `tests/live/PORTALS.md`). CI and every release run it.
+
 ### 5. Check the loop
 
 ```bash

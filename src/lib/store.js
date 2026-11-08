@@ -1,7 +1,7 @@
 // Everything Uplozo remembers lives in chrome.storage.local, on this computer only.
 /* global UPLOZO_DEV */
 const DEV = typeof UPLOZO_DEV !== 'undefined' && UPLOZO_DEV;
-export const DEFAULTS = { enabled: true, pausedUntil: 0, position: 'right', autoHideMs: 15000, language: 'auto', telemetry: !DEV, shareSites: false, remoteRules: true }; // the DEV test copy never sends reports
+export const DEFAULTS = { enabled: true, pausedUntil: 0, position: 'right', autoHideMs: 15000, language: 'auto', telemetry: !DEV, shareSites: false, remoteRules: true, cleanup: true, photoName: '' }; // the DEV test copy never sends reports
 
 const get = (keys) => chrome.storage.local.get(keys);
 const set = (obj) => chrome.storage.local.set(obj);

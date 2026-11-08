@@ -2,7 +2,8 @@
 // It catches a file pick before the site's own code sees it, works out the field's rules,
 // has the file fixed on the device, and puts the fixed file back into the field.
 import { detectRule, fieldKey, presetFor, FALLBACK, PRESETS } from './lib/rules.js';
-import { activeOn, savedRule, saveRule, addRecent, settings } from './lib/store.js';
+import { activeOn, savedRule, saveRule, addRecent, settings, saveSettings } from './lib/store.js';
+import { takenDate } from './lib/exif.js';
 import { toB64, fromB64 } from './lib/b64.js';
 import { createUI } from './ui/card.js';
 import { QUALITY_WARN } from './lib/quality.js';
@@ -108,7 +109,9 @@ const handled = (f) => isImage(f) || isPdf(f) || isOffice(f) || isLegacy(f);
 async function runJob(op, files, rule, extra = {}) {
   const t0 = performance.now();
   const payload = await Promise.all(files.map(async (f) => ({ b64: toB64(new Uint8Array(await f.arrayBuffer())), mime: f.type, name: f.name })));
-  const res = await chrome.runtime.sendMessage({ type: 'uplozo:job', op, files: payload, rule, lang: getLang(), ...extra });
+  let clean = true;
+  try { clean = (await settings()).cleanup !== false; } catch { /* storage unavailable: default on */ }
+  const res = await chrome.runtime.sendMessage({ type: 'uplozo:job', op, files: payload, rule: { ...rule, clean }, lang: getLang(), ...extra });
   if (!res) return { ok: false, code: 'noAnswer', reason: t('noAnswer') };
   if (!res.ok && !res.reason) { res.reason = t('noAnswer'); res.code = res.code || 'noAnswer'; }
   if (res.report) res.report.totalMs = Math.round(performance.now() - t0);
@@ -117,15 +120,29 @@ async function runJob(op, files, rule, extra = {}) {
   return out;
 }
 
+// Like withTimeout, but the clock stops while a card waits for the person (choosing pages, typing a name).
+function withBudget(run, ms) {
+  let left = ms, started = 0, timer = null, paused = false;
+  return new Promise((resolve, reject) => {
+    const arm = () => { started = Date.now(); timer = setTimeout(() => reject(new Error(t('tooLong'))), Math.max(0, left)); };
+    const ctl = {
+      pause() { if (paused) return; paused = true; clearTimeout(timer); left -= Date.now() - started; },
+      resume() { if (!paused) return; paused = false; arm(); },
+    };
+    arm();
+    run(ctl).then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
 function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(t('tooLong'))), ms))]);
 }
 
 function plainRule(r) {
-  return { types: r.types || [], sizeKB: r.sizeKB || null, pixels: r.pixels || null, pages: r.pages || null, kind: r.kind || null, fallback: !!r.fallback };
+  return { types: r.types || [], sizeKB: r.sizeKB || null, pixels: r.pixels || null, pages: r.pages || null, kind: r.kind || null, dpi: r.dpi || null, look: r.look || null, fallback: !!r.fallback };
 }
 
 const overMax = (f, rule) => rule.sizeKB && rule.sizeKB.max != null && f.size > rule.sizeKB.max * 1024;
+const underMin = (f, rule) => rule.sizeKB && rule.sizeKB.min != null && f.size < rule.sizeKB.min * 1024;
 
 /**
  * Decide what to do with one file and do it.
@@ -147,7 +164,7 @@ async function processFile(f, rule, ask) {
   }
   if (isPdf(f)) {
     if (imagesOnly) return runJob('pdf2img', [f], rule);
-    if (!rule.pages && !overMax(f, rule)) return { ok: true, unchanged: true, file: f };
+    if (!rule.pages && !overMax(f, rule) && !underMin(f, rule)) return { ok: true, unchanged: true, file: f };
     let res = await runJob('pdf', [f], rule);
     if (res.ok && res.needPages) {
       const keep = await ask.pages(res);
@@ -158,7 +175,22 @@ async function processFile(f, rule, ask) {
   }
   if (isImage(f)) {
     if (pdfOnly) return runJob('images2pdf', [f], rule);
-    const res = await runJob('image', [f], rule);
+    let jobRule = rule;
+    // "Name and date of taking the photograph below the photo": ask once, with the date read from the photo.
+    if (rule.look && rule.look.nameDate && rule.kind !== 'signature' && ask.stamp) {
+      let s = {};
+      try { s = await settings(); } catch { /* defaults */ }
+      if (s.cleanup !== false) {
+        let date = null;
+        try { date = takenDate(new Uint8Array(await f.slice(0, 1024 * 1024).arrayBuffer())); } catch { /* no date */ }
+        const st = await ask.stamp({ name: s.photoName || '', date, found: !!date });
+        if (st) {
+          jobRule = { ...rule, stamp: { name: st.name, date: st.date } };
+          saveSettings({ photoName: st.remember ? st.name : '' }).catch(() => {});
+        }
+      }
+    }
+    const res = await runJob('image', [f], jobRule);
     if (res.ok && res.unchanged) res.file = f;
     return res;
   }
@@ -244,6 +276,7 @@ async function handle(input, files, deliver, anchor, forced) {
 
   const ask = {
     pages: (res) => new Promise((resolve) => card.pages({ thumbs: res.thumbs, pages: res.pages, maxPages: res.maxPages, onKeep: resolve, onCancel: () => resolve(null) }, anchor)),
+    stamp: (o) => new Promise((resolve) => card.stamp({ ...o, onAdd: (name, date, remember) => resolve({ name, date, remember }), onSkip: () => resolve(null) }, anchor)),
   };
 
   const workingTimer = setTimeout(() => card.working(rule, anchor), 500);
@@ -256,7 +289,12 @@ async function handle(input, files, deliver, anchor, forced) {
       results = [await withTimeout(runJob('images2pdf', imgs, rule), TIMEOUT_MS * 2)];
     } else {
       results = [];
-      for (const f of files) results.push(await withTimeout(processFile(f, rule, { pages: (r) => { clearTimeout(workingTimer); return ask.pages(r); } }), TIMEOUT_MS * 2));
+      for (const f of files) {
+        results.push(await withBudget((ctl) => {
+          const waitFor = (q) => async (o) => { clearTimeout(workingTimer); ctl.pause(); try { return await q(o); } finally { ctl.resume(); } };
+          return processFile(f, rule, { pages: waitFor(ask.pages), stamp: waitFor(ask.stamp) });
+        }, TIMEOUT_MS * 2));
+      }
     }
   } catch (e) {
     clearTimeout(workingTimer);

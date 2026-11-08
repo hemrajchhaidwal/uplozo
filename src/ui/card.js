@@ -36,11 +36,13 @@ button:focus-visible { outline: 3px solid #9FD9CF; outline-offset: 2px; }
 @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 .timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #E3F2EF; } .timer i { display: block; height: 100%; background: #0B6E63; transform-origin: 0 50%; }
 .safe { font-size: 12px; color: #4B5B58; display: flex; align-items: center; gap: 6px; }
+label.fld { display: grid; gap: 4px; font-size: 13px; font-weight: 600; } label.fld input { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #B8C2CC; border-radius: 8px; background: #fff; color: #111; } label.fld input:focus-visible { outline: 3px solid #9FD9CF; outline-offset: 1px; } .fields { display: grid; gap: 10px; margin: 4px 0 8px; }
 label.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; } label.chk input { width: 16px; height: 16px; accent-color: #0B6E63; margin: 0; }
 ol { margin: 0; padding: 10px 12px 10px 30px; background: #F4F7F6; border-radius: 10px; font-size: 13px; line-height: 1.7; }
 .q { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-top: 2px; }
 .q::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: currentColor; }
 .q.good { color: #1E7F4F; } .q.ok { color: #8A5300; } .q.poor { color: #B42318; }
+.cl { display: inline-block; font-size: 12px; margin-top: 2px; color: inherit; opacity: .85; }
 .card.wide { width: 560px; max-width: calc(100vw - 32px); }
 .pv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pv figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -249,7 +251,8 @@ export function createUI(opts = {}) {
 
   function qualityLine(r) {
     const q = qualityWords(r && r.ssim);
-    return q ? '<br><span class="q ' + q.level + '">' + esc(t('q_' + q.level)) + '</span>' : '';
+    const c = r && r.cleaned && r.cleaned.length ? '<br><span class="cl">' + r.cleaned.map((k) => esc(t(k === 'thumb' ? 'cleanedThumb' : k === 'ink' ? 'cleanedInk' : 'cleaned_' + k))).join('<br>') + '</span>' : '';
+    return (q ? '<br><span class="q ' + q.level + '">' + esc(t('q_' + q.level)) + '</span>' : '') + c;
   }
 
   // "Not right?": a short report form inside the card. Sends the fix's numbers, never the file.
@@ -334,6 +337,26 @@ export function createUI(opts = {}) {
       card.querySelector('[data-a=go]').onclick = () => { const rem = card.querySelector('[data-a=remember]').checked; hide(); onPick(pick, rem); };
       card.querySelector('[data-a=orig]').onclick = () => { hide(); onOriginal(); };
       card.querySelector('[data-a=close]').onclick = () => { hide(); onOriginal(); };
+    },
+    // The field wants the name and the date the photo was taken printed under it. The date comes from the photo
+    // when it carries one; otherwise the person types it (Uplozo never puts today's date on an older photo).
+    stamp({ name, date, found, onAdd, onSkip }, anchor) {
+      const today = new Date().toISOString().slice(0, 10);
+      const card = show(
+        '<div class="ttl"><b id="uz-st">' + esc(t('stampTitle')) + '</b><span>' + esc(t('stampWhy')) + '</span></div>' +
+        '<div class="fields" role="group" aria-labelledby="uz-st">' +
+        '<label class="fld">' + esc(t('stampName')) + '<input type="text" data-a="name" autocomplete="name" maxlength="40" value="' + esc(name || '') + '"></label>' +
+        '<label class="fld">' + esc(t('stampDate')) + '<input type="date" data-a="date" max="' + today + '" value="' + esc(date || '') + '"></label>' +
+        '<span class="note">' + esc(found ? t('stampDateFound') : t('stampDateMissing')) + '</span></div>' +
+        '<label class="chk"><input type="checkbox" data-a="rememberName"' + (name ? ' checked' : '') + '>' + esc(t('stampRemember')) + '</label>' +
+        '<div class="row">' + btn('pri', 'add', esc(t('stampAdd'))) + btn('gh', 'skip', esc(t('stampSkip'))) + '</div>',
+        { role: 'dialog', anchor, label: t('stampTitle'), say: t('stampTitle') + ' ' + t('stampWhy'), focus: name ? '[data-a=date]' : '[data-a=name]' });
+      const n = card.querySelector('[data-a=name]'), d = card.querySelector('[data-a=date]'), add = card.querySelector('[data-a=add]');
+      const check = () => { add.disabled = !n.value.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(d.value) || d.value > today; };
+      n.oninput = check; d.oninput = check; d.onchange = check; check();
+      add.onclick = () => { if (add.disabled) return; const rem = card.querySelector('[data-a=rememberName]').checked; hide(); onAdd(n.value.trim(), d.value, rem); };
+      card.querySelector('[data-a=skip]').onclick = () => { hide(); onSkip(); };
+      card.querySelector('[data-a=close]').onclick = () => { hide(); onSkip(); };
     },
     readability({ report, onUse, onOriginal, preview }, anchor) {
       const softer = report.ssim != null && report.ssim < QUALITY_WARN;

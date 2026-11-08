@@ -74,7 +74,7 @@ jobs:
             Mode "auto-fix" (a bug from error reports):
               1. Reproduce: write a failing test first (tests/unit/*.test.mjs, or tests/e2e/run.mjs with a fixture in tests/fixtures).
               2. Fix the cause in src/ with the smallest sensible change.
-              3. Run `node build.mjs --test && npm test && npm run e2e` (and `npm run e2e:ask` if you touched background or manifest). All must pass.
+              3. Run `node build.mjs --test && npm test && npm run e2e && npm run e2e:portals` (and `npm run e2e:ask` if you touched background or manifest). All must pass.
               4. Add one change note: changes/issue-${{ env.ISSUE }}.md, 1–3 plain lines for users, ending "(#${{ env.ISSUE }})".
                  Do NOT edit the version in src/static/manifest.json or CHANGELOG.md: the Release workflow sets the version.
               5. Commit on the current branch with a message ending "Fixes #${{ env.ISSUE }}". Do not push or create branches.
@@ -96,13 +96,14 @@ jobs:
           set +e
           npm test > test-unit.log 2>&1; U=$?
           npm run e2e > test-e2e.log 2>&1; E=$?
+          npm run e2e:portals > test-portals.log 2>&1; P=$?
           npm run e2e:ask > test-ask.log 2>&1; A=$?
           npm run e2e:dev > test-dev.log 2>&1; D=$?
           (cd backend && npm test) > test-backend.log 2>&1; B=$?
           set -e
-          RESULT="unit: $([ $U = 0 ] && echo pass || echo FAIL) · browser: $(tail -1 test-e2e.log) · ask build: $(tail -1 test-ask.log) · DEV copy: $(tail -1 test-dev.log) · backend: $(tail -1 test-backend.log)"
+          RESULT="unit: $([ $U = 0 ] && echo pass || echo FAIL) · browser: $(tail -1 test-e2e.log) · portals: $(tail -1 test-portals.log) · ask build: $(tail -1 test-ask.log) · DEV copy: $(tail -1 test-dev.log) · backend: $(tail -1 test-backend.log)"
           git push -u origin "autofix/issue-$ISSUE"
-          DRAFT=""; if [ $U != 0 ] || [ $E != 0 ] || [ $A != 0 ] || [ $D != 0 ] || [ $B != 0 ]; then DRAFT="--draft"; fi
+          DRAFT=""; if [ $U != 0 ] || [ $E != 0 ] || [ $P != 0 ] || [ $A != 0 ] || [ $D != 0 ] || [ $B != 0 ]; then DRAFT="--draft"; fi
           # Changes that touch privacy, permissions or the network get an extra warning in the PR.
           RISKY=$(git diff --name-only origin/main...HEAD | grep -E '^(src/lib/(telemetry|reporter)\.js|src/static/manifest\.json|backend/src/logic\.js|package(-lock)?\.json)$' || true)
           LABELS="auto-fix"; WARN=""

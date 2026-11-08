@@ -91,7 +91,7 @@ function rectFor(id, ms) {
 
 // ---- Frame side: a stand-in with the same methods as the real card UI ----------------------------
 
-const METHODS = ['working', 'fixed', 'confirm', 'readability', 'pages', 'retry', 'siteSaid', 'error'];
+const METHODS = ['working', 'fixed', 'confirm', 'stamp', 'readability', 'pages', 'retry', 'siteSaid', 'error'];
 
 /**
  * @param {() => Promise<object>} getLocal makes the real in-frame UI, used if the main page can't show cards

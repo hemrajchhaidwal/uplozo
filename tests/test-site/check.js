@@ -1,9 +1,11 @@
 // The "website's" own checks: what a portal would do with the file it receives.
 window.__results = {};
 async function inspect(file) {
-  let w = 0, h = 0;
+  let w = 0, h = 0, dpi = null;
   try { const b = await createImageBitmap(file); w = b.width; h = b.height; } catch {}
-  return { name: file.name, type: file.type, kb: +(file.size / 1024).toFixed(1), w, h };
+  // The DPI written in a JPEG's JFIF header (units 1 = dots per inch), as some portals check it.
+  try { const x = new Uint8Array(await file.slice(0, 20).arrayBuffer()); if (x[2] === 0xff && x[3] === 0xe0 && x[6] === 0x4a && x[13] === 1) dpi = (x[14] << 8) | x[15]; } catch {}
+  return { name: file.name, type: file.type, kb: +(file.size / 1024).toFixed(1), w, h, dpi };
 }
 function verdict(info, rule) {
   const errs = [];
@@ -12,6 +14,9 @@ function verdict(info, rule) {
   if (rule.max != null && info.kb > rule.max) errs.push('too big');
   if (rule.w && (info.w !== rule.w || info.h !== rule.h)) errs.push('pixels');
   if (rule.maxW && (info.w > rule.maxW || info.h > rule.maxH)) errs.push('pixels');
+  if (rule.minW && (info.w < rule.minW || info.h < rule.minH)) errs.push('pixels');
+  if (rule.square && info.w !== info.h) errs.push('not square');
+  if (rule.dpi && info.dpi !== rule.dpi) errs.push('dpi');
   return errs;
 }
 async function record(id, files, rule, how) {

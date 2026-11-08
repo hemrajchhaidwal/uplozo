@@ -47,7 +47,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-          node build.mjs --test && npm test && npm run e2e
+          node build.mjs --test && npm test && npm run e2e && npm run e2e:portals
           npm run package && npm run package:ask && npm run package:dev
           for z in uplozo-extension uplozo-extension-ask-per-site uplozo-dev; do unzip -p $z.zip manifest.json | grep -q "\"version\": \"$UPLOZO_VERSION\"" || { echo "$z.zip has the wrong version"; exit 1; }; done
       - if: failure()

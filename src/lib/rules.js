@@ -88,9 +88,9 @@ export function nearbyText(input) {
   if (desc) desc.split(/\s+/).forEach((id) => { const el = input.ownerDocument.getElementById(id); if (el) bits.push(el.innerText || el.textContent); });
   if (input.title) bits.push(input.title);
   // Walk up while the container holds only this one file field, so we never read a neighbour's rules.
-  let el = input.parentElement;
-  for (let depth = 0; el && depth < 5; depth++, el = el.parentElement) {
-    if (el.querySelectorAll('input[type=file]').length > 1) break;
+  let el = input.parentElement, child = input;
+  for (let depth = 0; el && depth < 5; depth++, child = el, el = el.parentElement) {
+    if (el.querySelectorAll('input[type=file]').length > 1) { bits.push(ownSiblings(input, child)); break; }
     const txt = (el.innerText || el.textContent || '').trim();
     if (txt.length > 800) break;
     bits.push(txt);
@@ -98,9 +98,38 @@ export function nearbyText(input) {
   return bits.filter(Boolean).join(' \n ');
 }
 
+// In a container with several file fields ("Left thumb" label, help, field, "Declaration" label, help, field),
+// this field's text is the run of siblings between the previous field and the next one. Another field's
+// <label for> ends the run on the way forward, so the next field's name and limits are never read.
+// Only loose pieces (labels, paragraphs, hints) count: a whole group such as a fieldset, table row or section is
+// another field's block, and scripts and headings are never help text.
+const GROUP = 'fieldset,section,form,table,tr,tbody,ul,ol,li,article,h1,h2,h3,h4,h5,h6,hr';
+const SKIP = 'script,style,template,noscript';
+function ownSiblings(input, child) {
+  if (child !== input && child.matches(GROUP)) return '';
+  const other = (n) => n.nodeType === 1 && (n.matches('input[type=file]') || n.matches(GROUP) || n.querySelector('input[type=file]')
+    || (n.matches('label[for]') && n.htmlFor !== input.id));
+  const text = (n) => (n.nodeType === 3 ? n.textContent : n.innerText || n.textContent || '').trim();
+  const out = [];
+  let len = 0;
+  // Backwards, nearest first: stop at the previous field, or once this field's own label is read.
+  for (let n = child.previousSibling; n && len < 400; n = n.previousSibling) {
+    if (n.nodeType === 1 && n.matches(SKIP)) continue;
+    if (n.nodeType === 1 && (n.matches('input[type=file]') || n.matches(GROUP) || n.querySelector('input[type=file]'))) break;
+    const t = text(n); if (t) { out.push(t); len += t.length; }
+    if (n.nodeType === 1 && input.id && n.matches('label[for]') && n.htmlFor === input.id) break;
+  }
+  for (let n = child.nextSibling; n && len < 600; n = n.nextSibling) {
+    if (n.nodeType === 1 && n.matches(SKIP)) continue;
+    if (other(n)) break;
+    const t = text(n); if (t) { out.push(t); len += t.length; }
+  }
+  return out.join(' ');
+}
+
 function merge(into, from, conf, source, sources) {
   let used = false;
-  for (const k of ['types', 'sizeKB', 'pixels', 'pages', 'kind']) {
+  for (const k of ['types', 'sizeKB', 'pixels', 'pages', 'kind', 'dpi', 'look']) {
     const v = from[k];
     const empty = v == null || (Array.isArray(v) && !v.length);
     if (empty || into[k] != null) continue;

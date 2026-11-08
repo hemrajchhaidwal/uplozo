@@ -90,28 +90,48 @@ function order(a, b) {
   return a <= b ? { min: a, max: b } : { min: b, max: a };
 }
 
-/** @returns {{width:number,height:number,mode:'exact'|'max'|'min'}|null} */
+const MAX_BEFORE = /(max(imum)?|up\s*to|not\s*(more|greater|exceed)|less\s*than|within|and)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/;
+const MIN_BEFORE = /(min(imum)?|at\s*least|not\s*less|between|from)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/;
+
+/**
+ * Pixel limits. mode 'exact' | 'max' | 'min'; a 'max' rule may also carry minWidth/minHeight
+ * ("minimum 350 x 350 and maximum 1000 x 1000"), and square: true when the text asks for a square image.
+ * @returns {{width:number,height:number,mode:'exact'|'max'|'min',minWidth?:number,minHeight?:number,square?:boolean}|null}
+ */
 export function parsePixels(t) {
   const hasPxWord = /\b(px|pixels?|dimension|resolution)\b/.test(t);
-  let m = t.match(/(\d{2,4})\s*(?:px|pixels?)?\s*x\s*(\d{2,4})\s*(px|pixels?)?/);
-  let w, h, at;
-  if (m && (m[3] || hasPxWord || /\d\s*(px|pixels?)\s*x/.test(m[0]))) {
-    w = +m[1]; h = +m[2]; at = m.index;
-  } else {
+  const square = /\bsquare\b|\b1\s*:\s*1\b/.test(t) || undefined;
+  const pairs = [];
+  const re = /(\d{2,4})\s*(?:px|pixels?)?\s*x\s*(\d{2,4})\s*(px|pixels?)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    if (m[3] || hasPxWord || /\d\s*(px|pixels?)\s*x/.test(m[0])) pairs.push({ w: +m[1], h: +m[2], at: m.index });
+  }
+  if (!pairs.length) {
     m = t.match(/width\s*(?:of\s*|:|-|=)?\s*(\d{2,4})\s*(?:px|pixels?)?[^\d]{0,40}?height\s*(?:of\s*|:|-|=)?\s*(\d{2,4})/);
-    if (m) { w = +m[1]; h = +m[2]; at = m.index; }
+    if (m) pairs.push({ w: +m[1], h: +m[2], at: m.index });
     else {
       m = t.match(/height\s*(?:of\s*|:|-|=)?\s*(\d{2,4})\s*(?:px|pixels?)?[^\d]{0,40}?width\s*(?:of\s*|:|-|=)?\s*(\d{2,4})/);
-      if (m) { h = +m[1]; w = +m[2]; at = m.index; }
+      if (m) pairs.push({ w: +m[2], h: +m[1], at: m.index });
     }
   }
-  if (!w || !h) return null;
-  if (w < 16 || h < 16 || w > 8000 || h > 8000) return null;
-  const before = t.slice(Math.max(0, at - 30), at);
-  let mode = 'exact';
-  if (/(max(imum)?|up\s*to|not\s*(more|greater|exceed)|less\s*than|within)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/.test(before)) mode = 'max';
-  else if (/(min(imum)?|at\s*least|not\s*less)\s*(dimension|resolution|size)?\s*(of|:)?\s*$/.test(before)) mode = 'min';
-  return { width: w, height: h, mode };
+  const ok = (p) => p.w >= 16 && p.h >= 16 && p.w <= 8000 && p.h <= 8000;
+  const found = pairs.filter(ok).map((p) => {
+    const before = t.slice(Math.max(0, p.at - 30), p.at);
+    return { ...p, mode: MIN_BEFORE.test(before) ? 'min' : MAX_BEFORE.test(before) ? 'max' : 'exact' };
+  });
+  if (!found.length) return null;
+  const lo = found.find((p) => p.mode === 'min');
+  const hi = found.find((p) => p.mode === 'max' && (!lo || (p.w >= lo.w && p.h >= lo.h)) && p !== lo);
+  // A range: two sizes, the first after "min/between/from", the second after "max/and/to".
+  if (lo && hi && hi.at > lo.at) return { width: hi.w, height: hi.h, mode: 'max', minWidth: lo.w, minHeight: lo.h, ...(square && { square }) };
+  const first = found[0];
+  // "350 x 350 to 1000 x 1000"
+  const next = found[1];
+  if (next && next.at > first.at && /^\s*(?:px|pixels?)?\s*(?:-|to)\s*$/.test(t.slice(first.at, next.at).replace(/^\d{2,4}\s*(?:px|pixels?)?\s*x\s*\d{2,4}/, '')) && next.w >= first.w && next.h >= first.h)
+    return { width: next.w, height: next.h, mode: 'max', minWidth: first.w, minHeight: first.h, ...(square && { square }) };
+  const mode = first.mode;
+  return { width: first.w, height: first.h, mode, ...(square && mode !== 'exact' && { square }) };
 }
 
 /** Physical size such as "3.5 cm x 4.5 cm" or "35mm x 45mm", converted to pixels at the stated DPI (default 200). */
@@ -139,6 +159,31 @@ export function parseTypes(t) {
   return [...found];
 }
 
+/** "scanned at 200 DPI", "(200 dpi)": the resolution a portal wants written in the file. */
+export function parseDpi(t) {
+  const m = t.match(/(\d{2,4})\s*dpi\b/);
+  const d = m ? +m[1] : null;
+  return d && d >= 72 && d <= 1200 ? d : null;
+}
+
+/**
+ * How a photo should look, when the text says so: a white/light background, and how much of the photo the face
+ * should fill ("face should cover 75% of the photograph").
+ * @returns {{background?:'white', face?:number, nameDate?:boolean}|null}
+ */
+export function parseLook(t) {
+  const out = {};
+  if (/\b(white|light|plain\s*white|off[\s-]*white)\b[^.;]{0,20}\bbackground|\bbackground\b[^.;]{0,20}\b(white|light)\b/.test(t)) out.background = 'white';
+  const m = t.match(/\bface\b[^.;%]{0,40}?(\d{2})\s*%|(\d{2})\s*%[^.;]{0,30}?\bface\b/);
+  const f = m ? +(m[1] || m[2]) : null;
+  if (f && f >= 40 && f <= 90) out.face = f / 100;
+  // "Name and date of taking the photograph should be written below the photo" (never "date of birth").
+  const nd = '\\bname\\s*(?:and|&|with)\\s*(?:the\\s*)?date\\b(?!\\s*of\\s*birth)';
+  if (new RegExp(nd + '[^.;]{0,50}\\b(photo|photograph|picture|bottom|below)').test(t) || new RegExp('\\b(photo|photograph)\\b[^.;]{0,60}' + nd).test(t)
+    || /\bdate\s*of\s*taking\s*(the\s*)?(photo|photograph)/.test(t)) out.nameDate = true;
+  return Object.keys(out).length ? out : null;
+}
+
 export function parsePages(t) {
   if (/\b(single|one)\s*page\b|\b1\s*page\b/.test(t)) return 1;
   const m = t.match(/(?:max(?:imum)?(?:\s*of)?|up\s*to|upto|not\s*more\s*than|no\s*more\s*than|less\s*than|within)\s*(\d{1,3})\s*pages?/)
@@ -150,13 +195,13 @@ export function parseKind(t) {
   if (/\bsignature|\bsign\b/.test(t)) return 'signature';
   if (/\bthumb\s*(impression|print)|left\s*thumb/.test(t)) return 'thumb';
   if (/\bphoto(graph)?\b|\bpassport\s*size|\bselfie|\bpicture\b/.test(t)) return 'photo';
-  if (/\bcertificate|marksheet|mark\s*sheet|\bdocument|\bproof\b|\bresume\b|\bcv\b|\bid\s*card|aadha?ar|\bpan\s*card/.test(t)) return 'document';
+  if (/\bcertificate|declaration|marksheet|mark\s*sheet|\bdocument|\bproof\b|\bresume\b|\bcv\b|\bid\s*card|aadha?ar|\bpan\s*card/.test(t)) return 'document';
   return null;
 }
 
 /**
  * Parse everything we can from one piece of help text.
- * @returns {{types:string[], sizeKB:{min?:number,max?:number}|null, pixels:object|null, pages:number|null, kind:string|null}}
+ * @returns {{types:string[], sizeKB:{min?:number,max?:number}|null, pixels:object|null, pages:number|null, kind:string|null, dpi:number|null}}
  */
 export function parseText(text) {
   const t = normalize(text);
@@ -166,6 +211,8 @@ export function parseText(text) {
     pixels: parsePixels(t) || parsePhysical(t),
     pages: parsePages(t),
     kind: parseKind(t),
+    dpi: parseDpi(t),
+    look: parseLook(t),
   };
 }
 
