@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Practice form · Uplozo</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root{--bg:#F6F8F7;--card:#fff;--ink:#14211F;--muted:#4B5B58;--line:#DDE5E2;--brand:#0B6E63;--ok:#1E7F4F;--okbg:#E6F4EC;--err:#A52020;--errbg:#FDECEC}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1614;--card:#18211F;--ink:#E8EFED;--muted:#A3B2AE;--line:#2C3835;--brand:#3FB4A4;--ok:#6FD3A0;--okbg:#14301F;--err:#FFB4B4;--errbg:#3A1717}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;padding:16px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+label{font-weight:600;display:block}
+small{color:var(--muted);display:block;margin:2px 0 10px}
+input[type=file]{font:inherit;width:100%}
+.res{margin-top:10px;border-radius:10px;padding:8px 10px;font-size:14px}
+.res.ok{background:var(--okbg);color:var(--ok)}
+.res.bad{background:var(--errbg);color:var(--err)}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<main>
+<h1>Practice form</h1>
+<p class="sub">Like a real application form, but nothing is uploaded: this page only checks the file you choose against each field's limits, on your device.</p>
+<div id="fields"></div>
+<p class="sub"><a href="/">Uplozo</a></p>
+</main>
+<script>
+const FIELDS = [
+  { id: 'photo', label: 'Photograph', help: 'JPG only, 20 KB to 50 KB, 200 × 230 pixels', accept: 'image/jpeg', types: ['image/jpeg'], min: 20, max: 50, w: 200, h: 230 },
+  { id: 'sign', label: 'Signature', help: 'JPG only, 10 KB to 20 KB, 140 × 60 pixels', accept: 'image/jpeg', types: ['image/jpeg'], min: 10, max: 20, w: 140, h: 60 },
+  { id: 'aadhaar', label: 'Aadhaar card', help: 'PDF only, maximum 500 KB', accept: 'application/pdf', types: ['application/pdf'], max: 500 },
+  { id: 'marks', label: 'Mark sheets (10th and 12th in one file)', help: 'Single PDF, maximum 1 MB', accept: '.pdf', types: ['application/pdf'], max: 1024 },
+  { id: 'resume', label: 'Resume', help: 'PDF, maximum 300 KB', accept: '.pdf', types: ['application/pdf'], max: 300 },
+  { id: 'any', label: 'Any document', help: 'JPG, PNG or PDF, maximum 200 KB', accept: '.jpg,.jpeg,.png,.pdf', types: ['image/jpeg', 'image/png', 'application/pdf'], max: 200 },
+];
+const box = document.getElementById('fields');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+box.innerHTML = FIELDS.map((f) => '<div class="f"><label for="' + f.id + '">' + f.label + '</label><small id="h-' + f.id + '">' + f.help + '</small><input type="file" id="' + f.id + '" accept="' + f.accept + '" aria-describedby="h-' + f.id + ' r-' + f.id + '"><div id="r-' + f.id + '" role="status"></div></div>').join('');
+const kb = (n) => (n / 1024).toFixed(1).replace(/\.0$/, '') + ' KB';
+async function pixels(file) {
+  try { const b = await createImageBitmap(file); const r = [b.width, b.height]; b.close && b.close(); return r; } catch { return null; }
+}
+async function locked(file) {
+  if (file.type !== 'application/pdf') return false;
+  const t = new TextDecoder('latin1').decode(await file.arrayBuffer());
+  return /\/Encrypt\s/.test(t);
+}
+for (const f of FIELDS) {
+  document.getElementById(f.id).addEventListener('change', async (e) => {
+    const file = e.target.files[0], out = document.getElementById('r-' + f.id);
+    if (!file) { out.className = ''; out.textContent = ''; return; }
+    const problems = [];
+    const type = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : '');
+    if (!f.types.includes(type)) problems.push('type is ' + (type || 'unknown') + ', needs ' + f.help.split(',')[0]);
+    if (f.min && file.size < f.min * 1024) problems.push('too small: ' + kb(file.size) + ', needs at least ' + f.min + ' KB');
+    if (f.max && file.size > f.max * 1024) problems.push('too large: ' + kb(file.size) + ', needs at most ' + f.max + ' KB');
+    let px = '';
+    if (type.startsWith('image/')) {
+      const p = await pixels(file);
+      if (p) { px = ', ' + p[0] + ' × ' + p[1] + ' px'; if (f.w && (p[0] !== f.w || p[1] !== f.h)) problems.push('pixels ' + p[0] + ' × ' + p[1] + ', needs ' + f.w + ' × ' + f.h); }
+    }
+    if (await locked(file)) problems.push('the PDF is password-protected; the portal could not open it');
+    out.className = 'res ' + (problems.length ? 'bad' : 'ok');
+    out.innerHTML = (problems.length ? '✗ The form would reject this: ' + esc(problems.join('; ')) : '✓ Accepted') + '<br><span>' + esc(file.name) + ' · ' + kb(file.size) + px + '</span>';
+  });
+}
+</script>
+</body>
+</html>

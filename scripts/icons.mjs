@@ -11,3 +11,22 @@ for (const [size, stroke] of [[16, 3.6], [32, 3], [48, 2.8], [128, 2.6]]) {
 }
 await browser.close();
 console.log('icons done');
+
+// Android launcher icons for Android 7.x (8.0+ uses the adaptive vector icon in res/mipmap-anydpi-v26),
+// and the 512 px icon for the Play Store listing.
+{
+  const { mkdirSync } = await import('node:fs');
+  const b = await chromium.launch();
+  const DENS = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+  for (const [d, size] of [...Object.entries(DENS), ['store', 512]]) {
+    const dir = d === 'store' ? 'android/store' : `android/app/src/main/res/mipmap-${d}`;
+    mkdirSync(dir, { recursive: true });
+    const pad = d === 'store' ? 0 : Math.round(size / 24); // legacy icons leave a small margin
+    const page = await b.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+    await page.setContent(`<html><body style="margin:0;padding:${pad}px;box-sizing:border-box;width:${size}px;height:${size}px;background:transparent">${d === "store" ? svg(2.6).replace('rx="10"', 'rx="0"') : svg(2.6)}</body></html>`);
+    await page.screenshot({ path: `${dir}/${d === 'store' ? 'icon-512' : 'ic_launcher'}.png`, omitBackground: d !== 'store' });
+    await page.close();
+  }
+  await b.close();
+  console.log('android icons done');
+}

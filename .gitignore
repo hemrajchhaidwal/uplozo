@@ -14,3 +14,12 @@ backend/.dev.vars
 .dev.vars
 .wrangler/
 tests/e2e/*.jpg
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+android/app/src/main/assets/www/
+*.apk
+*.jks
+*.p12

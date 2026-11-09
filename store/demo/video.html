@@ -56,15 +56,17 @@ const lang = q.get('lang') || 'en';
 const T = {
   en: { title: 'Upload documents', sub: 'Applicant: demo · Application no. DEMO-2026-0417', steps: ['Personal details', 'Education', 'Upload documents', 'Review and pay'], app: 'Online application (demo)',
     photo: ['Photograph', 'JPG only · 20 KB to 50 KB · 200 × 230 pixels'], sig: ['Signature', 'JPG only · 10 KB to 20 KB · 140 × 60 pixels'],
-    marks: ['Marksheet', 'PDF · maximum 5 pages · under 500 KB'], id: ['Identity proof', 'Upload a clear scan'], err: 'File size must be between 20 KB and 50 KB.' },
+    marks: ['Marksheet', 'PDF · maximum 5 pages · under 500 KB'], id: ['Identity proof', 'Upload a clear scan'], err: 'File size must be between 20 KB and 50 KB.',
+    aadhaar: ['Aadhaar card', 'PDF only · maximum 300 KB'], resume: ['Resume / CV', 'PDF only · under 300 KB'] },
   hi: { title: 'दस्तावेज़ अपलोड करें', sub: 'आवेदक: डेमो · आवेदन संख्या DEMO-2026-0417', steps: ['व्यक्तिगत विवरण', 'शिक्षा', 'दस्तावेज़ अपलोड', 'जाँच और भुगतान'], app: 'ऑनलाइन आवेदन (डेमो)',
     photo: ['फ़ोटो', 'केवल JPG · 20 KB से 50 KB के बीच · 200 × 230 पिक्सेल'], sig: ['हस्ताक्षर', 'केवल JPG · 10 KB से 20 KB · 140 × 60 पिक्सेल'],
-    marks: ['अंकतालिका', 'PDF · ज़्यादा से ज़्यादा 5 पेज · 500 KB से कम'], id: ['पहचान पत्र', 'साफ़ स्कैन अपलोड करें'], err: 'फ़ाइल का साइज़ 20 KB से 50 KB के बीच होना चाहिए।' },
+    marks: ['अंकतालिका', 'PDF · ज़्यादा से ज़्यादा 5 पेज · 500 KB से कम'], id: ['पहचान पत्र', 'साफ़ स्कैन अपलोड करें'], err: 'फ़ाइल का साइज़ 20 KB से 50 KB के बीच होना चाहिए।',
+    aadhaar: ['आधार कार्ड', 'केवल PDF · ज़्यादा से ज़्यादा 300 KB'], resume: ['बायोडाटा', 'केवल PDF · 300 KB से कम'] },
 }[lang];
 document.documentElement.lang = lang;
 document.getElementById('side').innerHTML = '<b>' + T.app + '</b>' + T.steps.map((s, i) => '<div class="st' + (i < 2 ? ' done' : i === 2 ? ' now' : '') + '"><i>' + (i < 2 ? '✓' : i + 1) + '</i>' + s + '</div>').join('');
 const fields = (q.get('fields') || 'photo,sig').split(',');
-document.getElementById('main').innerHTML = '<h2>' + T.title + '</h2><p class="sub">' + T.sub + '</p>' + fields.map((k) => '<div class="f"><label for="' + k + '">' + T[k][0] + '</label><small>' + T[k][1] + '</small><input type="file" id="' + k + '"' + (k === 'marks' ? ' accept=".pdf"' : '') + '><div class="ok" id="ok-' + k + '"></div></div>').join('');
+document.getElementById('main').innerHTML = '<h2>' + T.title + '</h2><p class="sub">' + T.sub + '</p>' + fields.map((k) => '<div class="f"><label for="' + k + '">' + T[k][0] + '</label><small>' + T[k][1] + '</small><input type="file" id="' + k + '"' + (['marks', 'aadhaar', 'resume'].includes(k) ? ' accept=".pdf"' : '') + '><div class="ok" id="ok-' + k + '"></div></div>').join('');
 window.__got = {};
 for (const k of fields) document.getElementById(k).addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return; window.__got[k] = { name: f.name, kb: Math.round(f.size / 1024), type: f.type };

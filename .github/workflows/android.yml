@@ -1,0 +1,67 @@
+# Android app: on every push that touches it, test the screen and converter, build the APK, and put it on the
+# "android-test" release so it can be downloaded straight to a phone. See android/README.md.
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'src/android/**', 'src/lib/**', 'scripts/build-android.mjs', 'tests/e2e/android.mjs', '.github/workflows/android.yml', 'package-lock.json']
+  pull_request:
+    paths: ['android/**', 'src/android/**', 'src/lib/**', 'scripts/build-android.mjs', 'tests/e2e/android.mjs']
+  workflow_dispatch:
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write  # to update the android-test release
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      UPLOZO_VERSION_CODE: ${{ github.run_number }}
+      UPLOZO_VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build the app's screen and converter
+        run: node scripts/build-android.mjs
+      - name: Test them in Chromium (stand-in for the phone's WebView)
+        run: node tests/e2e/android.mjs
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: android-actions/setup-android@v3
+        with: { packages: 'platforms;android-36 build-tools;36.0.0' }
+      - name: Signing key (from secrets; without them the APK is debug-signed)
+        env: { KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/uplozo.jks"
+            echo "UPLOZO_KEYSTORE=$RUNNER_TEMP/uplozo.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret: the APK is debug-signed, so each new one must replace the old by uninstalling first. Run scripts/setup-android-signing.sh once."
+          fi
+      - name: Unit tests, checks and APK
+        working-directory: android
+        env:
+          UPLOZO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          UPLOZO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          UPLOZO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk "uplozo-$UPLOZO_VERSION.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'uplozo-apk', path: 'uplozo-*.apk' }
+      - name: Put it on the android-test release (download on the phone from there)
+        if: github.event_name != 'pull_request'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "Android test app" --notes "Latest test build of the Uplozo Android app. Open this page on your phone and tap the .apk to install."
+          gh release upload android-test "uplozo-$UPLOZO_VERSION.apk" --clobber
+          # keep only the newest three test APKs
+          gh release view android-test --json assets -q '.assets | sort_by(.createdAt) | reverse | .[3:] | .[].name' | while read -r a; do gh release delete-asset android-test "$a" -y; done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: android-reports, path: 'android/app/build/reports/', if-no-files-found: ignore }

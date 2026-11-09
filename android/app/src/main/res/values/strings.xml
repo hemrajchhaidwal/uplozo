@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uplozo</string>
+    <string name="picker_label">Uplozo – fix file</string>
+    <string name="fix_with_uplozo">Fix with Uplozo</string>
+    <string name="no_webview">This phone\'s Android System WebView is missing or switched off. Turn it on (Settings → Apps → Android System WebView) or update it from the Play Store.</string>
+    <string name="page_restarted">The file was too large for this phone\'s memory. Try fewer pages or a smaller file.</string>
+</resources>
