@@ -31,10 +31,12 @@ const q = new URLSearchParams(location.search);
 const T = {
   en: { title: 'Application form', sub: 'Step 3 of 4 · Upload documents', foot: 'Your files never leave your device',
     photo: ['Photograph', 'JPG only, 20 KB to 50 KB, 200 × 230 pixels'], sig: ['Signature', 'JPG only, 10 KB to 20 KB, 140 × 60 pixels'],
-    doc: ['Supporting document', ''], marks: ['Marksheet', 'PDF, maximum 5 pages, under 500 KB'], id: ['Identity proof', 'Upload a clear scan'] },
+    doc: ['Supporting document', ''], marks: ['Marksheet', 'PDF, maximum 5 pages, under 500 KB'], id: ['Identity proof', 'Upload a clear scan'],
+    aadhaar: ['Aadhaar card', 'PDF only, maximum 300 KB'], resume: ['Resume / CV', 'PDF only, under 300 KB'] },
   hi: { title: 'आवेदन पत्र', sub: 'चरण 3 / 4 · दस्तावेज़ अपलोड करें', foot: 'आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं',
     photo: ['फ़ोटो', 'केवल JPG, 20 KB से 50 KB के बीच, 200 × 230 पिक्सेल'], sig: ['हस्ताक्षर', 'केवल JPG, 10 KB से 20 KB, 140 × 60 पिक्सेल'],
-    doc: ['सहायक दस्तावेज़', ''], marks: ['अंकतालिका', 'PDF, ज़्यादा से ज़्यादा 5 पेज, 500 KB से कम'], id: ['पहचान पत्र', 'साफ़ स्कैन अपलोड करें'] },
+    doc: ['सहायक दस्तावेज़', ''], marks: ['अंकतालिका', 'PDF, ज़्यादा से ज़्यादा 5 पेज, 500 KB से कम'], id: ['पहचान पत्र', 'साफ़ स्कैन अपलोड करें'],
+    aadhaar: ['आधार कार्ड', 'केवल PDF, ज़्यादा से ज़्यादा 300 KB'], resume: ['बायोडाटा', 'केवल PDF, 300 KB से कम'] },
 }[q.get('lang') || 'en'];
 document.documentElement.lang = q.get('lang') || 'en';
 document.getElementById('h').textContent = q.get('h') || '';
@@ -42,7 +44,7 @@ document.getElementById('s').textContent = q.get('s') || '';
 document.getElementById('foot').textContent = T.foot;
 const fields = (q.get('fields') || 'photo,sig').split(',');
 const page = document.getElementById('page');
-page.innerHTML = '<h2>' + T.title + '</h2><p class="sub">' + T.sub + '</p>' + fields.map((k) => '<div class="f"><label for="' + k + '">' + T[k][0] + '</label>' + (T[k][1] ? '<small>' + T[k][1] + '</small>' : '<small>&nbsp;</small>') + '<input type="file" id="' + k + '"' + (k === 'marks' ? ' accept=".pdf"' : '') + '><div class="ok" id="ok-' + k + '"></div></div>').join('');
+page.innerHTML = '<h2>' + T.title + '</h2><p class="sub">' + T.sub + '</p>' + fields.map((k) => '<div class="f"><label for="' + k + '">' + T[k][0] + '</label>' + (T[k][1] ? '<small>' + T[k][1] + '</small>' : '<small>&nbsp;</small>') + '<input type="file" id="' + k + '"' + (['marks', 'aadhaar', 'resume'].includes(k) ? ' accept=".pdf"' : '') + '><div class="ok" id="ok-' + k + '"></div></div>').join('');
 window.__got = {};
 for (const k of fields) document.getElementById(k).addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return; window.__got[k] = { name: f.name, kb: Math.round(f.size / 1024), type: f.type };

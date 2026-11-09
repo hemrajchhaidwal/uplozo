@@ -6,6 +6,8 @@ Website: https://uplozo.globlly.com
 Support email: uplozo@globlly.com
 Privacy policy URL: https://uplozo.globlly.com/privacy
 
+**When to update the listing:** not while a submission is in review (saving and submitting the listing starts a new review). Update it together with the next version upload after approval: paste the descriptions, replace screenshots 2–4, and submit once.
+
 Before submitting:
 
 - Upload the `store/site/` folder to the host behind `uplozo.globlly.com`. It serves the policy at `/privacy`.
@@ -22,7 +24,7 @@ Before submitting:
 
 **Summary** (up to 132 characters; the manifest description is used):
 
-> Every upload, accepted. Fixes your photos, signatures and PDFs on your device so upload fields accept them.
+> Every upload, accepted. Fixes photos, signatures, PDFs and Word files on your device so upload fields accept them.
 
 **Category:** Tools (alternative: Productivity)
 
@@ -33,19 +35,26 @@ Before submitting:
 ```
 Every upload, accepted.
 
-Forms reject files all the time: "Photo must be JPG, 20 KB to 50 KB", "Signature 140 × 60 pixels", "PDF under 1 MB, max 5 pages". Uplozo fixes your file to match, automatically, the moment you pick it, before the website even sees it.
+Forms reject files all the time: "Photo must be JPG, 20 KB to 50 KB", "Signature 140 × 60 pixels", "PDF under 300 KB", "All marksheets in a single PDF". Uplozo fixes your file to match, automatically, the moment you pick it, before the website even sees it.
 
 HOW IT WORKS
 • Pick a file as usual. No new buttons, any site.
-• Uplozo reads the field's rules: allowed types, size in KB, photo size in pixels or cm, number of pages.
+• Uplozo reads the field's rules: allowed types, size in KB, photo size in pixels or cm, DPI, number of pages.
 • It fixes the file on your device and hands the fixed file to the site.
 • A small card shows what changed, with Undo, Preview and a quality score.
 
-WHAT IT CAN FIX
-• Photos and signatures: JPG, PNG, WebP and iPhone HEIC to the type the field wants, resized, cropped and compressed to an exact KB range.
-• PDFs: compressed under a size limit, with a page picker when a field allows fewer pages.
-• Images to PDF and PDF to JPG, when a field only takes one of them.
-• Word, Excel and PowerPoint files: pictures inside shrunk to fit a size limit.
+PHOTOS AND SIGNATURES
+• JPG, PNG, WebP and iPhone HEIC to the type the field wants, resized, cropped and compressed to an exact KB range, with the DPI the form asks for.
+• Signature or thumb impression photographed on paper: becomes dark ink on white paper, cropped close. Shadows and the table are removed.
+• Passport-style photos are centred on the face. When the form asks for a white background, Uplozo makes it white.
+• "Name and date of taking the photograph" below the photo: Uplozo adds it, with the date read from your photo, only after you confirm.
+
+PDF AND DOCUMENTS
+• PDFs compressed under the size limit, or brought up to a minimum size. Too many pages? Choose which to keep.
+• Locked PDFs like e-Aadhaar: type the password once and the form gets an unlocked copy. The password is never saved.
+• Several files into one PDF: marksheets, certificates and photos joined in order, under the limit.
+• Word and Excel to PDF when a field only takes PDF.
+• Photo to PDF, and PDF to JPG (you choose the page).
 
 SMART WHEN SITES ARE UNCLEAR
 • No limits shown? Pick Photo, Signature or Document and Uplozo uses common limits.
@@ -53,16 +62,16 @@ SMART WHEN SITES ARE UNCLEAR
 • Works in frames, drag-and-drop zones and modern web components.
 
 PRIVATE BY DESIGN
-• Your files never leave your device. Nothing is uploaded to Uplozo.
+• Your files never leave your device. Nothing is uploaded to Uplozo. Even the face and background work runs on your computer.
 • No accounts, no ads, no tracking.
-• Anonymous error reports (never your files, file names or page addresses) help fix problems fast. Turn them off anytime in Settings.
-• Faces and content are never changed. Only size, crop, format and compression.
+• Anonymous error reports (never your files, file names, passwords or page addresses) help fix problems fast. Turn them off anytime in Settings.
+• Cleanup is never hidden: the card says what changed, Undo gives back your original, and one switch in Settings turns cleanup off.
 
 ACCESSIBLE AND IN HINDI
 • Full Hindi interface (हिन्दी), and it reads Hindi instructions like "20 KB से 50 KB के बीच".
 • Works with screen readers and the keyboard: Alt+Shift+U jumps to the card.
 
-Made for exam, job, visa, bank, college and government forms, and every other upload field.
+Made for exam, job, scholarship, visa, bank, college and government forms, and every other upload field.
 ```
 
 ### Description (Hindi, हिन्दी)
@@ -70,30 +79,37 @@ Made for exam, job, visa, bank, college and government forms, and every other up
 ```
 हर अपलोड, स्वीकार।
 
-फ़ॉर्म अक्सर फ़ाइलें अस्वीकार कर देते हैं: "फ़ोटो JPG में, 20 KB से 50 KB के बीच", "हस्ताक्षर 140 × 60 पिक्सेल", "PDF 1 MB से कम, ज़्यादा से ज़्यादा 5 पेज"। Uplozo फ़ाइल चुनते ही उसे अपने-आप सही बना देता है, वेबसाइट के देखने से पहले ही।
+फ़ॉर्म अक्सर फ़ाइलें अस्वीकार कर देते हैं: "फ़ोटो JPG में, 20 KB से 50 KB के बीच", "हस्ताक्षर 140 × 60 पिक्सेल", "PDF 300 KB से कम", "सारी अंकतालिकाएँ एक ही PDF में"। Uplozo फ़ाइल चुनते ही उसे अपने-आप सही बना देता है, वेबसाइट के देखने से पहले ही।
 
 कैसे काम करता है
 • हमेशा की तरह फ़ाइल चुनें। कोई नया बटन नहीं, कोई भी साइट।
-• Uplozo फ़ील्ड के नियम पढ़ता है: फ़ाइल टाइप, KB में साइज़, पिक्सेल या सेमी में फ़ोटो का साइज़, पेजों की संख्या।
+• Uplozo फ़ील्ड के नियम पढ़ता है: फ़ाइल टाइप, KB में साइज़, पिक्सेल या सेमी में फ़ोटो का साइज़, DPI, पेजों की संख्या।
 • आपके ही डिवाइस पर फ़ाइल ठीक करके साइट को देता है।
 • एक छोटा कार्ड बताता है कि क्या बदला, साथ में "वापस लें", प्रीव्यू और क्वालिटी स्कोर।
 
-क्या-क्या ठीक कर सकता है
-• फ़ोटो और हस्ताक्षर: JPG, PNG, WebP और iPhone की HEIC फ़ाइलें, सही टाइप, साइज़, क्रॉप और KB में।
-• PDF: साइज़ सीमा के अंदर कंप्रेस, और कम पेज चाहिए तो पेज चुनने का विकल्प।
-• इमेज से PDF और PDF से JPG, जब फ़ील्ड सिर्फ़ एक ही लेता हो।
-• Word, Excel और PowerPoint फ़ाइलें: अंदर की तस्वीरें छोटी करके साइज़ सीमा में।
+फ़ोटो और हस्ताक्षर
+• JPG, PNG, WebP और iPhone की HEIC फ़ाइलें: सही टाइप, साइज़, क्रॉप, KB और DPI में।
+• कागज़ पर किए हस्ताक्षर या अँगूठे के निशान की फ़ोटो: सफ़ेद कागज़ पर गहरी स्याही, पास से कटी हुई। परछाईं और टेबल हट जाते हैं।
+• पासपोर्ट जैसी फ़ोटो चेहरे पर केंद्रित। फ़ॉर्म सफ़ेद बैकग्राउंड माँगे तो बैकग्राउंड सफ़ेद।
+• "फ़ोटो के नीचे नाम और फ़ोटो की तारीख़": आपकी पुष्टि के बाद जोड़ता है, तारीख़ फ़ोटो से पढ़कर।
+
+PDF और दस्तावेज़
+• PDF साइज़ सीमा के अंदर कंप्रेस, या कम से कम साइज़ तक। ज़्यादा पेज? रखने वाले पेज चुनें।
+• ई-आधार जैसी लॉक PDF: पासवर्ड एक बार भरें, फ़ॉर्म को बिना लॉक की कॉपी मिलती है। पासवर्ड कभी सेव नहीं होता।
+• कई फ़ाइलें एक PDF में: अंकतालिकाएँ, प्रमाण पत्र और फ़ोटो, क्रम से, सीमा के अंदर।
+• PDF वाले फ़ील्ड के लिए Word और Excel से PDF।
+• फ़ोटो से PDF, और PDF से JPG (पेज आप चुनें)।
 
 जब साइट साफ़ न बताए
 • सीमा नहीं लिखी? फ़ोटो, हस्ताक्षर या दस्तावेज़ चुनें।
 • अपलोड के बाद साइट ने फ़ाइल लौटा दी? Uplozo एरर संदेश पढ़कर मूल फ़ाइल फिर से ठीक करता है और उस साइट का नियम याद रखता है।
 
 प्राइवेसी
-• आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं। Uplozo पर कुछ भी अपलोड नहीं होता।
-• न अकाउंट, न एनालिटिक्स, न ट्रैकिंग।
-• चेहरा या सामग्री कभी नहीं बदली जाती।
+• आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं। Uplozo पर कुछ भी अपलोड नहीं होता। चेहरे और बैकग्राउंड का काम भी आपके कंप्यूटर पर होता है।
+• न अकाउंट, न विज्ञापन, न ट्रैकिंग।
+• कार्ड बताता है कि क्या बदला; "वापस लें" से मूल फ़ाइल मिलती है; सेटिंग्स में एक स्विच से सफ़ाई बंद।
 
-परीक्षा, नौकरी, वीज़ा, बैंक, कॉलेज और सरकारी फ़ॉर्म के लिए, और हर अपलोड फ़ील्ड के लिए।
+परीक्षा, नौकरी, स्कॉलरशिप, वीज़ा, बैंक, कॉलेज और सरकारी फ़ॉर्म के लिए, और हर अपलोड फ़ील्ड के लिए।
 ```
 
 ### Graphics (in `store/images/`)
@@ -102,14 +118,14 @@ Made for exam, job, visa, bank, college and government forms, and every other up
 |---|---|---|
 | Store icon | `dist/icons/128.png` | 128 × 128 |
 | Screenshot 1: fixed card | `screenshot-1-fixed.png` | 1280 × 800 |
-| Screenshot 2: question card | `screenshot-2-ask.png` | 1280 × 800 |
-| Screenshot 3: PDF page picker | `screenshot-3-pages.png` | 1280 × 800 |
-| Screenshot 4: site rejected, retried | `screenshot-4-retry.png` | 1280 × 800 |
+| Screenshot 2: signature photo cleaned | `screenshot-2-signature.png` | 1280 × 800 |
+| Screenshot 3: locked e-Aadhaar, password card | `screenshot-3-aadhaar.png` | 1280 × 800 |
+| Screenshot 4: Word file into a PDF-only field | `screenshot-4-word.png` | 1280 × 800 |
 | Screenshot 5: Hindi | `screenshot-5-hindi.png` | 1280 × 800 |
 | Small promo tile | `promo-small-440x280.png` | 440 × 280 |
 | Marquee promo tile | `promo-marquee-1400x560.png` | 1400 × 560 |
 
-The screenshots are real captures of the extension running on a demo form (`scripts/store-shots.mjs`), not mock-ups.
+The screenshots are real captures of the extension running on a demo form (`scripts/store-shots.mjs`), not mock-ups. Older ones (question card, page picker, site retry) stay in `store/images/` for other uses.
 
 ## Privacy practices tab
 
@@ -117,7 +133,7 @@ The screenshots are real captures of the extension running on a demo form (`scri
 
 **Single purpose:**
 
-> Uplozo has one purpose: when you pick a file in a website's upload field, it changes that file on your device so it meets the field's stated requirements (file type, size and dimensions), and gives the fixed file to the field.
+> Uplozo has one purpose: when you pick a file in a website's upload field, it changes that file on your device so it meets the field's stated requirements (file type, size, dimensions, page count, one PDF instead of several files, and how a photo or signature must look), and gives the fixed file to the field.
 
 **Permission justifications:**
 
@@ -126,10 +142,10 @@ The screenshots are real captures of the extension running on a demo form (`scri
 | Host permissions (`<all_urls>`) | Upload fields can be on any website the user visits (exam, job, government, bank and other forms). Uplozo must run on the page to catch the file the user picks, read that field's requirements from the page, and put the fixed file back into the same field. Processing happens on the device; no page data is collected or sent. |
 | `alarms` | Sends queued error reports in batches about every 30 minutes, and refreshes the downloaded list of site limits about every 6 hours. |
 | `storage` | Saves the user's settings, field rules the user chooses to keep, and a short list of recent fixes (type and size only) in local extension storage. |
-| `offscreen` | Image, HEIC and PDF conversion uses canvas and WebAssembly in a hidden extension page, so heavy work doesn't run inside the website's page. |
+| `offscreen` | Image, HEIC, PDF, Word and Excel conversion, and the on-device face and background models, use canvas and WebAssembly in a hidden extension page, so heavy work doesn't run inside the website's page. |
 | `scripting`, `activeTab` (ask-per-site version only) | After the user allows a site from the toolbar menu, Uplozo registers its content script for that site only and starts it in the open tab. |
 
-**Remote code:** No, I am not using remote code. All code, including the WebAssembly HEIC decoder and the PDF library, is in the package. The extension downloads one JSON list of field limits (`/v1/rules`). It is plain data, validated before use, and never executed.
+**Remote code:** No, I am not using remote code. All code is in the package, including the WebAssembly HEIC decoder, the PDF libraries, the Word/Excel readers, and Google MediaPipe's WebAssembly runtime with its two small models (face detection, person segmentation) for passport-style photos. The extension downloads one JSON list of field limits (`/v1/rules`). It is plain data, validated before use, and never executed.
 
 **Data usage** (version 0.6 and later). Tick these, with the notes in brackets for your own reference:
 
@@ -137,7 +153,7 @@ The screenshots are real captures of the extension running on a demo form (`scri
 - **Web history:** yes. Only site names (hostnames, never full addresses) where an upload fix failed, and only if the user turns on "Include site names in reports". Off by default.
 - **Website content:** yes. Only the error message a site showed after an upload, and only with "Include site names" on.
 - **User activity:** yes. Anonymous daily counts of fixes, undos and retries, and error reports. No identifiers, can be turned off.
-- Leave all other types unticked: health, financial, authentication, personal communications, location.
+- Leave all other types unticked: health, financial, authentication, personal communications, location. (A PDF password typed to unlock a file, and a name for the photo strip, are used only on the device and never sent: they are not "collected".)
 
 Justification text, if asked:
 

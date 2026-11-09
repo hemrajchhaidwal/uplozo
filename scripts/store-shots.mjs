@@ -39,18 +39,21 @@ await shot('screenshot-1-fixed.png', { h: 'Pick a file. Uplozo makes it fit.', s
   await card(pg).getByText('Fixed for this field').waitFor({ timeout: 30000 });
   await card(pg).getByRole('button', { name: 'Preview' }).click();
 });
-await shot('screenshot-2-ask.png', { h: 'No limits written? Tell it what the file is.', s: 'Photo, signature or document: Uplozo uses the usual limits, and remembers your choice for this site.', fields: 'doc,sig' }, async (pg) => {
-  await pg.setInputFiles('#doc', join(DEMO, 'portrait-demo.jpg'));
-  await card(pg).getByText('What is this file for?').waitFor({ timeout: 15000 });
+await shot('screenshot-2-signature.png', { h: 'Signature photo? Clean ink on white.', s: 'A phone photo of your signature becomes dark ink on white paper, cropped close, at the exact size and KB.', fields: 'sig,photo' }, async (pg) => {
+  await pg.setInputFiles('#sig', join(FIX, 'signature-photo.jpg'));
+  await card(pg).getByText('Fixed for this field').waitFor({ timeout: 30000 });
+  await card(pg).getByRole('button', { name: 'Preview' }).click();
 });
-await shot('screenshot-3-pages.png', { h: 'Too many pages? Choose which to keep.', s: 'PDFs are trimmed to the pages you pick and compressed under the size limit.', fields: 'marks' }, async (pg) => {
-  await pg.setInputFiles('#marks', join(FIX, 'scan-12-pages.pdf'));
-  await card(pg).getByText(/Keep up to 5 pages/).waitFor({ timeout: 30000 });
+await shot('screenshot-3-aadhaar.png', { h: 'Locked e\u2011Aadhaar? Unlock it here.', s: 'Type the PDF password once. Uplozo unlocks it on your device and the form gets a copy it can read. The password is never saved.', fields: 'aadhaar,photo' }, async (pg) => {
+  await pg.setInputFiles('#aadhaar', join(DEMO, 'e-aadhaar.pdf'));
+  await card(pg).getByText('Enter the PDF password').waitFor({ timeout: 20000 });
+  await card(pg).getByLabel('Password', { exact: true }).fill('ASHA1999');
+});
+await shot('screenshot-4-word.png', { h: 'Word file, PDF-only field? Done.', s: 'Word and Excel files become a PDF under the size limit, right on your computer. Several files can become one PDF too.', fields: 'resume,aadhaar' }, async (pg) => {
+  await pg.setInputFiles('#resume', join(FIX, 'resume-text.docx'));
+  await card(pg).getByText('Fixed for this field').waitFor({ timeout: 40000 });
+  await card(pg).getByRole('button', { name: 'Preview' }).click();
   await pg.waitForTimeout(800);
-});
-await shot('screenshot-4-retry.png', { h: 'Site said no? Uplozo reads why and fixes it.', s: 'It reads the site’s error message, fixes your original again, and remembers that field’s rule.', fields: 'id,photo' }, async (pg) => {
-  await pg.setInputFiles('#id', join(DEMO, 'portrait-medium.jpg'));
-  await card(pg).getByText('From the site’s error').waitFor({ timeout: 20000 });
 });
 await shot('screenshot-5-hindi.png', { h: 'हिन्दी में भी।', s: 'कार्ड, मेन्यू और सेटिंग्स हिन्दी में। “20 KB से 50 KB के बीच” जैसे हिन्दी निर्देश भी पढ़ता है।', fields: 'photo,sig', lang: 'hi' }, async (pg) => {
   await pg.setInputFiles('#photo', join(DEMO, 'portrait-demo.jpg'));
