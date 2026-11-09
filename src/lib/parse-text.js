@@ -181,6 +181,8 @@ export function parseLook(t) {
   const nd = '\\bname\\s*(?:and|&|with)\\s*(?:the\\s*)?date\\b(?!\\s*of\\s*birth)';
   if (new RegExp(nd + '[^.;]{0,50}\\b(photo|photograph|picture|bottom|below)').test(t) || new RegExp('\\b(photo|photograph)\\b[^.;]{0,60}' + nd).test(t)
     || /\bdate\s*of\s*taking\s*(the\s*)?(photo|photograph)/.test(t)) out.nameDate = true;
+  // "All marksheets in a single PDF file", "combine them as one PDF", "merge the documents".
+  if (/\b(single|one)\s*(pdf|file)\b|\b(combine|merge)[ds]?\b[^.;]{0,40}\b(pdf|file|documents?|marksheets?|certificates?)\b|\b(pdf|documents?|marksheets?|certificates?)\b[^.;]{0,40}\b(combined|merged)\b/.test(t)) out.onePdf = true;
   return Object.keys(out).length ? out : null;
 }
 

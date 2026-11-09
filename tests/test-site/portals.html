@@ -46,6 +46,31 @@
   <span class="out" id="dpi-photo-out"></span>
 </fieldset>
 
+<fieldset><legend>ID proof: e-Aadhaar as PDF</legend>
+  <label for="aadhaar-pdf">Aadhaar card</label>
+  <p>PDF only, maximum 300 KB.</p>
+  <input type="file" id="aadhaar-pdf" accept=".pdf" data-check='{"types":["application/pdf"],"max":300}'>
+  <span class="out" id="aadhaar-pdf-out"></span>
+</fieldset>
+<fieldset><legend>ID proof: e-Aadhaar as picture</legend>
+  <label for="aadhaar-jpg">Aadhaar card (back side)</label>
+  <p>JPG/JPEG only, maximum 200 KB.</p>
+  <input type="file" id="aadhaar-jpg" accept=".jpg,.jpeg" data-check='{"types":["image/jpeg"],"max":200}'>
+  <span class="out" id="aadhaar-jpg-out"></span>
+</fieldset>
+<fieldset><legend>University style: marksheets in one PDF</legend>
+  <label for="marks-one">Marksheets</label>
+  <p>Upload all marksheets (10th and 12th) in a single PDF file, maximum 500 KB.</p>
+  <input type="file" id="marks-one" accept=".pdf" data-check='{"types":["application/pdf"],"max":500}'>
+  <span class="out" id="marks-one-out"></span>
+</fieldset>
+<fieldset><legend>Several files allowed</legend>
+  <label for="docs-multi">Supporting documents</label>
+  <p>PDF only, maximum 1 MB in total.</p>
+  <input type="file" id="docs-multi" multiple accept=".pdf" data-check='{"types":["application/pdf"],"max":1024}'>
+  <span class="out" id="docs-multi-out"></span>
+</fieldset>
+
 <fieldset><legend>Railway style: signature</legend>
   <label for="rrb-sig">Signature *</label>
   <small>(JPG/JPEG, Min 30 KB, Max 49 KB, minimum 140 x 60 pixels)</small>

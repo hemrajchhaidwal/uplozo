@@ -257,7 +257,7 @@ export function createUI(opts = {}) {
 
   function qualityLine(r) {
     const q = qualityWords(r && r.ssim);
-    const c = r && r.cleaned && r.cleaned.length ? '<br><span class="cl">' + r.cleaned.map((k) => esc(t(k === 'thumb' ? 'cleanedThumb' : k === 'ink' ? 'cleanedInk' : 'cleaned_' + k))).join('<br>') + '</span>' : '';
+    const c = r && r.cleaned && r.cleaned.length ? '<br><span class="cl">' + r.cleaned.map((k) => esc(t(k === 'thumb' ? 'cleanedThumb' : k === 'ink' ? 'cleanedInk' : 'cleaned_' + k, { n: r.merged || 0 }))).join('<br>') + '</span>' : '';
     return (q ? '<br><span class="q ' + q.level + '">' + esc(t('q_' + q.level)) + '</span>' : '') + c;
   }
 
@@ -379,6 +379,45 @@ export function createUI(opts = {}) {
       card.querySelector('[data-a=skip]').onclick = () => { hide(); onSkip(); };
       card.querySelector('[data-a=close]').onclick = () => { hide(); onSkip(); };
     },
+    // A locked PDF (every e-Aadhaar is): ask for its password. It is used once, on this computer, and forgotten.
+    password({ name, wrong, onUnlock, onCancel }, anchor) {
+      const card = show(
+        '<div class="ttl"><b id="uz-pw">' + esc(t('pwTitle')) + '</b><span id="uz-pww">' + esc(t('pwWhy', { name: name || 'PDF' })) + '</span></div>' +
+        '<div class="fields" role="group" aria-labelledby="uz-pw">' +
+        '<label class="fld">' + esc(t('pwLabel')) + '<input type="password" data-a="pw" autocomplete="off" spellcheck="false" autocapitalize="off" required aria-required="true" aria-describedby="uz-pwh uz-pwe"' + (wrong ? ' aria-invalid="true"' : '') + '></label>' +
+        '<span class="err" id="uz-pwe" data-a="pwErr">' + (wrong ? esc(t('pwWrong')) : '') + '</span>' +
+        '<span class="note" id="uz-pwh">' + esc(t('pwHint')) + '</span></div>' +
+        '<label class="chk"><input type="checkbox" data-a="show">' + esc(t('pwShow')) + '</label>' +
+        '<div class="row">' + btn('pri', 'unlock', esc(t('pwUnlock'))) + btn('gh', 'cancel', esc(t('uploadOriginal'))) + '</div>' +
+        '<span class="safe">' + esc(t('pwSafe')) + '</span>',
+        { role: 'dialog', anchor, label: t('pwTitle'), say: (wrong ? t('pwWrong') + ' ' : '') + t('pwTitle'), focus: '[data-a=pw]' });
+      card.setAttribute('aria-describedby', 'uz-pww');
+      const pw = card.querySelector('[data-a=pw]'), err = card.querySelector('[data-a=pwErr]');
+      card.querySelector('[data-a=show]').onchange = (e) => { pw.type = e.target.checked ? 'text' : 'password'; };
+      pw.oninput = () => { err.textContent = ''; pw.removeAttribute('aria-invalid'); };
+      const go = () => {
+        if (!pw.value) { err.textContent = t('pwNeed'); pw.setAttribute('aria-invalid', 'true'); announce(t('pwNeed'), true); pw.focus(); return; }
+        const v = pw.value; pw.value = ''; hide(); onUnlock(v);
+      };
+      card.querySelector('[data-a=unlock]').onclick = go;
+      pw.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+      card.querySelector('[data-a=cancel]').onclick = () => { hide(); onCancel(); };
+      card.querySelector('[data-a=close]').onclick = () => { hide(); onCancel(); };
+    },
+    // "All marksheets in a single PDF" on a field that takes one file: pick the other files here, joined after it.
+    addFiles({ onFiles, onSkip }, anchor) {
+      const card = show(
+        '<div class="ttl"><b>' + esc(t('addTitle')) + '</b><span>' + esc(t('addWhy')) + '</span></div>' +
+        '<input type="file" data-a="files" multiple accept=".pdf,application/pdf,image/*,.heic,.heif" hidden>' +
+        '<div class="row">' + btn('pri', 'add', esc(t('addBtn'))) + btn('gh', 'skip', esc(t('addSkip'))) + '</div>',
+        { role: 'dialog', anchor, label: t('addTitle'), say: t('addTitle') + ' ' + t('addWhy'), focus: '[data-a=add]' });
+      const input = card.querySelector('[data-a=files]');
+      // Our own picker: the page never sees these files, only the one PDF made from all of them.
+      input.addEventListener('change', (e) => { e.stopPropagation(); const fs = [...input.files]; if (fs.length) { hide(); onFiles(fs); } }, true);
+      card.querySelector('[data-a=add]').onclick = () => input.click();
+      card.querySelector('[data-a=skip]').onclick = () => { hide(); onSkip(); };
+      card.querySelector('[data-a=close]').onclick = () => { hide(); onSkip(); };
+    },
     readability({ report, onUse, onOriginal, preview }, anchor) {
       const softer = report.ssim != null && report.ssim < QUALITY_WARN;
       const title = softer ? t('worseTitle') : t('smallTitle');
@@ -393,25 +432,27 @@ export function createUI(opts = {}) {
       card.querySelector('[data-a=orig]').onclick = () => { hide(); onOriginal(); };
       card.querySelector('[data-a=close]').onclick = () => { hide(); onOriginal(); };
     },
-    pages({ thumbs, pages, maxPages, onKeep, onCancel }, anchor) {
-      const items = (thumbs || []).map((_, i) => '<label' + (i < maxPages ? ' class="on"' : '') + '><span class="th"><canvas aria-hidden="true" data-i="' + i + '"></canvas><input type="checkbox" data-i="' + i + '"' + (i < maxPages ? ' checked' : '') + ' aria-label="' + esc(t('keepPage', { i: i + 1 })) + '"></span><span aria-hidden="true">' + esc(t('page', { i: i + 1 })) + '</span></label>').join('');
-      const why = t('pdfHas', { p: pages, n: maxPages }) + (pages > (thumbs || []).length ? t('showingFirst', { k: thumbs.length }) : '');
+    pages({ thumbs, pages, maxPages, pick, onKeep, onCancel }, anchor) {
+      // pick: choose the one page that becomes the picture (radio buttons); otherwise keep up to maxPages.
+      const kind = pick ? 'radio' : 'checkbox';
+      const items = (thumbs || []).map((_, i) => '<label' + (i < maxPages ? ' class="on"' : '') + '><span class="th"><canvas aria-hidden="true" data-i="' + i + '"></canvas><input type="' + kind + '" name="uz-pg" data-i="' + i + '"' + (i < maxPages ? ' checked' : '') + ' aria-label="' + esc(t(pick ? 'usePage' : 'keepPage', { i: i + 1 })) + '"></span><span aria-hidden="true">' + esc(t('page', { i: i + 1 })) + '</span></label>').join('');
+      const why = (pick ? t('pickPageWhy', { p: pages }) : t('pdfHas', { p: pages, n: maxPages })) + (pages > (thumbs || []).length ? t('showingFirst', { k: thumbs.length }) : '');
       const card = show(
-        '<div class="ttl"><b>' + esc(t('keepUpTo', { n: maxPages })) + '</b><span>' + esc(why) + '</span></div>' +
+        '<div class="ttl"><b>' + esc(pick ? t('pickPageTitle') : t('keepUpTo', { n: maxPages })) + '</b><span>' + esc(why) + '</span></div>' +
         '<div class="pg" role="group" aria-label="' + esc(t('choosePages')) + '">' + items + '</div>' +
         '<div class="row"><span class="count" data-a="count" aria-live="polite"></span></div>' +
-        '<div class="row">' + btn('pri', 'keep', esc(t('keepThese'))) + btn('gh', 'cancel', esc(t('uploadOriginal'))) + '</div>',
+        '<div class="row">' + btn('pri', 'keep', esc(t(pick ? 'useThisPage' : 'keepThese'))) + btn('gh', 'cancel', esc(t('uploadOriginal'))) + '</div>',
         { role: 'dialog', anchor, label: t('choosePages'), say: t('keepUpTo', { n: maxPages }) + '. ' + why, focus: '.pg input' });
       card.classList.add('wide');
       // Thumbnails arrive as JPEG bytes. Drawn on canvases, because a site's security policy can block image URLs.
       (thumbs || []).forEach((b, i) => {
         drawInto(card.querySelector('canvas[data-i="' + i + '"]'), new Blob([b], { type: 'image/jpeg' }), 152, 216).catch(() => {});
       });
-      const boxes = [...card.querySelectorAll('input[type=checkbox]')];
+      const boxes = [...card.querySelectorAll('.pg input')];
       const keepBtn = card.querySelector('[data-a=keep]');
       const update = () => {
         const n = boxes.filter((b) => b.checked).length;
-        card.querySelector('[data-a=count]').textContent = t('selected', { n, m: maxPages });
+        card.querySelector('[data-a=count]').textContent = pick ? '' : t('selected', { n, m: maxPages });
         keepBtn.disabled = n === 0 || n > maxPages;
         boxes.forEach((b) => b.closest('label').classList.toggle('on', b.checked));
       };

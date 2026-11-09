@@ -1,7 +1,7 @@
 // The offscreen document: a hidden extension page. Images go to the sandboxed converter frame (HEIC needs it);
 // PDF and Office work runs here, using that same image converter for the pictures inside.
 import { fromB64, toB64 } from './lib/b64.js';
-import { fitPdf, imagesToPdf, pdfPageToPng, shrinkOffice } from './lib/docs.js';
+import { fitPdf, imagesToPdf, pdfPageToPng, shrinkOffice, mergeToPdf, pdfLock, pdfThumbs } from './lib/docs.js';
 import { officeToPdf } from './lib/office-pdf.js';
 import { t, setLang } from './lib/i18n.js';
 
@@ -49,6 +49,7 @@ function pack(res) {
     b64: res.bytes ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null, thumbB64: res.thumb ? toB64(res.thumb) : null,
     mime: res.mime, name: res.name,
     needPages: res.needPages, pages: res.pages, maxPages: res.maxPages, thumbs: res.thumbs ? res.thumbs.map(toB64) : null,
+    needPassword: res.needPassword, wrong: res.wrong, file: res.file,
   };
 }
 
@@ -61,13 +62,23 @@ async function job(msg) {
     case 'image':
       return pack(await sandboxImage(files[0], rule));
     case 'pdf': {
-      const res = await fitPdf({ bytes: files[0].bytes, rule, keep: msg.keep || null });
+      const res = await fitPdf({ bytes: files[0].bytes, rule, keep: msg.keep || null, password: msg.password || undefined });
       return pack({ ...res, mime: 'application/pdf', name: res.bytes ? (files[0].name.replace(/\.pdf$/i, '') || 'document') + '.pdf' : undefined });
     }
     case 'images2pdf':
       return pack(await imagesToPdf({ files, rule, img: sandboxImage }));
+    case 'merge':
+      return pack(await mergeToPdf({ files, rule, passwords: msg.passwords || {}, img: sandboxImage }));
     case 'pdf2img': {
-      const { png, pages } = await pdfPageToPng({ bytes: files[0].bytes, page: msg.page || 0 });
+      // Locked (e-Aadhaar): ask for the password. Several pages: ask which one becomes the picture.
+      let st;
+      try { st = await pdfLock(files[0].bytes, msg.password || undefined); } catch { return pack({ ok: false, code: 'pdfDamaged', reason: t('pdfDamaged') }); }
+      if (st.lock === 'user' && !st.ok) return pack({ ok: false, needPassword: true, wrong: !!st.wrong, code: st.wrong ? 'pdfWrongPassword' : 'pdfNeedsPassword', reason: t(st.wrong ? 'pdfWrongPassword' : 'pdfNeedsPassword') });
+      if (msg.page == null) {
+        const th = await pdfThumbs(files[0].bytes, msg.password || undefined);
+        if (th.pages > 1) return pack({ ok: true, needPages: true, pages: th.pages, maxPages: 1, thumbs: th.thumbs });
+      }
+      const { png, pages } = await pdfPageToPng({ bytes: files[0].bytes, page: msg.page || 0, password: msg.password || undefined });
       const res = await sandboxImage({ bytes: png, mime: 'image/png', name: 'page.png' }, rule);
       if (res.report) { res.report.fromType = 'PDF'; res.report.fromBytes = files[0].bytes.length; res.report.fromPages = pages; }
       // A rendered page is never "already fine": the field needs an image, so always hand over the image.

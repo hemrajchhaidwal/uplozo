@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, existsSync, writeFileSync } from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
 import { join, resolve, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -112,6 +113,70 @@ await check('"name and date of taking the photograph": card asks, date read from
   if (strip.white < 0.75 || strip.dark < 0.02 || !strip.topIsPhoto || !/Name and photo date/.test(line) || saved !== 'Asha Verma') throw new Error(JSON.stringify({ strip, line, saved }));
   writeFileSync('tests/e2e/stamp-result.jpg', Buffer.from(await page.evaluate(async () => { const f = document.getElementById('stamp-photo').files[0]; const a = new Uint8Array(await f.arrayBuffer()); let s = ''; for (const b of a) s += String.fromCharCode(b); return btoa(s); }), 'base64'));
   return { ...strip, kb: r.kb };
+});
+
+// ---- Locked PDFs, page choice, several files into one PDF ----
+const fieldBytes = async (id) => Buffer.from(await page.evaluate(async (k) => { const f = document.getElementById(k).files[0]; const a = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }, id), 'base64');
+const card = () => page.locator('uplozo-card .card');
+const resultOf = (id, notName) => page.waitForFunction(([k, n]) => window.__results[k] && window.__results[k].name !== n, [id, notName], { timeout: 45000 }).then(() => page.evaluate((k) => window.__results[k], id));
+const unlock = async (pw) => { await card().getByLabel('Password', { exact: true }).fill(pw); await card().getByRole('button', { name: 'Unlock and fix' }).click(); };
+
+await check('e-Aadhaar PDF (locked) into a PDF field: asks the password, a wrong one is explained, then an unlocked PDF', async () => {
+  await clearCards();
+  await page.setInputFiles('#aadhaar-pdf', join(FIX, 'e-aadhaar-locked.pdf'));
+  await card().getByText('Enter the PDF password').waitFor({ timeout: 15000 });
+  await unlock('asha1999');
+  await card().getByText('That password didn’t work').waitFor({ timeout: 15000 });
+  await unlock('ASHA1999');
+  await card().getByText('Fixed for this field').waitFor({ timeout: 30000 });
+  const r = await page.evaluate(() => window.__results['aadhaar-pdf']); // same name, new (unlocked) bytes
+  if (!r.accepted) throw new Error(JSON.stringify(r));
+  const pdf = await PDFDocument.load(await fieldBytes('aadhaar-pdf')); // throws if still encrypted
+  const line = await card().locator('.cl').innerText();
+  const stored = await sw.evaluate(async () => JSON.stringify(await chrome.storage.local.get(null)));
+  if (pdf.getPageCount() !== 2 || !/Unlocked/.test(line) || /ASHA1999/i.test(stored)) throw new Error(JSON.stringify({ pages: pdf.getPageCount(), line, storedHasPw: /ASHA1999/i.test(stored) }));
+  return { ...r, pages: pdf.getPageCount() };
+});
+
+await check('locked 2-page PDF into a JPG field: password, then "which page?", page 2 becomes the picture', async () => {
+  await clearCards();
+  await page.setInputFiles('#aadhaar-jpg', join(FIX, 'e-aadhaar-locked.pdf'));
+  await card().getByText('Enter the PDF password').waitFor({ timeout: 15000 });
+  await unlock('ASHA1999');
+  await card().getByText('Which page should be the picture?').waitFor({ timeout: 20000 });
+  await card().getByLabel('Use page 2').check();
+  await card().getByRole('button', { name: 'Use this page' }).click();
+  const r = await resultOf('aadhaar-jpg', 'e-aadhaar-locked.pdf');
+  if (!r.accepted || r.type !== 'image/jpeg') throw new Error(JSON.stringify(r));
+  // Page 2 has a warm (yellowish) box, page 1 a blue one.
+  const tint = await page.evaluate(async () => { const b = await createImageBitmap(document.getElementById('aadhaar-jpg').files[0]); const c = new OffscreenCanvas(b.width, b.height); const x = c.getContext('2d'); x.drawImage(b, 0, 0); const d = x.getImageData(Math.round(b.width * 0.5), Math.round(b.height * 0.2), 1, 1).data; return d[0] - d[2]; });
+  if (tint < 10) throw new Error('looks like page 1: ' + tint);
+  return { ...r, tint };
+});
+
+await check('"all marksheets in a single PDF": after one pick, the card adds the others; one 4-page PDF in name order', async () => {
+  await clearCards();
+  await page.setInputFiles('#marks-one', join(FIX, 'marks-10th.pdf'));
+  await card().getByText('Add your other documents?').waitFor({ timeout: 15000 });
+  await page.locator('uplozo-card input[data-a=files]').setInputFiles([join(FIX, 'valid-photo.jpg'), join(FIX, 'marks-12th.pdf')]);
+  const r = await resultOf('marks-one', 'marks-10th.pdf');
+  if (!r.accepted || r.type !== 'application/pdf') throw new Error(JSON.stringify(r));
+  const pdf = await PDFDocument.load(await fieldBytes('marks-one'));
+  const line = await card().locator('.cl').innerText();
+  if (pdf.getPageCount() !== 4 || !/Joined 3 files/.test(line)) throw new Error(JSON.stringify({ pages: pdf.getPageCount(), line }));
+  return { ...r, pages: pdf.getPageCount() };
+});
+
+await check('several PDFs picked at once (one locked, one with only edit limits): one PDF, password asked for the locked one', async () => {
+  await clearCards();
+  await page.setInputFiles('#docs-multi', [join(FIX, 'owner-locked.pdf'), join(FIX, 'marks-12th.pdf'), join(FIX, 'e-aadhaar-locked.pdf')]);
+  await card().getByText('e-aadhaar-locked.pdf is locked').waitFor({ timeout: 20000 });
+  await unlock('ASHA1999');
+  const r = await resultOf('docs-multi', 'owner-locked.pdf');
+  if (!r.accepted || r.count !== 1) throw new Error(JSON.stringify(r));
+  const pdf = await PDFDocument.load(await fieldBytes('docs-multi'));
+  if (pdf.getPageCount() !== 5) throw new Error('pages ' + pdf.getPageCount());
+  return { ...r, pages: pdf.getPageCount() };
 });
 
 // Needs a real face photo of someone who agreed to it being a test file (tests/fixtures/face-photo.jpg).

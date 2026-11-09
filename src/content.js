@@ -97,6 +97,25 @@ function deliverDrop(target, files, at) {
 // ---- Kinds of file -------------------------------------------------------------
 
 const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+async function isLockedPdf(f) {
+  try {
+    const head = new Uint8Array(await f.slice(0, 65536).arrayBuffer());
+    const tail = f.size > 65536 ? new Uint8Array(await f.slice(Math.max(65536, f.size - 65536)).arrayBuffer()) : new Uint8Array(0);
+    const txt = (b) => { let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
+    return /\/Encrypt\b/.test(txt(head)) || /\/Encrypt\b/.test(txt(tail));
+  } catch { return false; }
+}
+// Runs a PDF job, asking for the password when the file needs one (up to 3 tries). The password goes only to
+// the converter on this computer; it is never saved, logged or sent.
+async function withPassword(run, ask, name) {
+  let password = null, res = await run(null);
+  for (let tries = 0; res && res.needPassword && tries < 3; tries++) {
+    password = await ask.password({ name, wrong: !!res.wrong });
+    if (!password) return { cancelled: true };
+    res = await run(password);
+  }
+  return { res, password };
+}
 const OFFICE_RE = /\.(docx|xlsx|pptx|odt|ods|odp)$/i;
 const LEGACY_RE = /\.(doc|xls|ppt)$/i;
 const isOffice = (f) => OFFICE_RE.test(f.name);
@@ -169,13 +188,28 @@ async function processFile(f, rule, ask) {
     return runJob('office', [f], rule);
   }
   if (isPdf(f)) {
-    if (imagesOnly) return runJob('pdf2img', [f], rule);
-    if (!rule.pages && !overMax(f, rule) && !underMin(f, rule)) return { ok: true, unchanged: true, file: f };
-    let res = await runJob('pdf', [f], rule);
+    const keepOriginal = { ok: true, unchanged: true, file: f, cancelled: true };
+    if (imagesOnly) {
+      // PDF into a picture field: unlock if needed, and let the person choose the page when there are several.
+      const got = await withPassword((pw) => runJob('pdf2img', [f], rule, { password: pw }), ask, f.name);
+      if (got.cancelled) return keepOriginal;
+      let res = got.res;
+      if (res.ok && res.needPages) {
+        const keep = await ask.pages({ ...res, pick: true });
+        if (!keep || !keep.length) return keepOriginal;
+        res = await runJob('pdf2img', [f], rule, { password: got.password, page: keep[0] });
+      }
+      return res;
+    }
+    const locked = await isLockedPdf(f);
+    if (!locked && !rule.pages && !overMax(f, rule) && !underMin(f, rule)) return { ok: true, unchanged: true, file: f };
+    const got = await withPassword((pw) => runJob('pdf', [f], rule, { password: pw }), ask, f.name);
+    if (got.cancelled) return keepOriginal;
+    let res = got.res;
     if (res.ok && res.needPages) {
       const keep = await ask.pages(res);
-      if (!keep) return { ok: true, unchanged: true, file: f, cancelled: true };
-      res = await runJob('pdf', [f], rule, { keep });
+      if (!keep) return keepOriginal;
+      res = await runJob('pdf', [f], rule, { keep, password: got.password });
     }
     return res;
   }
@@ -281,7 +315,9 @@ async function handle(input, files, deliver, anchor, forced) {
   rule = plainRule(rule);
 
   const ask = {
-    pages: (res) => new Promise((resolve) => card.pages({ thumbs: res.thumbs, pages: res.pages, maxPages: res.maxPages, onKeep: resolve, onCancel: () => resolve(null) }, anchor)),
+    pages: (res) => new Promise((resolve) => card.pages({ thumbs: res.thumbs, pages: res.pages, maxPages: res.maxPages, pick: !!res.pick, onKeep: resolve, onCancel: () => resolve(null) }, anchor)),
+    password: (o) => new Promise((resolve) => card.password({ ...o, onUnlock: resolve, onCancel: () => resolve(null) }, anchor)),
+    addFiles: () => new Promise((resolve) => card.addFiles({ onFiles: resolve, onSkip: () => resolve(null) }, anchor)),
     stamp: (o) => new Promise((resolve) => card.stamp({ ...o, onAdd: (name, date, remember) => resolve({ name, date, remember }), onSkip: () => resolve(null) }, anchor)),
   };
 
@@ -289,16 +325,35 @@ async function handle(input, files, deliver, anchor, forced) {
   let results;
   try {
     const pdfOnly = rule.types.length > 0 && rule.types.every((t) => t === 'application/pdf');
-    const imgs = files.filter(isImage);
-    if (pdfOnly && imgs.length > 1 && imgs.length === files.length) {
-      // Several images for one PDF field: one PDF with a page per image.
-      results = [await withTimeout(runJob('images2pdf', imgs, rule), TIMEOUT_MS * 2)];
+    let all = files;
+    // "All marksheets in a single PDF" on a field that takes one file: offer to add the others here.
+    // (Only on the main page: files can't be handed over from a card drawn for a frame.)
+    const joinable = (f) => isPdf(f) || isImage(f);
+    if (pdfOnly && files.length === 1 && joinable(files[0]) && rule.look && rule.look.onePdf && !inFrame) {
+      clearTimeout(workingTimer);
+      const more = await ask.addFiles();
+      if (more && more.length) all = [files[0], ...more.filter(joinable).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))];
+    }
+    if (pdfOnly && all.length > 1 && all.every(joinable)) {
+      // Several files for one PDF field: one PDF, in the order picked (PDF pages kept, pictures on A4 pages).
+      results = [await withBudget(async (ctl) => {
+        const passwords = {};
+        for (;;) {
+          const res = await runJob('merge', all, rule, { passwords });
+          if (!res.needPassword) return res;
+          clearTimeout(workingTimer); ctl.pause();
+          const pw = await ask.password({ name: all[res.file].name, wrong: !!res.wrong });
+          ctl.resume();
+          if (!pw) return { ok: false, code: 'cancelled', reason: t('pdfNeedsPassword') };
+          passwords[res.file] = pw;
+        }
+      }, TIMEOUT_MS * 3)];
     } else {
       results = [];
       for (const f of files) {
         results.push(await withBudget((ctl) => {
           const waitFor = (q) => async (o) => { clearTimeout(workingTimer); ctl.pause(); try { return await q(o); } finally { ctl.resume(); } };
-          return processFile(f, rule, { pages: waitFor(ask.pages), stamp: waitFor(ask.stamp) });
+          return processFile(f, rule, { pages: waitFor(ask.pages), stamp: waitFor(ask.stamp), password: waitFor(ask.password) });
         }, TIMEOUT_MS * 2));
       }
     }

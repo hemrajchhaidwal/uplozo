@@ -18,10 +18,27 @@ const A4 = { w: 595.28, h: 841.89 }; // points
 export const OFFICE_RE = /\.(docx|xlsx|pptx|odt|ods|odp)$/i;
 export const LEGACY_RE = /\.(doc|xls|ppt)$/i;
 
-async function openPdf(bytes) {
+async function openPdf(bytes, password) {
   initPdfjs();
-  return pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: false, useSystemFonts: true }).promise;
+  return pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: false, useSystemFonts: true, ...(password ? { password } : {}) }).promise;
 }
+
+/**
+ * Is the PDF locked, and can we open it? 'none' (not encrypted), 'owner' (encrypted but opens without a
+ * password: printing/editing limits only), 'user' (needs the password to open, like every e-Aadhaar).
+ * With a password: {lock:'user', ok:true} when it opens, wrong:true when it doesn't.
+ */
+export async function pdfLock(bytes, password) {
+  // pdf-lib reads it: not encrypted. It refuses (encrypted, or encrypted parts it can't parse): ask pdf.js.
+  try { await PDFDocument.load(bytes, { updateMetadata: false }); return { lock: 'none', ok: true }; }
+  catch { /* encrypted or unusual: pdf.js decides below */ }
+  try { const d = await openPdf(bytes); const n = d.numPages; await d.destroy(); return { lock: 'owner', ok: true, pages: n }; }
+  catch (e) { if (!e || e.name !== 'PasswordException') throw e; }
+  if (!password) return { lock: 'user', ok: false };
+  try { const d = await openPdf(bytes, password); const n = d.numPages; await d.destroy(); return { lock: 'user', ok: true, pages: n }; }
+  catch (e) { if (e && e.name === 'PasswordException') return { lock: 'user', ok: false, wrong: true }; throw e; }
+}
+const askPassword = (st) => ({ ok: false, needPassword: true, wrong: !!st.wrong, code: st.wrong ? 'pdfWrongPassword' : 'pdfNeedsPassword', reason: t(st.wrong ? 'pdfWrongPassword' : 'pdfNeedsPassword') });
 
 /** Render one page (0-based) to a canvas at `dpi`. */
 async function renderPage(doc, index, dpi) {
@@ -49,8 +66,8 @@ function canvasJpeg(canvas, q) {
 }
 
 /** Small thumbnails of every page (up to 40), for the page picker. */
-export async function pdfThumbs(bytes) {
-  const doc = await openPdf(bytes);
+export async function pdfThumbs(bytes, password) {
+  const doc = await openPdf(bytes, password);
   const n = doc.numPages, thumbs = [];
   for (let i = 0; i < Math.min(n, 40); i++) {
     const { canvas } = await renderPage(doc, i, 18);
@@ -70,8 +87,8 @@ async function keepPages(bytes, keep) {
 }
 
 /** Rebuild a PDF from page images, each page JPEG-encoded to fit a byte budget. */
-async function rasterize(bytes, maxBytes, keep) {
-  const doc = await openPdf(bytes);
+async function rasterize(bytes, maxBytes, keep, password) {
+  const doc = await openPdf(bytes, password);
   const idx = keep || [...Array(doc.numPages).keys()];
   const overhead = 2000 + idx.length * 600;
   const perPage = (maxBytes * 0.95 - overhead) / idx.length;
@@ -137,21 +154,33 @@ async function atLeastMin(bytes, rule) {
  * Fit a PDF to a rule: page limit and size limit.
  * @returns {{ok, unchanged?, bytes?, report?, needPages?, pages?, thumbs?, reason?}}
  */
-export async function fitPdf({ bytes, rule, keep }) {
-  let pageCount;
-  try { pageCount = (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount(); }
-  catch { return { ok: false, code: 'pdfDamaged', reason: t('pdfDamaged') }; }
-  try { await PDFDocument.load(bytes, { updateMetadata: false }); }
-  catch (e) { if (/encrypt/i.test(String(e))) return { ok: false, code: 'pdfLocked', reason: t('pdfLocked') }; }
+export async function fitPdf({ bytes, rule, keep, password }) {
+  let lock;
+  try { lock = await pdfLock(bytes, password); } catch { return { ok: false, code: 'pdfDamaged', reason: t('pdfDamaged') }; }
+  if (lock.lock === 'user' && !lock.ok) return askPassword(lock);
+  let pageCount = lock.pages;
+  if (!pageCount) {
+    try { pageCount = (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount(); }
+    catch { return { ok: false, code: 'pdfDamaged', reason: t('pdfDamaged') }; }
+  }
 
   const maxPages = rule.pages || null;
   if (maxPages && pageCount > maxPages && !keep) {
-    const t = await pdfThumbs(bytes);
+    const t = await pdfThumbs(bytes, password);
     return { ok: true, needPages: true, pages: pageCount, maxPages, thumbs: t.thumbs };
   }
   const report = { fromType: 'PDF', toType: 'PDF', fromBytes: bytes.length, fromPages: pageCount };
   const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : Infinity;
   const minB = rule.sizeKB && rule.sizeKB.min != null ? rule.sizeKB.min * 1024 : 0;
+  // Encrypted PDFs can't be edited page by page here, so they are redrawn as an unlocked copy. One that needs a
+  // password to open is always unlocked (forms and the people checking them can't open it); one with only
+  // editing limits is left alone when it already fits.
+  if (lock.lock === 'user' || (lock.lock === 'owner' && (keep || bytes.length > maxB || bytes.length < minB))) {
+    const r = await rasterize(bytes, maxB === Infinity ? 50 * 1024 * 1024 : maxB, keep, password);
+    if (!r) return { ok: false, code: 'pdfTooBig', reason: t('pdfTooBig', { max: rule.sizeKB.max }) };
+    const rb = await atLeastMin(r.bytes, rule);
+    return { ok: true, bytes: rb, report: { ...report, toBytes: rb.length, toPages: keep ? keep.length : pageCount, how: 'unlocked', dpi: r.dpi, quality: r.quality, cleaned: lock.lock === 'user' ? ['unlocked'] : [] } };
+  }
   if (!keep && bytes.length <= maxB && bytes.length >= minB) return { ok: true, unchanged: true, report };
   if (!keep && bytes.length < minB) {
     const padded = await atLeastMin(bytes, rule);
@@ -187,7 +216,7 @@ export async function imagesToPdf({ files, rule, img }) {
     const out = await PDFDocument.create();
     const kb = Math.max(8, Math.floor(budget / 1024));
     for (const f of files) {
-      const res = await img(f, { types: ['image/jpeg'], sizeKB: { max: kb }, pixels: { width: 1654, height: 2339, mode: 'max' }, kind: 'document' });
+      const res = await img(f, { types: ['image/jpeg'], sizeKB: { max: kb }, pixels: { width: 1654, height: 2339, mode: 'max' }, kind: 'document', fallback: true }); // fallback: always hand back JPEG bytes, even for a file that already fits
       if (!res.ok || !res.bytes) return { ok: false, reason: res.reason || t('pdfImageFail'), code: res.code || 'pdfImageFail' };
       const jpg = await out.embedJpg(res.bytes);
       const page = out.addPage([A4.w, A4.h]);
@@ -205,9 +234,58 @@ export async function imagesToPdf({ files, rule, img }) {
   return { ok: false, code: 'imagesPdfTooBig', reason: t('imagesPdfTooBig', { kb: Math.round(maxB / 1024) }) };
 }
 
+/**
+ * Several files for one PDF field ("all marksheets in a single PDF"): PDFs keep their pages (locked ones are
+ * opened with the password given for them), pictures go on A4 pages; then the result is fitted to the limit.
+ * @param {{files:Array<{bytes,mime,name}>, rule:object, passwords?:Object<number,string>, img:Function}} job
+ */
+export async function mergeToPdf({ files, rule, passwords = {}, img }) {
+  const out = await PDFDocument.create();
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const isPdf = f.mime === 'application/pdf' || /\.pdf$/i.test(f.name);
+    if (isPdf) {
+      let st;
+      try { st = await pdfLock(f.bytes, passwords[i]); } catch { return { ok: false, code: 'pdfDamaged', reason: t('pdfDamagedNamed', { name: f.name }) }; }
+      if (st.lock === 'user' && !st.ok) return { ...askPassword(st), file: i };
+      if (st.lock === 'none') {
+        const src = await PDFDocument.load(f.bytes, { updateMetadata: false });
+        (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
+      } else {
+        const doc = await openPdf(f.bytes, passwords[i]);
+        for (let k = 0; k < doc.numPages; k++) {
+          const { canvas, wPt, hPt } = await renderPage(doc, k, 150);
+          out.addPage([wPt, hPt]).drawImage(await out.embedJpg(canvasJpeg(canvas, 0.85)), { x: 0, y: 0, width: wPt, height: hPt });
+          canvas.width = 0;
+        }
+        await doc.destroy();
+      }
+    } else {
+      const res = await img(f, { types: ['image/jpeg'], sizeKB: { max: 1500 }, pixels: { width: 1654, height: 2339, mode: 'max' }, kind: 'document', fallback: true }); // fallback: always hand back JPEG bytes, even for a file that already fits
+      if (!res.ok || !res.bytes) return { ok: false, reason: res.reason || t('pdfImageFail'), code: res.code || 'pdfImageFail' };
+      const jpg = await out.embedJpg(res.bytes);
+      const page = out.addPage([A4.w, A4.h]);
+      const m = 28, s = Math.min((A4.w - 2 * m) / jpg.width, (A4.h - 2 * m) / jpg.height);
+      page.drawImage(jpg, { x: (A4.w - jpg.width * s) / 2, y: (A4.h - jpg.height * s) / 2, width: jpg.width * s, height: jpg.height * s });
+    }
+  }
+  const pages = out.getPageCount();
+  if (rule.pages && pages > rule.pages) return { ok: false, code: 'mergeTooManyPages', reason: t('mergeTooManyPages', { p: pages, n: rule.pages }) };
+  let bytes = new Uint8Array(await out.save({ useObjectStreams: true }));
+  const maxB = rule.sizeKB && rule.sizeKB.max != null ? rule.sizeKB.max * 1024 : Infinity;
+  const report = { fromType: files.length + ' files', toType: 'PDF', fromBytes: files.reduce((a, f) => a + f.bytes.length, 0), toPages: pages, how: 'merged', cleaned: ['merged'], merged: files.length };
+  if (bytes.length > maxB) {
+    const r = await rasterize(bytes, maxB, null);
+    if (!r) return { ok: false, code: 'pdfTooBig', reason: t('pdfTooBig', { max: rule.sizeKB.max }) };
+    bytes = r.bytes; report.dpi = r.dpi; report.quality = r.quality;
+  }
+  bytes = await atLeastMin(bytes, rule);
+  return { ok: true, bytes, mime: 'application/pdf', name: 'documents.pdf', report: { ...report, toBytes: bytes.length } };
+}
+
 /** Render a PDF page to PNG bytes so the image converter can fit it to an image field. */
-export async function pdfPageToPng({ bytes, page = 0, dpi = 200 }) {
-  const doc = await openPdf(bytes);
+export async function pdfPageToPng({ bytes, page = 0, dpi = 200, password }) {
+  const doc = await openPdf(bytes, password);
   const { canvas } = await renderPage(doc, Math.min(page, doc.numPages - 1), dpi);
   const url = canvas.toDataURL('image/png');
   canvas.width = 0;

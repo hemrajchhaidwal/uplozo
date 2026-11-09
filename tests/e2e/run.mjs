@@ -595,6 +595,33 @@ await check('axe (WCAG 2.1 AA) + keyboard: name-and-date card, English and Hindi
   if (out.length) throw new Error(out.join(' || '));
   return 'no violations; focus, errors and Escape work';
 });
+await check('axe (WCAG 2.1 AA): password card (and its wrong-password state), page choice, add-files card', async () => {
+  await setSettings({ autoHideMs: 0 });
+  const pg = await ctx.newPage();
+  const c = pg.locator('uplozo-card .card');
+  const out = [];
+  await pg.goto('http://localhost:8123/portals.html'); await pg.waitForTimeout(400);
+  await pg.setInputFiles('#aadhaar-jpg', join(FIX, 'e-aadhaar-locked.pdf'));
+  await c.getByText('Enter the PDF password').waitFor({ timeout: 15000 });
+  const focus = await pg.evaluate(() => document.querySelector('uplozo-card').shadowRoot.activeElement?.dataset.a);
+  if (focus !== 'pw') out.push('focus not in the password field: ' + focus);
+  out.push(...(await axe(pg, true)).map((x) => 'password: ' + x));
+  await c.getByLabel('Password', { exact: true }).fill('wrong');
+  await c.getByLabel('Password', { exact: true }).press('Enter');
+  await c.getByText('That password didn’t work').waitFor({ timeout: 15000 });
+  out.push(...(await axe(pg, true)).map((x) => 'wrong password: ' + x));
+  await c.getByLabel('Password', { exact: true }).fill('ASHA1999');
+  await c.getByRole('button', { name: 'Unlock and fix' }).click();
+  await c.getByText('Which page should be the picture?').waitFor({ timeout: 20000 });
+  out.push(...(await axe(pg, true)).map((x) => 'page choice: ' + x));
+  await c.getByRole('button', { name: 'Upload original' }).click();
+  await pg.setInputFiles('#marks-one', join(FIX, 'marks-10th.pdf'));
+  await c.getByText('Add your other documents?').waitFor({ timeout: 15000 });
+  out.push(...(await axe(pg, true)).map((x) => 'add files: ' + x));
+  await pg.close();
+  if (out.length) throw new Error(out.join(' || '));
+  return 'no violations';
+});
 await setSettings({ autoHideMs: 15000 });
 await ap.close();
 
