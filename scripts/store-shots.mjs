@@ -34,22 +34,22 @@ async function shot(name, { h, s, fields, lang = 'en' }, act) {
   console.log('saved', name);
 }
 
-await shot('screenshot-1-fixed.png', { h: 'Pick a file. Uplozo makes it fit.', s: 'A big phone photo becomes the 20–50 KB JPG this form asks for, on your device, before the site sees it.', fields: 'photo,sig' }, async (pg) => {
+await shot('screenshot-1-fixed.png', { h: 'File too big? Made to fit.', s: 'Any file becomes exactly what the form asks for: here a 4 MB photo turns into the 20–50 KB JPG, on your device.', fields: 'photo,sig' }, async (pg) => {
   await pg.setInputFiles('#photo', join(DEMO, 'portrait-demo.jpg'));
   await card(pg).getByText('Fixed for this field').waitFor({ timeout: 30000 });
   await card(pg).getByRole('button', { name: 'Preview' }).click();
 });
-await shot('screenshot-2-signature.png', { h: 'Signature photo? Clean ink on white.', s: 'A phone photo of your signature becomes dark ink on white paper, cropped close, at the exact size and KB.', fields: 'sig,photo' }, async (pg) => {
+await shot('screenshot-2-signature.png', { h: 'Not clear enough? Cleaned up.', s: 'A phone photo of a signature becomes dark ink on white paper, cropped close, at the exact size and KB.', fields: 'sig,photo' }, async (pg) => {
   await pg.setInputFiles('#sig', join(FIX, 'signature-photo.jpg'));
   await card(pg).getByText('Fixed for this field').waitFor({ timeout: 30000 });
   await card(pg).getByRole('button', { name: 'Preview' }).click();
 });
-await shot('screenshot-3-aadhaar.png', { h: 'Locked e\u2011Aadhaar? Unlock it here.', s: 'Type the PDF password once. Uplozo unlocks it on your device and the form gets a copy it can read. The password is never saved.', fields: 'aadhaar,photo' }, async (pg) => {
+await shot('screenshot-3-aadhaar.png', { h: 'Locked PDF? Unlocked here.', s: 'Like e\u2011Aadhaar: type the password once. Uplozo unlocks it on your device and the form gets a copy it can read. The password is never saved.', fields: 'aadhaar,photo' }, async (pg) => {
   await pg.setInputFiles('#aadhaar', join(DEMO, 'e-aadhaar.pdf'));
   await card(pg).getByText('Enter the PDF password').waitFor({ timeout: 20000 });
   await card(pg).getByLabel('Password', { exact: true }).fill('ASHA1999');
 });
-await shot('screenshot-4-word.png', { h: 'Word file, PDF-only field? Done.', s: 'Word and Excel files become a PDF under the size limit, right on your computer. Several files can become one PDF too.', fields: 'resume,aadhaar' }, async (pg) => {
+await shot('screenshot-4-word.png', { h: 'Wrong format? Converted.', s: 'Word or Excel into a PDF-only field, HEIC to JPG, PDF to JPG. Several files can become one PDF too.', fields: 'resume,aadhaar' }, async (pg) => {
   await pg.setInputFiles('#resume', join(FIX, 'resume-text.docx'));
   await card(pg).getByText('Fixed for this field').waitFor({ timeout: 40000 });
   await card(pg).getByRole('button', { name: 'Preview' }).click();

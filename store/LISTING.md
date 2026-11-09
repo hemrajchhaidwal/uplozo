@@ -24,7 +24,7 @@ Before submitting:
 
 **Summary** (up to 132 characters; the manifest description is used):
 
-> Every upload, accepted. Fixes photos, signatures, PDFs and Word files on your device so upload fields accept them.
+> Every upload, accepted. Fixes any file to what the upload field asks for: size, format, pages. On your device.
 
 **Category:** Tools (alternative: Productivity)
 
@@ -35,37 +35,32 @@ Before submitting:
 ```
 Every upload, accepted.
 
-Forms reject files all the time: "Photo must be JPG, 20 KB to 50 KB", "Signature 140 × 60 pixels", "PDF under 300 KB", "All marksheets in a single PDF". Uplozo fixes your file to match, automatically, the moment you pick it, before the website even sees it.
+Upload fields reject files for the wrong size, the wrong format, too many pages or a locked PDF. Uplozo fixes any file to exactly what the form asks for, automatically, the moment you pick it, before the website even sees it.
 
 HOW IT WORKS
 • Pick a file as usual. No new buttons, any site.
-• Uplozo reads the field's rules: allowed types, size in KB, photo size in pixels or cm, DPI, number of pages.
+• Uplozo reads what the field asks for: file type, size in KB, pixels or cm, DPI, number of pages.
 • It fixes the file on your device and hands the fixed file to the site.
 • A small card shows what changed, with Undo, Preview and a quality score.
 
-PHOTOS AND SIGNATURES
-• JPG, PNG, WebP and iPhone HEIC to the type the field wants, resized, cropped and compressed to an exact KB range, with the DPI the form asks for.
-• Signature or thumb impression photographed on paper: becomes dark ink on white paper, cropped close. Shadows and the table are removed.
-• Passport-style photos are centred on the face. When the form asks for a white background, Uplozo makes it white.
-• "Name and date of taking the photograph" below the photo: Uplozo adds it, with the date read from your photo, only after you confirm.
-
-PDF AND DOCUMENTS
-• PDFs compressed under the size limit, or brought up to a minimum size. Too many pages? Choose which to keep.
-• Locked PDFs like e-Aadhaar: type the password once and the form gets an unlocked copy. The password is never saved.
-• Several files into one PDF: marksheets, certificates and photos joined in order, under the limit.
-• Word and Excel to PDF when a field only takes PDF.
-• Photo to PDF, and PDF to JPG (you choose the page).
+WHAT IT FIXES
+• Too big or too small: compressed or enlarged to the exact KB range and pixels, with the DPI the form asks for.
+• Wrong format: iPhone HEIC, PNG or WebP to JPG; Word or Excel to PDF; a photo to PDF; a PDF page to JPG (you choose the page).
+• Too many pages: choose which pages to keep.
+• Too many files: several PDFs and photos joined into one PDF when the form wants a single file.
+• Locked: a password-protected PDF, like e-Aadhaar, is unlocked on your computer. The password is never saved.
+• Not clear enough: a photographed signature becomes dark ink on white paper; photos are centred on the face, with a white background when the form asks; name and photo date added below when the form asks and you agree.
 
 SMART WHEN SITES ARE UNCLEAR
-• No limits shown? Pick Photo, Signature or Document and Uplozo uses common limits.
+• No limits shown? Tell Uplozo what the file is and it uses common limits.
 • Site rejected the file after upload? Uplozo reads the error ("must be less than 30 KB"), fixes your original again and remembers that site's rule.
 • Works in frames, drag-and-drop zones and modern web components.
 
 PRIVATE BY DESIGN
-• Your files never leave your device. Nothing is uploaded to Uplozo. Even the face and background work runs on your computer.
+• Your files never leave your device. Nothing is uploaded to Uplozo, not even for the face and background work.
 • No accounts, no ads, no tracking.
 • Anonymous error reports (never your files, file names, passwords or page addresses) help fix problems fast. Turn them off anytime in Settings.
-• Cleanup is never hidden: the card says what changed, Undo gives back your original, and one switch in Settings turns cleanup off.
+• Nothing is hidden: the card says what changed, Undo gives back your original, and one switch turns cleanup off.
 
 ACCESSIBLE AND IN HINDI
 • Full Hindi interface (हिन्दी), and it reads Hindi instructions like "20 KB से 50 KB के बीच".
@@ -79,35 +74,30 @@ Made for exam, job, scholarship, visa, bank, college and government forms, and e
 ```
 हर अपलोड, स्वीकार।
 
-फ़ॉर्म अक्सर फ़ाइलें अस्वीकार कर देते हैं: "फ़ोटो JPG में, 20 KB से 50 KB के बीच", "हस्ताक्षर 140 × 60 पिक्सेल", "PDF 300 KB से कम", "सारी अंकतालिकाएँ एक ही PDF में"। Uplozo फ़ाइल चुनते ही उसे अपने-आप सही बना देता है, वेबसाइट के देखने से पहले ही।
+अपलोड फ़ील्ड फ़ाइलें लौटा देते हैं: ग़लत साइज़, ग़लत फ़ॉर्मेट, ज़्यादा पेज या लॉक PDF। Uplozo फ़ाइल चुनते ही उसे वैसा बना देता है जैसा फ़ॉर्म माँगे, वेबसाइट के देखने से पहले ही।
 
 कैसे काम करता है
 • हमेशा की तरह फ़ाइल चुनें। कोई नया बटन नहीं, कोई भी साइट।
-• Uplozo फ़ील्ड के नियम पढ़ता है: फ़ाइल टाइप, KB में साइज़, पिक्सेल या सेमी में फ़ोटो का साइज़, DPI, पेजों की संख्या।
+• Uplozo पढ़ता है कि फ़ील्ड क्या माँगता है: फ़ाइल टाइप, KB में साइज़, पिक्सेल या सेमी, DPI, पेजों की संख्या।
 • आपके ही डिवाइस पर फ़ाइल ठीक करके साइट को देता है।
 • एक छोटा कार्ड बताता है कि क्या बदला, साथ में "वापस लें", प्रीव्यू और क्वालिटी स्कोर।
 
-फ़ोटो और हस्ताक्षर
-• JPG, PNG, WebP और iPhone की HEIC फ़ाइलें: सही टाइप, साइज़, क्रॉप, KB और DPI में।
-• कागज़ पर किए हस्ताक्षर या अँगूठे के निशान की फ़ोटो: सफ़ेद कागज़ पर गहरी स्याही, पास से कटी हुई। परछाईं और टेबल हट जाते हैं।
-• पासपोर्ट जैसी फ़ोटो चेहरे पर केंद्रित। फ़ॉर्म सफ़ेद बैकग्राउंड माँगे तो बैकग्राउंड सफ़ेद।
-• "फ़ोटो के नीचे नाम और फ़ोटो की तारीख़": आपकी पुष्टि के बाद जोड़ता है, तारीख़ फ़ोटो से पढ़कर।
-
-PDF और दस्तावेज़
-• PDF साइज़ सीमा के अंदर कंप्रेस, या कम से कम साइज़ तक। ज़्यादा पेज? रखने वाले पेज चुनें।
-• ई-आधार जैसी लॉक PDF: पासवर्ड एक बार भरें, फ़ॉर्म को बिना लॉक की कॉपी मिलती है। पासवर्ड कभी सेव नहीं होता।
-• कई फ़ाइलें एक PDF में: अंकतालिकाएँ, प्रमाण पत्र और फ़ोटो, क्रम से, सीमा के अंदर।
-• PDF वाले फ़ील्ड के लिए Word और Excel से PDF।
-• फ़ोटो से PDF, और PDF से JPG (पेज आप चुनें)।
+क्या ठीक करता है
+• बहुत बड़ी या बहुत छोटी: सही KB, पिक्सेल और DPI में।
+• ग़लत फ़ॉर्मेट: iPhone की HEIC, PNG या WebP से JPG; Word या Excel से PDF; फ़ोटो से PDF; PDF का पेज JPG में (पेज आप चुनें)।
+• ज़्यादा पेज: रखने वाले पेज चुनें।
+• ज़्यादा फ़ाइलें: फ़ॉर्म एक ही फ़ाइल माँगे तो कई PDF और फ़ोटो एक PDF में।
+• लॉक: ई-आधार जैसी पासवर्ड वाली PDF आपके कंप्यूटर पर खुलती है। पासवर्ड कभी सेव नहीं होता।
+• साफ़ नहीं: हस्ताक्षर की फ़ोटो सफ़ेद कागज़ पर गहरी स्याही बनती है; फ़ोटो चेहरे पर केंद्रित, फ़ॉर्म कहे तो सफ़ेद बैकग्राउंड; फ़ॉर्म कहे और आप मानें तो नीचे नाम और फ़ोटो की तारीख़।
 
 जब साइट साफ़ न बताए
-• सीमा नहीं लिखी? फ़ोटो, हस्ताक्षर या दस्तावेज़ चुनें।
+• सीमा नहीं लिखी? बताएँ फ़ाइल किस लिए है, Uplozo आम सीमाएँ लगाता है।
 • अपलोड के बाद साइट ने फ़ाइल लौटा दी? Uplozo एरर संदेश पढ़कर मूल फ़ाइल फिर से ठीक करता है और उस साइट का नियम याद रखता है।
 
 प्राइवेसी
-• आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं। Uplozo पर कुछ भी अपलोड नहीं होता। चेहरे और बैकग्राउंड का काम भी आपके कंप्यूटर पर होता है।
+• आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं। चेहरे और बैकग्राउंड का काम भी आपके कंप्यूटर पर।
 • न अकाउंट, न विज्ञापन, न ट्रैकिंग।
-• कार्ड बताता है कि क्या बदला; "वापस लें" से मूल फ़ाइल मिलती है; सेटिंग्स में एक स्विच से सफ़ाई बंद।
+• कुछ छिपा नहीं: कार्ड बताता है क्या बदला, "वापस लें" से मूल फ़ाइल, और एक स्विच से सफ़ाई बंद।
 
 परीक्षा, नौकरी, स्कॉलरशिप, वीज़ा, बैंक, कॉलेज और सरकारी फ़ॉर्म के लिए, और हर अपलोड फ़ील्ड के लिए।
 ```
@@ -117,10 +107,10 @@ PDF और दस्तावेज़
 | Asset | File | Size |
 |---|---|---|
 | Store icon | `dist/icons/128.png` | 128 × 128 |
-| Screenshot 1: fixed card | `screenshot-1-fixed.png` | 1280 × 800 |
-| Screenshot 2: signature photo cleaned | `screenshot-2-signature.png` | 1280 × 800 |
-| Screenshot 3: locked e-Aadhaar, password card | `screenshot-3-aadhaar.png` | 1280 × 800 |
-| Screenshot 4: Word file into a PDF-only field | `screenshot-4-word.png` | 1280 × 800 |
+| Screenshot 1: too big, made to fit | `screenshot-1-fixed.png` | 1280 × 800 |
+| Screenshot 2: not clear enough, signature cleaned | `screenshot-2-signature.png` | 1280 × 800 |
+| Screenshot 3: locked PDF (e-Aadhaar), password card | `screenshot-3-aadhaar.png` | 1280 × 800 |
+| Screenshot 4: wrong format, Word to PDF | `screenshot-4-word.png` | 1280 × 800 |
 | Screenshot 5: Hindi | `screenshot-5-hindi.png` | 1280 × 800 |
 | Small promo tile | `promo-small-440x280.png` | 440 × 280 |
 | Marquee promo tile | `promo-marquee-1400x560.png` | 1400 × 560 |

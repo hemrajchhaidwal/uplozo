@@ -1,72 +1,87 @@
 [
  {
   "key": "intro",
-  "at": 0.59,
-  "text": "Meet Uplozo. It fixes your photo and PDF size for any online form."
+  "at": 0.61,
+  "text": "Meet Uplozo. It fixes any file to what an online form asks for."
  },
  {
   "key": "p1",
-  "at": 6.66,
-  "text": "This form wants a photo between twenty and fifty K B."
+  "at": 6.07,
+  "text": "Too big? This form wants a photo between twenty and fifty K B."
  },
  {
   "key": "p2",
-  "at": 10.96,
+  "at": 10.79,
   "text": "But your phone photo is four point seven M B. Much too big!"
  },
  {
   "key": "p3",
-  "at": 15.55,
+  "at": 15.38,
   "text": "Just choose it as usual. Uplozo fixes it right away, on your own computer."
  },
  {
   "key": "p4",
-  "at": 21.07,
+  "at": 21.15,
   "text": "Done! Now it's twenty-two K B, and the form accepts it."
  },
  {
   "key": "p5",
-  "at": 26.26,
+  "at": 26.35,
   "text": "You can check it with Preview, or press Undo to use your original."
  },
  {
   "key": "s1",
-  "at": 31.09,
-  "text": "The signature must be ten to twenty K B. Yours is only eight."
+  "at": 31.23,
+  "text": "Not clear enough? This signature is a phone photo of paper."
  },
  {
   "key": "s2",
-  "at": 36.58,
-  "text": "Uplozo makes it exactly the size the form asks for."
+  "at": 37.91,
+  "text": "Uplozo cleans it: dark ink on white paper, cropped close, at the exact size."
+ },
+ {
+  "key": "a1",
+  "at": 44.5,
+  "text": "Locked? Your Aadhaar P D F has a password, so the form cannot open it."
+ },
+ {
+  "key": "a2",
+  "at": 50.07,
+  "text": "Type the password once. Uplozo unlocks it on your computer, and never saves it."
+ },
+ {
+  "key": "a3",
+  "at": 58.06,
+  "text": "Done. The form gets an unlocked copy, under three hundred K B."
  },
  {
   "key": "d1",
-  "at": 41.49,
-  "text": "This marksheet can have only five pages. Your scan has twelve."
+  "at": 63.27,
+  "text": "Too many pages? Only five are allowed, and your scan has twelve."
  },
  {
   "key": "d2",
-  "at": 51.86,
+  "at": 75.12,
   "text": "Simply choose the pages you want to keep."
  },
  {
   "key": "d3",
-  "at": 59.03,
+  "at": 82.9,
   "text": "Done. Five pages, under five hundred K B."
  },
  {
-  "key": "r1",
-  "at": 63.12,
-  "text": "Some websites tell you the limit only after you upload."
+  "key": "w1",
+  "at": 87.06,
+  "text": "Wrong format? The form wants a P D F, but your resume is a Word file."
  },
  {
-  "key": "r2",
-  "at": 68.41,
-  "text": "Uplozo reads the error, fixes the file again, and remembers it for next time."
+  "key": "w2",
+  "at": 94.77,
+  "text": "Uplozo makes it a P D F, right here. No other app needed."
  },
  {
   "key": "e1",
-  "at": 74.84,
+  "at": 100.4,
   "text": "Uplozo. Every upload, accepted. Free for Chrome."
  }
 ]

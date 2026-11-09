@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Uplozo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Uplozo is a free Chrome extension. It fixes your photo, signature or PDF to the right size for any online form, automatically, when you choose the file.">
+<meta name="description" content="Uplozo is a free Chrome extension. It fixes any file to what an online form asks for: size, format, pages, even locked PDFs. Automatically, when you choose the file.">
 <meta property="og:title" content="Uplozo: every upload, accepted">
-<meta property="og:description" content="Free Chrome extension. Fixes your photo, signature or PDF to the exact size the form asks for. Your files never leave your computer.">
+<meta property="og:description" content="Free Chrome extension. Fixes any file to what the form asks for: size, format, pages. Your files never leave your computer.">
 <meta property="og:image" content="https://uplozo.globlly.com/media/og.png">
 <meta property="og:url" content="https://uplozo.globlly.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -254,7 +254,7 @@ footer a:hover { color: var(--teal); }
   <div class="wrap">
     <span class="badge"><b>FREE</b>Chrome extension for online forms</span>
     <h1>Every upload, <em class="s">accepted.</em></h1>
-    <p class="sub">Exam forms, job portals and government websites ask for exact file sizes. Uplozo makes your photo, signature or PDF the right size, automatically, the moment you choose it.</p>
+    <p class="sub">Forms reject files for the wrong size, the wrong format or too many pages. Uplozo fixes any file to exactly what the form asks for, automatically, the moment you choose it.</p>
     <div class="cta">
       <a class="btn dark js-install" href="#get">Coming soon to Chrome Web Store</a>
       <a class="btn light" href="#demo"><span class="pl"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span>Watch the demo</a>
@@ -269,7 +269,7 @@ footer a:hover { color: var(--teal); }
     <div class="stage" id="demo">
       <div class="window">
         <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Uplozo demo · with voice</span></div>
-        <video id="demo-video" muted playsinline loop preload="metadata" width="1280" height="720" poster="media/uplozo-demo.jpg" aria-label="Demo video: Uplozo fixing a photo, a signature, a PDF and a file the website rejected">
+        <video id="demo-video" muted playsinline loop preload="metadata" width="1280" height="720" poster="media/uplozo-demo.jpg" aria-label="Demo video: Uplozo fixing a file that is too big, one that is not clear enough, a locked PDF, a PDF with too many pages and a file in the wrong format">
           <source src="media/uplozo-demo.mp4" type="video/mp4">
         </video>
       </div>
@@ -295,11 +295,11 @@ footer a:hover { color: var(--teal); }
     <div class="sec-head">
       <span class="eyebrow">What it fixes</span>
       <h2 id="fix-h">Everything a form <em class="s">asks for</em>, in one click</h2>
-      <p>Size in KB, pixels, file type and number of pages. These are real screenshots of Uplozo at work.</p>
+      <p>Size, format, pages, locked files: whatever the upload field asks. These are real screenshots of Uplozo at work.</p>
     </div>
     <div class="bento">
       <article class="tile t-photo">
-        <div class="txt"><h3>Passport-size photos</h3><p>Big phone photos, even iPhone HEIC, become a small JPG with the exact KB and pixels the form wants. A quality check makes sure it still looks clear.</p><div class="chg"><span>4.7 MB HEIC</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>22 KB JPG</span></div></div>
+        <div class="txt"><h3>Too big or too small</h3><p>Photos, scans and PDFs become exactly the KB and pixels the form wants. A quality check makes sure the file still looks clear.</p><div class="chg"><span>4.7 MB HEIC</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>22 KB JPG</span></div></div>
         <div class="pic"><img src="media/card-photo.webp" width="680" height="682" alt="Uplozo card: photo fixed from 4.7 MB HEIC to 22 KB JPG at 200 by 230 pixels"></div>
       </article>
       <article class="tile t-priv">
@@ -307,11 +307,11 @@ footer a:hover { color: var(--teal); }
         <div class="shield"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i>Files are never uploaded to Uplozo or anyone else.</div>
       </article>
       <article class="tile t-sig">
-        <div class="txt"><h3>Signatures</h3><p>Too small is also an error. Uplozo makes it exactly right.</p><div class="chg"><span>8 KB</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>11 KB</span></div></div>
-        <div class="pic"><img src="media/card-signature.webp" width="680" height="682" loading="lazy" alt="Uplozo card: signature fixed from 8 KB PNG to 11 KB JPG at 140 by 60 pixels"></div>
+        <div class="txt"><h3>Not clear enough</h3><p>A photographed signature becomes dark ink on white. Photos are centred on the face, with a white background when the form asks.</p><div class="chg"><span>165 KB photo</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>11 KB</span></div></div>
+        <div class="pic"><img src="media/card-signature.webp" width="680" height="754" loading="lazy" alt="Uplozo card: photographed signature cleaned to dark ink on white, 165 KB to 11 KB JPG at 140 by 60 pixels"></div>
       </article>
       <article class="tile t-pdf">
-        <div class="txt"><h3>PDF documents</h3><p>Smaller PDFs. Too many pages? Choose which to keep.</p><div class="chg"><span>12 pages</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>5 pages · 471 KB</span></div></div>
+        <div class="txt"><h3>Too many pages, or files</h3><p>Choose the pages to keep. Several files become one PDF when the form wants a single file.</p><div class="chg"><span>12 pages</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6B68" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>5 pages · 471 KB</span></div></div>
         <div class="pic"><img src="media/card-pdf.webp" width="680" height="584" loading="lazy" alt="Uplozo card: PDF fixed from 7.3 MB to 471 KB with 5 pages"></div>
       </article>
       <article class="tile t-err">
@@ -323,7 +323,7 @@ footer a:hover { color: var(--teal); }
         <div class="dev" lang="hi"><span>फ़ोटो <mark>20 KB से 50 KB</mark> के बीच</span><span><mark>केवल JPG</mark> फ़ॉर्मेट मान्य है</span></div>
       </article>
       <article class="tile t-fmt">
-        <div class="txt"><h3>Works with the files you have</h3><p>Photos from any phone, scans and documents. Word, Excel and PowerPoint files can be made smaller too.</p></div>
+        <div class="txt"><h3>Wrong format or locked</h3><p>iPhone HEIC to JPG, Word or Excel to PDF, PDF to JPG. A locked e-Aadhaar PDF is unlocked with your password, on your computer.</p></div>
         <div class="fmts"><span class="hl">JPG</span><span class="hl">PNG</span><span class="hl">HEIC</span><span>WebP</span><span class="hl">PDF</span><span>DOCX</span><span>XLSX</span><span>PPTX</span></div>
       </article>
     </div>

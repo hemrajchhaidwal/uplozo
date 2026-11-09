@@ -27,19 +27,22 @@ const scenes = [];
 // Voiceover lines. Each file in store/demo/voice is one line (made by scripts/voice-lines.py); its length sets the pacing.
 const VOICE_DIR = join(DEMO, 'voice');
 const VOICE = {
-  intro: 'Meet Uplozo. It fixes your photo and PDF size for any online form.',
-  p1: 'This form wants a photo between twenty and fifty K B.',
+  intro: 'Meet Uplozo. It fixes any file to what an online form asks for.',
+  p1: 'Too big? This form wants a photo between twenty and fifty K B.',
   p2: 'But your phone photo is four point seven M B. Much too big!',
   p3: 'Just choose it as usual. Uplozo fixes it right away, on your own computer.',
   p4: "Done! Now it's twenty-two K B, and the form accepts it.",
   p5: 'You can check it with Preview, or press Undo to use your original.',
-  s1: 'The signature must be ten to twenty K B. Yours is only eight.',
-  s2: 'Uplozo makes it exactly the size the form asks for.',
-  d1: 'This marksheet can have only five pages. Your scan has twelve.',
+  s1: 'Not clear enough? This signature is a phone photo of paper.',
+  s2: 'Uplozo cleans it: dark ink on white paper, cropped close, at the exact size.',
+  a1: 'Locked? Your Aadhaar P D F has a password, so the form cannot open it.',
+  a2: 'Type the password once. Uplozo unlocks it on your computer, and never saves it.',
+  a3: 'Done. The form gets an unlocked copy, under three hundred K B.',
+  d1: 'Too many pages? Only five are allowed, and your scan has twelve.',
   d2: 'Simply choose the pages you want to keep.',
   d3: 'Done. Five pages, under five hundred K B.',
-  r1: 'Some websites tell you the limit only after you upload.',
-  r2: 'Uplozo reads the error, fixes the file again, and remembers it for next time.',
+  w1: 'Wrong format? The form wants a P D F, but your resume is a Word file.',
+  w2: 'Uplozo makes it a P D F, right here. No other app needed.',
   e1: 'Uplozo. Every upload, accepted. Free for Chrome.',
 };
 const secs = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
@@ -98,14 +101,14 @@ const TITLE = (h1, p, pill = '') => '<div class="lg">' + LOGO_SVG + 'Uplozo</div
 const LOGO_SVG = '<svg width="56" height="56" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#0B6E63"/><path d="M11.5 22v6.5h17V22" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 24.5V11.5M15 16.5l5-5 5 5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.5" cy="10.5" r="3.6" fill="#F2A93B"/></svg>';
 
 await scene('1-intro', 'photo,sig', {
-  before: async ({ title }) => title(TITLE('Fix your photo and PDF size<br>for any online form', 'A free Chrome extension')),
+  before: async ({ title }) => title(TITLE('Any file, fixed to what<br>the form asks for', 'Size · format · pages · locked PDFs · A free Chrome extension')),
   run: async ({ say }) => { await sleep(300); await say('intro'); },
 });
 
 await scene('2-photo', 'photo,sig', {
   before: async ({ hl }) => hl('photo'),
   run: async ({ pg, card, hl, say, point, shotCard }) => {
-    await say('p1', 'This form wants a photo of <b>20–50 KB</b>, JPG, 200 × 230 pixels.');
+    await say('p1', '<b>Too big?</b> This form wants 20–50 KB, JPG, 200 × 230.');
     await Promise.all([say('p2', 'Your phone photo is <b>4.7 MB</b>. Much too big!'), pg.evaluate(() => demo.pick('photo', 'IMG_4821.HEIC', '4.7 MB', 'HEIC'))]);
     await Promise.all([
       say('p3', 'Choose it as usual. Uplozo fixes it right away, <b>on your computer</b>.'),
@@ -118,22 +121,38 @@ await scene('2-photo', 'photo,sig', {
   },
 });
 
-await scene('3-signature', 'photo,sig', {
+await scene('3-signature', 'sig,photo', {
   before: async ({ hl }) => hl('sig'),
-  run: async ({ pg, card, say, shotCard }) => {
-    await Promise.all([say('s1', 'Signature must be <b>10–20 KB</b>. Yours is only 8 KB.'), (async () => { await sleep(900); await pg.evaluate(() => demo.pick('sig', 'signature.png', '8 KB', 'PNG')); })()]);
-    await pg.setInputFiles('#sig', join(FIX, 'signature.png'));
+  run: async ({ pg, card, say, point, shotCard }) => {
+    await Promise.all([say('s1', '<b>Not clear enough?</b> This signature is a phone photo.'), (async () => { await sleep(900); await pg.evaluate(() => demo.pick('sig', 'signature.jpg', '165 KB · photo', 'JPG')); })()]);
+    await pg.setInputFiles('#sig', { name: 'signature.jpg', mimeType: 'image/jpeg', buffer: readFileSync(join(FIX, 'signature-photo.jpg')) });
     await card.getByText('Fixed for this field').waitFor({ timeout: 30000 });
     await sleep(300); await shotCard('card-signature.png');
-    await say('s2', 'Fixed: a <b>11 KB</b> JPG, the exact size the form asks for.');
-    await sleep(400);
+    await point(card.getByRole('button', { name: 'Preview' })); await card.getByRole('button', { name: 'Preview' }).click();
+    await say('s2', 'Cleaned: <b>dark ink on white</b>, cropped, 11 KB, 140 × 60.');
+    await sleep(500);
   },
 });
 
-await scene('4-pdf', 'marks,photo', {
+await scene('4-aadhaar', 'aadhaar,photo', {
+  before: async ({ hl }) => hl('aadhaar'),
+  run: async ({ pg, card, say, point, shotCard }) => {
+    await Promise.all([say('a1', '<b>Locked?</b> This e‑Aadhaar PDF has a password.'), (async () => { await sleep(1000); await pg.evaluate(() => demo.pick('aadhaar', 'e-aadhaar.pdf', 'Locked PDF', 'PDF')); })()]);
+    await pg.setInputFiles('#aadhaar', join(DEMO, 'e-aadhaar.pdf'));
+    await card.getByText('Enter the PDF password').waitFor({ timeout: 30000 });
+    const pw = card.getByLabel('Password', { exact: true });
+    await Promise.all([say('a2', 'Type the password once. It is <b>never saved</b>.'), (async () => { await point(pw); await pw.pressSequentially('ASHA1999', { delay: 140 }); })()]);
+    await point(card.getByRole('button', { name: 'Unlock and fix' })); await card.getByRole('button', { name: 'Unlock and fix' }).click();
+    await card.getByText('Fixed for this field').waitFor({ timeout: 30000 });
+    await sleep(300); await shotCard('card-aadhaar.png');
+    await say('a3', 'Done: an <b>unlocked PDF</b>, under 300 KB.');
+  },
+});
+
+await scene('5-pdf', 'marks,photo', {
   before: async ({ hl }) => hl('marks'),
   run: async ({ pg, card, say, point, shotCard }) => {
-    await Promise.all([say('d1', 'Marksheet: <b>5 pages</b> allowed, under 500 KB. Your scan has 12.'), (async () => { await sleep(1200); await pg.evaluate(() => demo.pick('marks', 'marksheet-scan.pdf', '7.3 MB · 12 pages', 'PDF')); })()]);
+    await Promise.all([say('d1', '<b>Too many pages?</b> 5 allowed, your scan has 12.'), (async () => { await sleep(1200); await pg.evaluate(() => demo.pick('marks', 'marksheet-scan.pdf', '7.3 MB · 12 pages', 'PDF')); })()]);
     await pg.setInputFiles('#marks', { name: 'marksheet-scan.pdf', mimeType: 'application/pdf', buffer: readFileSync(join(FIX, 'scan-12-pages.pdf')) });
     await card.getByText(/Keep up to 5 pages/).waitFor({ timeout: 40000 });
     await say('d2', 'Choose the pages you want to keep.');
@@ -144,19 +163,20 @@ await scene('4-pdf', 'marks,photo', {
   },
 });
 
-await scene('5-retry', 'id,photo', {
-  before: async ({ hl }) => hl('id'),
-  run: async ({ pg, card, say, shotCard }) => {
-    await Promise.all([say('r1', 'Some forms only tell you the limit <b>after</b> you upload.'), (async () => { await sleep(800); await pg.evaluate(() => demo.pick('id', 'id-card-scan.jpg', '116 KB', 'JPG')); })()]);
-    await pg.setInputFiles('#id', { name: 'id-card-scan.jpg', mimeType: 'image/jpeg', buffer: readFileSync(join(DEMO, 'portrait-medium.jpg')) });
-    await card.getByText('From the site’s error').waitFor({ timeout: 30000 });
-    await sleep(300); await shotCard('card-retry.png');
-    await say('r2', 'Uplozo reads the error, <b>fixes the file again</b> and remembers it for next time.');
-    await sleep(300);
+await scene('6-word', 'resume,aadhaar', {
+  before: async ({ hl }) => hl('resume'),
+  run: async ({ pg, card, say, point, shotCard }) => {
+    await Promise.all([say('w1', '<b>Wrong format?</b> PDF only, but this is a Word file.'), (async () => { await sleep(1000); await pg.evaluate(() => demo.pick('resume', 'my-resume.docx', '36 KB', 'DOCX')); })()]);
+    await pg.setInputFiles('#resume', { name: 'my-resume.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: readFileSync(join(FIX, 'resume-text.docx')) });
+    await card.getByText('Fixed for this field').waitFor({ timeout: 40000 });
+    await sleep(300); await shotCard('card-word.png');
+    await point(card.getByRole('button', { name: 'Preview' })); await card.getByRole('button', { name: 'Preview' }).click();
+    await say('w2', 'Made into a <b>PDF</b>, right here. No other app needed.');
+    await sleep(400);
   },
 });
 
-await scene('6-end', 'photo,sig', {
+await scene('7-end', 'photo,sig', {
   before: async ({ title }) => title(TITLE('Every upload, accepted.', 'Free for Chrome · Your files never leave your computer', '<div class="pill">uplozo.globlly.com</div>')),
   run: async ({ say }) => { await sleep(300); await say('e1'); await sleep(900); },
 });
