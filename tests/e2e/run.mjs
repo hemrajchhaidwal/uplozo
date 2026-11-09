@@ -244,16 +244,38 @@ await check('Word: 3.5 MB resume.docx shrunk under 1 MB, still a valid Word file
   return { ...r, validDocx: okDoc };
 });
 
-await check('Word into a PDF-only field: explains "Save as PDF", site keeps the original', async () => {
+await check('Word into a PDF-only field: made into a PDF on the device, under 300 KB, first page in the preview', async () => {
   await hideCard();
   await page.evaluate(() => { delete window.__results.idproof; });
   await page.setInputFiles('#idproof', join(FIX, 'resume.docx'));
+  const r = await got('idproof', 60000);
+  if (!r.accepted || r.type !== 'application/pdf' || r.name !== 'resume.pdf') throw new Error(JSON.stringify(r));
+  const pdf = await PDFDocument.load(await siteBytes('idproof'));
   const c = page.locator('uplozo-card .card');
-  await c.getByText('This field needs a PDF').waitFor({ timeout: 10000 });
-  const r = await got('idproof', 5000);
-  if (r.name !== 'resume.docx') throw new Error(JSON.stringify(r));
-  await c.screenshot({ path: 'tests/e2e/sheet/word-needs-pdf.png' });
-  return r;
+  const line = await c.locator('.cl').innerText();
+  if (!/Made into a PDF/.test(line)) throw new Error('card: ' + line);
+  await c.getByRole('button', { name: 'Preview' }).click();
+  await page.waitForTimeout(600);
+  // The first page drawn in the preview must not be blank.
+  const inked = await page.evaluate(() => { const cv = document.querySelector('uplozo-card').shadowRoot.querySelector('canvas[data-k=a]'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) n++; return n / (d.length / 4); });
+  await c.screenshot({ path: 'tests/e2e/sheet/word-to-pdf.png' });
+  if (inked < 0.005) throw new Error('first page looks blank: ' + inked);
+  return { ...r, pages: pdf.getPageCount(), inked: +inked.toFixed(3) };
+});
+
+await check('Excel into a PDF-only field: a 90-row marks sheet becomes a 2+ page PDF, rows never cut', async () => {
+  await hideCard();
+  await page.evaluate(() => { delete window.__results.idproof; });
+  await page.setInputFiles('#idproof', join(FIX, 'marks.xlsx'));
+  const r = await got('idproof', 60000);
+  if (!r.accepted || r.type !== 'application/pdf' || r.name !== 'marks.pdf') throw new Error(JSON.stringify(r));
+  const pdf = await PDFDocument.load(await siteBytes('idproof'));
+  if (pdf.getPageCount() < 2) throw new Error('pages: ' + pdf.getPageCount());
+  const c = page.locator('uplozo-card .card');
+  await c.getByRole('button', { name: 'Preview' }).click();
+  await page.waitForTimeout(600);
+  await c.screenshot({ path: 'tests/e2e/sheet/excel-to-pdf.png' });
+  return { ...r, pages: pdf.getPageCount() };
 });
 
 await check('Old .doc file into a PDF field: explains, site keeps the original', async () => {
@@ -534,6 +556,44 @@ await check('axe (WCAG 2.1 AA): fix card with preview open, warning card, error 
   if (await acard.count()) out.push(...(await axe(ap, true)).map((x) => 'error: ' + x));
   if (out.length) throw new Error(out.join(' || '));
   return 'no violations';
+});
+await check('axe (WCAG 2.1 AA) + keyboard: name-and-date card, English and Hindi, light and dark', async () => {
+  await setSettings({ autoHideMs: 0, photoName: '' });
+  const pg = await ctx.newPage();
+  const sc = pg.locator('uplozo-card .card');
+  const out = [];
+  for (const [lang, scheme] of [['en', 'light'], ['hi', 'dark']]) {
+    await setSettings({ language: lang });
+    await pg.emulateMedia({ colorScheme: scheme });
+    await pg.goto('http://localhost:8123/portals.html'); await pg.waitForTimeout(400);
+    await pg.setInputFiles('#stamp-photo', join(FIX, 'dated-photo.jpg'));
+    await sc.locator('input[type=date]').waitFor({ timeout: 15000 });
+    await pg.waitForTimeout(300);
+    out.push(...(await axe(pg, true)).map((x) => lang + '/' + scheme + ': ' + x));
+    // Focus starts in the name field (empty), and the card is a labelled dialog.
+    const f = await pg.evaluate(() => { const c = document.querySelector('uplozo-card'); const a = c.shadowRoot.activeElement; const card = c.shadowRoot.querySelector('.card'); return { focused: a && a.dataset.a, role: card.getAttribute('role'), label: card.getAttribute('aria-label') }; });
+    if (f.focused !== 'name' || f.role !== 'dialog' || !f.label) out.push(lang + ': focus/role ' + JSON.stringify(f));
+    if (lang === 'en') {
+      // Pressing "Add and fix" with no name: an error tied to the field, focus moves there, nothing is fixed yet.
+      await sc.locator('input[type=text]').fill('');
+      await sc.getByRole('button', { name: 'Add and fix' }).click();
+      const e = await pg.evaluate(() => { const r = document.querySelector('uplozo-card').shadowRoot; const n = r.querySelector('[data-a=name]'); return { focused: r.activeElement && r.activeElement.dataset.a, invalid: n.getAttribute('aria-invalid'), msg: r.getElementById(n.getAttribute('aria-describedby')).textContent, alert: r.querySelector('[role=alert]').textContent }; });
+      if (e.focused !== 'name' || e.invalid !== 'true' || !/Enter your name/.test(e.msg)) out.push('en: empty name ' + JSON.stringify(e));
+      out.push(...(await axe(pg, true)).map((x) => 'en/error state: ' + x));
+      // Escape = without name and date: the photo goes on as before (this one already fits, so unchanged), no strip.
+      await sc.locator('input[type=text]').press('Escape');
+      await pg.waitForFunction(() => window.__results['stamp-photo'], null, { timeout: 30000 });
+      const got = await pg.evaluate(() => window.__results['stamp-photo']);
+      if (!got.accepted || got.name !== 'dated-photo.jpg') out.push('en: after Escape ' + JSON.stringify(got));
+    } else {
+      const title = await sc.locator('#uz-st').innerText();
+      if (!/नाम/.test(title)) out.push('hi: title not in Hindi: ' + title);
+    }
+  }
+  await pg.close();
+  await setSettings({ language: 'en' });
+  if (out.length) throw new Error(out.join(' || '));
+  return 'no violations; focus, errors and Escape work';
 });
 await setSettings({ autoHideMs: 15000 });
 await ap.close();

@@ -50,6 +50,7 @@ ol { margin: 0; padding: 10px 12px 10px 30px; background: #F4F7F6; border-radius
 .pv canvas { max-width: 100%; max-height: 100%; }
 .pv figcaption { font-size: 12px; color: #4B5B58; } .pv figcaption b { color: #14201E; }
 .note { font-size: 12px; color: #4B5B58; }
+.err { font-size: 12px; font-weight: 600; color: #B42318; } .err:empty { display: none; } label.fld input[aria-invalid=true] { border: 2px solid #B42318; }
 .box.warnbox { background: #FFF4E0; color: #5C3800; }
 .pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; max-height: 320px; overflow: auto; padding: 2px; }
 .pg label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; }
@@ -79,7 +80,7 @@ form.fb .lab { font-size: 13px; display: flex; flex-direction: column; gap: 4px;
   .pre { background: transparent; color: #E8F0EE; border-color: #3E4F4B; } .pre span { color: #A5B5B1; } .pre[aria-pressed=true] { background: #173A35; border-color: #4FD1C1; }
   .tile.old { background: #2C3A36; color: #C9D6D3; } .tile.new { background: #173A35; color: #CFEDE8; border-color: #4FD1C1; }
   .bar, .timer { background: #22302C; } .bar i, .timer i { background: #4FD1C1; }
-  .box.warnbox { background: #3A2E12; color: #F5DFA8; } .pv .frame { background: #101816; } .pv figcaption, .note { color: #A5B5B1; } .pv figcaption b { color: #E8F0EE; }
+  .box.warnbox { background: #3A2E12; color: #F5DFA8; } .pv .frame { background: #101816; } .pv figcaption, .note { color: #A5B5B1; } .err { color: #F28B82; } .pv figcaption b { color: #E8F0EE; }
   .q.good { color: #6FDBA0; } .q.ok { color: #F5C46B; } .q.poor { color: #F28B82; }
 }
 `;
@@ -232,17 +233,22 @@ export function createUI(opts = {}) {
       const box = document.createElement('div');
       box.className = 'pv-wrap';
       const cap = (k, type, bytes, w, h) => '<figcaption><b>' + t(k) + '</b> \u00b7 ' + esc(type) + ' \u00b7 ' + formatBytes(bytes) + ' \u00b7 ' + w + '\u00d7' + h + '</figcaption>';
-      box.innerHTML = '<div class="pv"><figure><div class="frame"><canvas data-k="b" role="img" aria-label="' + esc(t('originalFile')) + '"></canvas></div>' + cap('before', r.fromType, r.fromBytes, r.fromW, r.fromH) + '</figure>' +
+      const pageOnly = !preview.before && preview.save; // a PDF made from Word/Excel: show its first page
+      box.innerHTML = (pageOnly
+        ? '<div class="pv"><figure><div class="frame"><canvas data-k="a" role="img" aria-label="' + esc(t('firstPage')) + '"></canvas></div><figcaption><b>' + esc(t('firstPage')) + '</b> \u00b7 PDF \u00b7 ' + formatBytes(r.toBytes) + ' \u00b7 ' + esc(t('pages', { n: r.toPages || 1 })) + '</figcaption></figure></div>' +
+          '<p class="note">' + esc(t('checkPdfNote')) + '</p>'
+        : '<div class="pv"><figure><div class="frame"><canvas data-k="b" role="img" aria-label="' + esc(t('originalFile')) + '"></canvas></div>' + cap('before', r.fromType, r.fromBytes, r.fromW, r.fromH) + '</figure>' +
         '<figure><div class="frame"><canvas data-k="a" role="img" aria-label="' + esc(t('fixedFile')) + '"></canvas></div>' + cap('after', r.toType, r.toBytes, r.toW, r.toH) + '</figure></div>' +
-        '<p class="note">' + (r.toW < 240 && r.toH < 240 ? esc(t('enlarged')) : '') + esc(t('scoreNote', { s: r.ssim != null ? r.ssim.toFixed(2) : '\u2014' })) + '</p>' +
+        '<p class="note">' + (r.toW < 240 && r.toH < 240 ? esc(t('enlarged')) : '') + esc(t('scoreNote', { s: r.ssim != null ? r.ssim.toFixed(2) : '\u2014' })) + '</p>') +
         '<div class="row"><button class="b sec" data-a="save">' + esc(t('saveCopy')) + '</button></div>';
       btn.closest('.row').before(box);
       try { if (preview.before) await drawInto(box.querySelector('[data-k=b]'), new Blob([preview.before], { type: 'image/jpeg' }), 240, 240); } catch { /* preview only */ }
-      try { await drawInto(box.querySelector('[data-k=a]'), preview.after, 240, 240); } catch { /* preview only */ }
+      try { await drawInto(box.querySelector('[data-k=a]'), preview.after, pageOnly ? 300 : 240, pageOnly ? 300 : 240); } catch { /* preview only */ }
       box.querySelector('[data-a=save]').onclick = () => {
+        const file = preview.save || preview.after;
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(preview.after);
-        a.download = preview.after.name;
+        a.href = URL.createObjectURL(file);
+        a.download = file.name;
         root.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       };
@@ -342,19 +348,34 @@ export function createUI(opts = {}) {
     // when it carries one; otherwise the person types it (Uplozo never puts today's date on an older photo).
     stamp({ name, date, found, onAdd, onSkip }, anchor) {
       const today = new Date().toISOString().slice(0, 10);
+      // Inputs are labelled by their <label>; the hint and any error are tied to the field with aria-describedby.
+      // The button is never disabled (a disabled button can't be reached or explained): pressing it checks the
+      // fields, says what is missing, and moves focus there.
       const card = show(
-        '<div class="ttl"><b id="uz-st">' + esc(t('stampTitle')) + '</b><span>' + esc(t('stampWhy')) + '</span></div>' +
+        '<div class="ttl"><b id="uz-st">' + esc(t('stampTitle')) + '</b><span id="uz-sw">' + esc(t('stampWhy')) + '</span></div>' +
         '<div class="fields" role="group" aria-labelledby="uz-st">' +
-        '<label class="fld">' + esc(t('stampName')) + '<input type="text" data-a="name" autocomplete="name" maxlength="40" value="' + esc(name || '') + '"></label>' +
-        '<label class="fld">' + esc(t('stampDate')) + '<input type="date" data-a="date" max="' + today + '" value="' + esc(date || '') + '"></label>' +
-        '<span class="note">' + esc(found ? t('stampDateFound') : t('stampDateMissing')) + '</span></div>' +
+        '<label class="fld">' + esc(t('stampName')) + '<input type="text" data-a="name" autocomplete="name" maxlength="40" required aria-required="true" aria-describedby="uz-ne" value="' + esc(name || '') + '"></label>' +
+        '<span class="err" id="uz-ne" data-a="nameErr"></span>' +
+        '<label class="fld">' + esc(t('stampDate')) + '<input type="date" data-a="date" max="' + today + '" required aria-required="true" aria-describedby="uz-dh uz-de" value="' + esc(date || '') + '"></label>' +
+        '<span class="note" id="uz-dh">' + esc(found ? t('stampDateFound') : t('stampDateMissing')) + '</span>' +
+        '<span class="err" id="uz-de" data-a="dateErr"></span></div>' +
         '<label class="chk"><input type="checkbox" data-a="rememberName"' + (name ? ' checked' : '') + '>' + esc(t('stampRemember')) + '</label>' +
         '<div class="row">' + btn('pri', 'add', esc(t('stampAdd'))) + btn('gh', 'skip', esc(t('stampSkip'))) + '</div>',
         { role: 'dialog', anchor, label: t('stampTitle'), say: t('stampTitle') + ' ' + t('stampWhy'), focus: name ? '[data-a=date]' : '[data-a=name]' });
-      const n = card.querySelector('[data-a=name]'), d = card.querySelector('[data-a=date]'), add = card.querySelector('[data-a=add]');
-      const check = () => { add.disabled = !n.value.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(d.value) || d.value > today; };
-      n.oninput = check; d.oninput = check; d.onchange = check; check();
-      add.onclick = () => { if (add.disabled) return; const rem = card.querySelector('[data-a=rememberName]').checked; hide(); onAdd(n.value.trim(), d.value, rem); };
+      card.setAttribute('aria-describedby', 'uz-sw');
+      const n = card.querySelector('[data-a=name]'), d = card.querySelector('[data-a=date]');
+      const ne = card.querySelector('[data-a=nameErr]'), de = card.querySelector('[data-a=dateErr]');
+      const mark = (el, box, msg) => { box.textContent = msg || ''; if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); };
+      n.oninput = () => mark(n, ne, ''); d.oninput = d.onchange = () => mark(d, de, '');
+      card.querySelector('[data-a=add]').onclick = () => {
+        const nameBad = !n.value.trim();
+        const dateBad = !/^\d{4}-\d{2}-\d{2}$/.test(d.value) ? t('stampNeedDate') : d.value > today ? t('stampFutureDate') : '';
+        mark(n, ne, nameBad ? t('stampNeedName') : '');
+        mark(d, de, dateBad);
+        if (nameBad || dateBad) { announce(nameBad ? t('stampNeedName') : dateBad, true); (nameBad ? n : d).focus(); return; }
+        const rem = card.querySelector('[data-a=rememberName]').checked;
+        hide(); onAdd(n.value.trim(), d.value, rem);
+      };
       card.querySelector('[data-a=skip]').onclick = () => { hide(); onSkip(); };
       card.querySelector('[data-a=close]').onclick = () => { hide(); onSkip(); };
     },

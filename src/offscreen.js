@@ -2,12 +2,19 @@
 // PDF and Office work runs here, using that same image converter for the pictures inside.
 import { fromB64, toB64 } from './lib/b64.js';
 import { fitPdf, imagesToPdf, pdfPageToPng, shrinkOffice } from './lib/docs.js';
+import { officeToPdf } from './lib/office-pdf.js';
 import { t, setLang } from './lib/i18n.js';
 
 // Exposed for debugging in the converter page only.
 self.__uplozoDocs = { fitPdf, pdfPageToPng };
 const frame = document.getElementById('converter');
-const ready = new Promise((r) => (frame.contentDocument?.readyState === 'complete' ? r() : frame.addEventListener('load', r, { once: true })));
+// The converter frame says when it is listening. (Waiting for its load event is not enough: this script is
+// large, and the frame can finish loading before the listener exists, which would leave every job waiting.)
+const ready = new Promise((resolve) => {
+  const onMsg = (e) => { if (e.source === frame.contentWindow && e.data && e.data.kind === 'uplozo-ready') { window.removeEventListener('message', onMsg); clearInterval(ping); resolve(); } };
+  window.addEventListener('message', onMsg);
+  const ping = setInterval(() => { try { frame.contentWindow.postMessage({ kind: 'uplozo-ping' }, '*'); } catch { /* not there yet */ } }, 50);
+});
 const waiting = new Map();
 let seq = 0;
 let currentLang = 'en'; // the language of the page that sent the job, for messages written here
@@ -39,7 +46,7 @@ async function sandboxImage({ bytes, mime, name }, rule) {
 function pack(res) {
   return {
     ok: res.ok, unchanged: res.unchanged, reason: res.reason, code: res.code, stack: res.stack, report: res.report,
-    b64: res.bytes ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null,
+    b64: res.bytes ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null, thumbB64: res.thumb ? toB64(res.thumb) : null,
     mime: res.mime, name: res.name,
     needPages: res.needPages, pages: res.pages, maxPages: res.maxPages, thumbs: res.thumbs ? res.thumbs.map(toB64) : null,
   };
@@ -65,6 +72,11 @@ async function job(msg) {
       if (res.report) { res.report.fromType = 'PDF'; res.report.fromBytes = files[0].bytes.length; res.report.fromPages = pages; }
       // A rendered page is never "already fine": the field needs an image, so always hand over the image.
       if (res.ok && res.unchanged) return pack(await sandboxImage({ bytes: png, mime: 'image/png', name: 'page.png' }, { ...rule, fallback: true }));
+      return pack(res);
+    }
+    case 'office2pdf': {
+      const res = await officeToPdf({ bytes: files[0].bytes, name: files[0].name, rule });
+      if (!res.ok) res.reason = t(res.code, { max: res.max, p: res.pages, n: res.maxPages });
       return pack(res);
     }
     case 'office': {

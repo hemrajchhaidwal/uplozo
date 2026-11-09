@@ -8,7 +8,10 @@ const crash = (err) => { try { parent.postMessage({ kind: 'uplozo-crash', msg: S
 window.addEventListener('error', (e) => crash(e.error || e.message));
 window.addEventListener('unhandledrejection', (e) => crash(e.reason));
 
+// Tell the offscreen page we're listening (now, and whenever it asks).
+try { parent.postMessage({ kind: 'uplozo-ready' }, '*'); } catch { /* no parent */ }
 window.addEventListener('message', async (e) => {
+  if (e.data && e.data.kind === 'uplozo-ping') { e.source.postMessage({ kind: 'uplozo-ready' }, '*'); return; }
   const job = e.data;
   if (!job || job.kind !== 'uplozo-job') return;
   let out;

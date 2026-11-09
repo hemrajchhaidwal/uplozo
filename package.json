@@ -26,6 +26,8 @@
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.1.1",
+    "docx-preview": "^0.4.1",
+    "exceljs": "^4.4.0",
     "jszip": "^3.10.1",
     "libheif-js": "^1.18.2",
     "pdf-lib": "^1.17.1",

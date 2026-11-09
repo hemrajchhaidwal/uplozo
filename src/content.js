@@ -115,7 +115,7 @@ async function runJob(op, files, rule, extra = {}) {
   if (!res) return { ok: false, code: 'noAnswer', reason: t('noAnswer') };
   if (!res.ok && !res.reason) { res.reason = t('noAnswer'); res.code = res.code || 'noAnswer'; }
   if (res.report) res.report.totalMs = Math.round(performance.now() - t0);
-  const out = { ...res, before: res.beforeB64 ? fromB64(res.beforeB64) : null, thumbs: res.thumbs ? res.thumbs.map(fromB64) : null };
+  const out = { ...res, before: res.beforeB64 ? fromB64(res.beforeB64) : null, thumb: res.thumbB64 ? fromB64(res.thumbB64) : null, thumbs: res.thumbs ? res.thumbs.map(fromB64) : null };
   if (res.ok && res.b64) out.file = new File([fromB64(res.b64)], res.name || files[0].name, { type: res.mime || files[0].type, lastModified: Date.now() });
   return out;
 }
@@ -158,7 +158,13 @@ async function processFile(f, rule, ask) {
     return { ok: true, unchanged: true, file: f };
   }
   if (isOffice(f)) {
-    if (pdfOnly) return { ok: false, code: 'officeNeedsPdf', title: t('needsPdfTitle'), reason: t('officeNoPdf'), steps: [t('openFileInOffice'), t('saveAsPdf'), t('pickNewPdf')] };
+    if (pdfOnly) {
+      // Word and Excel files are turned into a PDF on this computer; other formats (and failures) get the steps.
+      const steps = [t('openFileInOffice'), t('saveAsPdf'), t('pickNewPdf')];
+      if (!/\.(docx|xlsx)$/i.test(f.name)) return { ok: false, code: 'officeNeedsPdf', title: t('needsPdfTitle'), reason: t('officeNoPdf'), steps };
+      const res = await runJob('office2pdf', [f], rule);
+      return res.ok ? res : { ...res, title: t('needsPdfTitle'), steps };
+    }
     if (!overMax(f, rule)) return { ok: true, unchanged: true, file: f };
     return runJob('office', [f], rule);
   }
@@ -328,7 +334,8 @@ async function handle(input, files, deliver, anchor, forced) {
       report: r,
       source,
       many: changed.length > 1 ? t('manyFixed', { n: changed.length }) : null,
-      preview: isImg ? { before: changed[0].before, after: changed[0].file } : null,
+      preview: isImg ? { before: changed[0].before, after: changed[0].file }
+        : changed[0].thumb ? { after: new Blob([changed[0].thumb], { type: 'image/jpeg' }), save: changed[0].file } : null,
       onUndo: () => sendOriginal('undo'),
       site: HOST.replace(/^www\./, ''),
       onFeedback: (fb) => {
