@@ -19,10 +19,13 @@ fit all of them (see NEET's signature). Push: the page, the sitemap and the link
 
 ## Every form season
 
-Open each exam's official notice, update `edition`, `checked` and anything that changed, and push. A wrong limit
-costs people their application and costs the site Google's trust.
+The daily SEO report warns about 3 weeks ahead (`seasons.mjs`), and the Monday run updates the guide from the official
+notice when it can read it; those changes merge themselves only after the checks in AUTOMATION.md. If it can't, open the
+official notice yourself, update `edition`, `checked` and anything that changed, and push. A wrong limit costs people
+their application and costs the site Google's trust.
 
 ## After a deploy that adds pages
 
-Google Search Console → Sitemaps → `sitemap.xml` (re-submit), and URL inspection → "Request indexing" for new pages.
+The daily run re-submits the sitemap to Google and sends changed pages to Bing (IndexNow) by itself. For an important
+new page you can still use Search Console → URL inspection → "Request indexing" (Google offers no API for this).
 Bing Webmaster Tools can import the site from Search Console.

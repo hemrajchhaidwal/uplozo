@@ -237,12 +237,32 @@ before a window opens, the SEO alert issue gets one reminder: confirm the dates,
 notice, prepare a Short for the opening day. Exams without a guide yet are listed too.
 
 **Weekly, Monday about 9:11 India time** (`.github/workflows/seo-weekly.yml`): Claude reads the week's findings and
-opens a pull request labelled `seo` with at most five improvements: clearer titles and descriptions where people see a
-page but don't click, short direct answers for real searches, and new or updated exam guides only when the official
-notice confirms the limits. It runs the site build and tests first. Nothing changes on the website until you merge.
+opens a pull request labelled `seo` with at most five improvements: undoing its own title changes that lost clicks,
+clearer titles and descriptions where people see a page but don't click, short direct answers for real searches,
+confirmed form dates, and new or updated exam guides only from the official notice. **It merges itself and goes live**
+when every check passes:
+1. the site build and tests, and the full CI run;
+2. `scripts/seo/guard.mjs`: changed exam limits must link an official site (`*.gov.in`, `*.nic.in`, `ibps.in`,
+   `sbi.co.in`, `nta.ac.in`), carry today's `checked` date, and the text people read must state exactly the limits the
+   tool applies; exam guides are never removed;
+3. when exam limits or form dates changed, a second, separate Claude run opens the official page or PDF and must find
+   every changed figure there.
+
+If any check fails, or the official site can't be opened from GitHub's servers (common for some government sites), the
+pull request stays open with a comment saying why: review it and merge it yourself, or close it. To undo a merged
+change, press **Revert** on the pull request. The same run posts 3 Short/Reel scripts for the week in the **Shorts to
+record** issue.
+
+**Monthly, on the 1st about 9:47 India time** (`.github/workflows/seo-monthly.yml`): a new **SEO month** issue with
+clicks, top pages and searches, what rose and fell, the changes that went live, and a list of up to 10 places worth a
+mention or link, each with a drafted message. You send those yourself; nothing is posted for you. With the optional
+`PPLX_KEY` / `OPENAI_API_KEY` secrets it also asks Perplexity and ChatGPT 10 real questions and reports whether they
+name Uplozo, and which sites they cite instead.
+
+The daily run also checks every link on the site, and submits the sitemap to Google again whenever pages change.
 
 **Setup, once:** `bash scripts/setup-seo.sh` (about 5 minutes): read-only Search Console access for a robot account,
-plus a free PageSpeed Insights key, stored as the `GSC_SA_JSON` and `PSI_KEY` secrets. Optional: the repository
+plus a free PageSpeed Insights key, stored as the `GSC_SA_JSON` and `PSI_KEY` secrets (and, if you like, the AI assistant keys). Optional: the repository
 variable `GSC_SITE` (for example `sc-domain:globlly.com`) if the property isn't found by itself. Also verify the site
 in Bing Webmaster Tools (import from Search Console).
 

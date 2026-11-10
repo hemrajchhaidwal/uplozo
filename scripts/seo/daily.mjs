@@ -8,7 +8,7 @@
 //   INDEXNOW_KEY  optional; otherwise read from site/<key>.txt.
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ORIGIN, get, readHead, gapi, day, EXPECTED_CTR } from './lib.mjs';
+import { ORIGIN, get, readHead, gapi, day, EXPECTED_CTR, WRITE } from './lib.mjs';
 import { EXAMS } from '../../site/content/exams.mjs';
 import { TOOLS } from '../../site/content/tools.mjs';
 import { SEASONS } from '../../site/content/seasons.mjs';
@@ -48,12 +48,14 @@ if (!robots.ok || !/Sitemap:\s*https:\/\/uplozo\.globlly\.com\/sitemap\.xml/i.te
 if (/^Disallow:\s*\/\s*$/im.test(robots.text)) alerts.push('robots.txt blocks the whole site (Disallow: /).');
 const problems = [], slow = [], seen = new Set(urls);
 const titles = new Map();
+const linksFrom = new Map(); // link → first page that has it
 for (const u of urls) {
   const r = await get(u);
   if (!r.ok) { problems.push(u + ': HTTP ' + (r.status || r.error)); continue; }
   if (r.ms > 2500) slow.push(u + ' (' + r.ms + ' ms)');
   const h = readHead(r.text);
   const path = u.replace(ORIGIN, '');
+  for (const l of h.links) { if (/^(mailto|tel|javascript):/i.test(l)) continue; let abs; try { abs = new URL(l, u).href.replace(/#.*$/, ''); } catch { continue; } if (!linksFrom.has(abs)) linksFrom.set(abs, path); }
   if (!h.title || h.title.length < 20) problems.push(path + ': title missing or too short');
   if (titles.has(h.title)) problems.push(path + ': same title as ' + titles.get(h.title)); titles.set(h.title, path);
   if (!h.description || h.description.length < 70) problems.push(path + ': description missing or too short');
@@ -68,6 +70,22 @@ md(urls.length + ' pages in the sitemap checked: ' + (problems.length ? '**' + p
 problems.slice(0, 30).forEach((p) => md('- ' + p));
 if (slow.length) md('Slow to load (over 2.5 s from GitHub’s servers): ' + slow.join(', '));
 if (problems.length) alerts.push(problems.length + ' page problem(s): ' + problems.slice(0, 10).join('; '));
+
+// Links on the pages: every internal link must work; official exam pages that are gone (404/410) need a new link.
+const internal = [...linksFrom.keys()].filter((l) => l.startsWith(ORIGIN + '/') && !seen.has(l) && !/\.(png|jpe?g|webp|mp4|pdf|zip|crx)$/i.test(l));
+const external = [...linksFrom.keys()].filter((l) => /^https?:/.test(l) && !l.startsWith(ORIGIN)).slice(0, 80);
+const broken = [], gone = [], noAnswer = [];
+for (const l of internal) { const r = await get(l, { timeout: 20000 }); if (!r.ok) broken.push(l.replace(ORIGIN, '') + ' (on ' + linksFrom.get(l) + ', HTTP ' + (r.status || r.error) + ')'); }
+for (const l of external) {
+  const r = await get(l, { timeout: 25000 });
+  if (r.status === 404 || r.status === 410) gone.push(l + ' (on ' + linksFrom.get(l) + ')'); else if (!r.ok) noAnswer.push(new URL(l).hostname);
+}
+md('Links: ' + internal.length + ' other internal and ' + external.length + ' outside links checked' + (broken.length || gone.length ? '.' : ', all fine.'));
+broken.forEach((b) => md('- Broken internal link: ' + b));
+gone.forEach((g) => md('- Outside page gone: ' + g));
+if (noAnswer.length) md('Did not answer GitHub’s servers today (often normal for government sites): ' + [...new Set(noAnswer)].join(', ') + '.');
+if (broken.length) alerts.push(broken.length + ' broken internal link(s): ' + broken.slice(0, 5).join('; '));
+if (gone.length) alerts.push(gone.length + ' linked outside page(s) are gone (404): ' + gone.slice(0, 5).join('; ') + '. Update the link in site/content.');
 
 // Speed and quality scores from Google's PageSpeed Insights (mobile), for the most important pages.
 const psiPages = ['/', '/tools/resize-photo-in-kb/', '/exams/ibps-po/'];
@@ -93,7 +111,7 @@ md('\n**Mobile scores (PageSpeed Insights)**\n\n| Page | Speed | SEO | Accessibi
 for (const s of psi) md(s.error ? '| ' + s.page + ' | ' + s.error + ' | | | | | |' : '| ' + s.page + ' | ' + s.performance + ' | ' + s.seo + ' | ' + s.accessibility + ' | ' + (s.lcp || '') + ' | ' + (s.cls || '') + ' | ' + (s.fieldINP != null ? s.fieldINP + ' ms' : 'not enough visits yet') + ' |');
 const weak = psi.filter((s) => !s.error && (s.performance < 70 || s.seo < 90 || s.accessibility < 90));
 if (weak.length) alerts.push('Low mobile scores: ' + weak.map((s) => s.page + ' (speed ' + s.performance + ', SEO ' + s.seo + ', accessibility ' + s.accessibility + ')').join('; '));
-findings.health = { problems, psi };
+findings.health = { problems, psi, brokenLinks: broken, goneLinks: gone };
 
 // ---- 2. Search Console ------------------------------------------------------------------------------------------------
 md('\n## 2. Google Search');
@@ -113,6 +131,20 @@ else {
     const tw = totals(thisWeek), lw = totals(lastWeek);
     writeFileSync(join(DATA, 'gsc', TODAY + '.json'), JSON.stringify({ site, from: day(-30), to: end, rows }, null, 0));
     md('Search Console property: `' + site + '`.');
+
+    // Sitemap: (re)submit when it has pages newer than Google's last download, and report Google's errors on it.
+    try {
+      const smApi = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(site) + '/sitemaps/';
+      const feed = ORIGIN + '/sitemap.xml';
+      const list = (await gapi(SA, smApi)).sitemap || [];
+      const mine = list.find((x) => x.path === feed);
+      const newest = Object.values(lastmods).sort().pop() || '';
+      if (!mine || (mine.lastSubmitted || '').slice(0, 10) < newest) {
+        await gapi(SA, smApi + encodeURIComponent(feed), null, { method: 'PUT', scope: WRITE });
+        md('Sitemap ' + (mine ? 're-submitted (pages changed since Google last read it)' : 'submitted to Google for the first time') + '.');
+      } else md('Sitemap: Google last read it ' + (mine.lastDownloaded || '').slice(0, 10) + (Number(mine.errors) || Number(mine.warnings) ? ', **' + (mine.errors || 0) + ' error(s), ' + (mine.warnings || 0) + ' warning(s)**' : ', no errors') + '.');
+      if (mine && Number(mine.errors)) alerts.push('Search Console reports ' + mine.errors + ' error(s) in the sitemap.');
+    } catch (e) { md('Sitemap could not be submitted: ' + e.message + ' (the robot account needs the Full permission in Search Console).'); }
     md('Last 7 days: **' + n(tw.clicks) + ' clicks**, ' + n(tw.impressions) + ' times shown (week before: ' + n(lw.clicks) + ' clicks, ' + n(lw.impressions) + ' shown).');
 
     const striking = rows.filter((r) => r.position >= 8 && r.position <= 20 && r.impressions >= 20).sort((a, b) => b.impressions - a.impressions).slice(0, 12);

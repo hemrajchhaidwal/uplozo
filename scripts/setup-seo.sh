@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of the daily SEO report (.github/workflows/seo-daily.yml), run on your Mac from the uplozo folder:
+# One-time setup of the SEO automation (.github/workflows/seo-daily.yml, seo-weekly.yml, seo-monthly.yml), run on your Mac from the uplozo folder:
 #   bash scripts/setup-seo.sh
 # Gives the workflow READ-ONLY access to Google Search Console (a service account) and a PageSpeed Insights key.
 # The keys go straight to GitHub as secrets; nothing is kept on disk. Safe to run again.
@@ -63,6 +63,15 @@ open "https://console.cloud.google.com/apis/credentials" 2>/dev/null || true
 printf '  Paste the API key and press Return (or just Return to skip): '; read -rs PSI </dev/tty; echo
 PSI=$(printf %s "$PSI" | tr -d '[:space:]')
 if [ -n "$PSI" ]; then gh secret set PSI_KEY --repo "$REPO" --body "$PSI" >/dev/null; ok "Stored as PSI_KEY"; else note "Skipped: speed scores will use the small shared quota."; fi
+
+b "Optional: do AI assistants mention Uplozo? (monthly report)"
+note "Each month the report asks ChatGPT and Perplexity 10 real questions and checks whether Uplozo is named."
+note "Needs your own API key(s), about \$1–3 a month. Just press Return to skip; run this script again later to add them."
+printf '  Perplexity API key (perplexity.ai → Settings → API), or Return to skip: '; read -rs PK </dev/tty; echo
+PK=$(printf %s "$PK" | tr -d '[:space:]'); [ -n "$PK" ] && gh secret set PPLX_KEY --repo "$REPO" --body "$PK" >/dev/null && ok "Stored as PPLX_KEY"
+printf '  OpenAI API key (platform.openai.com → API keys), or Return to skip: '; read -rs OK_ </dev/tty; echo
+OK_=$(printf %s "$OK_" | tr -d '[:space:]'); [ -n "$OK_" ] && gh secret set OPENAI_API_KEY --repo "$REPO" --body "$OK_" >/dev/null && ok "Stored as OPENAI_API_KEY"
+unset PK OK_
 
 b "Done"
 note "Delete the downloaded key file now: GitHub has it, and anyone with the file could read your Search Console data."

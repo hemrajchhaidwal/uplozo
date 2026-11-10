@@ -34,9 +34,11 @@ export function readHead(html) {
 
 // ---- Google Search Console (service account, read-only) ----
 const b64url = (b) => Buffer.from(b).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-let token = null;
-export async function googleToken(saJson, scope = 'https://www.googleapis.com/auth/webmasters.readonly') {
-  if (token) return token;
+const tokens = {};
+export const READ = 'https://www.googleapis.com/auth/webmasters.readonly';
+export const WRITE = 'https://www.googleapis.com/auth/webmasters'; // only used to (re)submit the sitemap
+export async function googleToken(saJson, scope = READ) {
+  if (tokens[scope]) return tokens[scope];
   const sa = JSON.parse(saJson);
   const now = Math.floor(Date.now() / 1000);
   const unsigned = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64url(JSON.stringify({ iss: sa.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
@@ -44,12 +46,12 @@ export async function googleToken(saJson, scope = 'https://www.googleapis.com/au
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + unsigned + '.' + b64url(sig) });
   const j = await r.json();
   if (!j.access_token) throw new Error('Google sign-in failed: ' + (j.error_description || j.error || r.status));
-  token = j.access_token;
-  return token;
+  tokens[scope] = j.access_token;
+  return tokens[scope];
 }
-export async function gapi(saJson, url, body) {
-  const t = await googleToken(saJson);
-  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+export async function gapi(saJson, url, body, { method, scope } = {}) {
+  const t = await googleToken(saJson, scope);
+  const r = await fetch(url, { method: method || (body ? 'POST' : 'GET'), headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
   return j;

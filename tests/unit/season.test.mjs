@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { nextWindow, seasonStatus, seasonReport } from '../../scripts/seo/season.mjs';
 import { SEASONS } from '../../site/content/seasons.mjs';
 import { EXAMS } from '../../site/content/exams.mjs';
+import { isOfficial } from '../../scripts/seo/guard.mjs';
 
 const S = { id: 'x', name: 'X Exam', guide: 'x', usual: { from: '07-01', to: '07-21' }, official: 'https://x.gov.in/' };
 const EX = [{ slug: 'x', checked: '2026-01-10' }];
@@ -55,7 +56,7 @@ test('the real calendar is valid', () => {
     assert.ok(!ids.has(s.id), 'duplicate id ' + s.id); ids.add(s.id);
     assert.ok(s.guide === null || slugs.has(s.guide), s.id + ': unknown guide ' + s.guide);
     for (const d of [s.usual.from, s.usual.to]) assert.match(d, /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, s.id);
-    assert.match(s.official, /^https:\/\/[^/]*(gov\.in|nic\.in|ibps\.in|sbi\.co\.in)\//, s.id + ': official site');
+    assert.ok(isOfficial(s.official), s.id + ': official site');
     if (s.confirmed) assert.match(s.confirmed.from + s.confirmed.to, /^\d{4}-\d\d-\d\d\d{4}-\d\d-\d\d$/);
   }
   assert.ok(seasonStatus(SEASONS, EXAMS, '2026-11-10').length === SEASONS.length);
