@@ -1,6 +1,7 @@
 // The daily SEO run (.github/workflows/seo-daily.yml). Writes into DATA_DIR (the seo-data branch):
 //   health/latest.json, gsc/<date>.json, notices.json, indexnow.json, reports/<date>.md and reports/latest.md,
-//   findings.json (read by the weekly Claude run) and alert.md when something is broken.
+//   season.json (exam windows already warned about), findings.json (read by the weekly Claude run) and alert.md when
+//   something is broken or an exam form season is 3 weeks away.
 // Each part works on its own: a missing secret or an unreachable service is reported, never fatal.
 //   GSC_SA_JSON   Search Console service account key (read-only). Without it the Search Console part is skipped.
 //   PSI_KEY       optional PageSpeed Insights API key (works without one, with a small daily quota).
@@ -10,6 +11,8 @@ import { join } from 'node:path';
 import { ORIGIN, get, readHead, gapi, day, EXPECTED_CTR } from './lib.mjs';
 import { EXAMS } from '../../site/content/exams.mjs';
 import { TOOLS } from '../../site/content/tools.mjs';
+import { SEASONS } from '../../site/content/seasons.mjs';
+import { seasonStatus, seasonReport, LOOKAHEAD } from './season.mjs';
 
 const DATA = process.env.DATA_DIR || 'seo-data';
 const TODAY = day(0);
@@ -21,6 +24,18 @@ const alerts = [];
 const findings = { date: TODAY };
 const md = (s) => out.push(s);
 const n = (x) => Number(x).toLocaleString('en-IN');
+
+// ---- Exam season: form windows open or coming up (site/content/seasons.mjs) ----------------------------------------------
+md('## Exam season (next ' + LOOKAHEAD + ' days)');
+const warned = readJson('season.json', {});
+const season = seasonStatus(SEASONS, EXAMS, TODAY, warned);
+const seasonOut = seasonReport(season, ORIGIN);
+seasonOut.lines.forEach(md);
+for (const r of season) if (r.warn) warned[r.key] = TODAY; // warn once per window
+saveJson('season.json', warned);
+alerts.push(...seasonOut.alerts);
+findings.season = season.filter((r) => r.state !== 'later').map(({ basis, key, warn, ...r }) => r);
+md('');
 
 // ---- 1. Site health ----------------------------------------------------------------------------------------------------
 md('## 1. Site health');

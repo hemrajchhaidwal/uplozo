@@ -8,6 +8,8 @@ it (`tests/e2e/site.mjs`) and publishes it on every push that changes the site o
   people can tap), the controls for their own limits, the text in English and Hindi, and its questions.
 - `exams.mjs`: the exam guides (`/exams/<slug>/`). Each upload has a plain-language `spec` and the `rule` the tool
   uses.
+- `seasons.mjs`: when each exam's form usually opens, for the daily SEO report (not shown on the site). Add
+  `confirmed` dates only from the official notice.
 
 ## Adding an exam
 

@@ -231,6 +231,11 @@ new links on each exam's official website, and sends changed pages to Bing and o
 (key file `site/<key>.txt`). The report is posted as a comment on the **SEO report** issue (GitHub emails you); anything
 broken opens or updates an **SEO alert** issue. History is kept on the `seo-data` branch.
 
+The report starts with the **exam season**: form windows that are open or open within 45 days, from
+`site/content/seasons.mjs` (usual dates from past cycles, or `confirmed` dates from the official notice). About 3 weeks
+before a window opens, the SEO alert issue gets one reminder: confirm the dates, re-check the guide against the new
+notice, prepare a Short for the opening day. Exams without a guide yet are listed too.
+
 **Weekly, Monday about 9:11 India time** (`.github/workflows/seo-weekly.yml`): Claude reads the week's findings and
 opens a pull request labelled `seo` with at most five improvements: clearer titles and descriptions where people see a
 page but don't click, short direct answers for real searches, and new or updated exam guides only when the official

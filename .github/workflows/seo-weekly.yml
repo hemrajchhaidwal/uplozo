@@ -62,7 +62,12 @@ jobs:
                  (domains like *.gov.in, *.nic.in, ibps.in, sbi.co.in, nta.ac.in). Never use coaching or blog sites for
                  figures. Set `checked` to today and `official` to the page you read. If you can't confirm the limits
                  officially, don't add the exam: list it in the pull request description instead.
-              4. Site health problems (health.problems): fix the cause if it is in site/ or scripts/build-site.mjs.
+              4. Exam seasons (season: forms open or opening soon). For each, look for the new official notice. If it is
+                 out, set `confirmed` in site/content/seasons.mjs from it, and update that exam's guide in exams.mjs
+                 (edition, every upload limit, title and description year, `checked`, `official`) with what the notice
+                 says. If a season has no guide and the notice gives the limits, you may add one. If the notice is not
+                 out yet, change nothing for that exam and say so in the pull request description.
+              5. Site health problems (health.problems): fix the cause if it is in site/ or scripts/build-site.mjs.
             Never create many similar pages, never copy text from other sites, never add hidden text or keyword lists.
             Only edit files in site/ (not wrangler.toml or _headers) and scripts/build-site.mjs.
 
