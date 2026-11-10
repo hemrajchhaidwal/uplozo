@@ -1,0 +1,171 @@
+{
+ "date": "2026-11-10",
+ "health": {
+  "problems": [],
+  "psi": [
+   {
+    "page": "/",
+    "error": "HTTP 400"
+   },
+   {
+    "page": "/tools/resize-photo-in-kb/",
+    "error": "HTTP 400"
+   },
+   {
+    "page": "/exams/ibps-po/",
+    "error": "HTTP 400"
+   }
+  ]
+ },
+ "gsc": {
+  "site": "sc-domain:uplozo.globlly.com",
+  "week": {
+   "clicks": 0,
+   "impressions": 0
+  },
+  "weekBefore": {
+   "clicks": 0,
+   "impressions": 0
+  },
+  "topQueries": [],
+  "striking": [],
+  "lowCtr": [],
+  "gaps": [],
+  "drops": [],
+  "notIndexed": [
+   {
+    "page": "/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/privacy/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/try/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/resize-photo-in-kb/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/resize-photo-in-kb/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/signature-resize/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/signature-resize/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/compress-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/compress-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/unlock-aadhaar-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/unlock-aadhaar-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/merge-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/merge-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/jpg-to-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/jpg-to-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/word-to-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/word-to-pdf/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/tools/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/tools/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/ibps-po/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/sbi-po/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/neet-ug/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/jee-main/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/upsc-cse/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/ssc-cgl/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/exams/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/about/",
+    "state": "URL is unknown to Google"
+   },
+   {
+    "page": "/hi/",
+    "state": "URL is unknown to Google"
+   }
+  ]
+ },
+ "notices": [],
+ "alerts": [],
+ "pages": {
+  "tools": [
+   "resize-photo-in-kb",
+   "signature-resize",
+   "compress-pdf",
+   "unlock-aadhaar-pdf",
+   "merge-pdf",
+   "jpg-to-pdf",
+   "word-to-pdf"
+  ],
+  "exams": [
+   "ibps-po",
+   "sbi-po",
+   "neet-ug",
+   "jee-main",
+   "upsc-cse",
+   "ssc-cgl"
+  ]
+ }
+}
