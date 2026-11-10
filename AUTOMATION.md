@@ -239,19 +239,24 @@ notice, prepare a Short for the opening day. Exams without a guide yet are liste
 **Weekly, Monday about 9:11 India time** (`.github/workflows/seo-weekly.yml`): Claude reads the week's findings and
 opens a pull request labelled `seo` with at most five improvements: undoing its own title changes that lost clicks,
 clearer titles and descriptions where people see a page but don't click, short direct answers for real searches,
-confirmed form dates, and new or updated exam guides only from the official notice. **It merges itself and goes live**
-when every check passes:
-1. the site build and tests, and the full CI run;
-2. `scripts/seo/guard.mjs`: changed exam limits must link an official site (`*.gov.in`, `*.nic.in`, `ibps.in`,
-   `sbi.co.in`, `nta.ac.in`), carry today's `checked` date, and the text people read must state exactly the limits the
-   tool applies; exam guides are never removed;
-3. when exam limits or form dates changed, a second, separate Claude run opens the official page or PDF and must find
-   every changed figure there.
+confirmed form dates, new or updated exam guides only from the official notice, and photos for new pages from Pexels
+(`scripts/seo/add-photo.mjs`, free `PEXELS_KEY`). **Nobody needs to review it.** It merges itself and goes live when:
+1. the site build and tests, and the full CI run pass;
+2. `scripts/seo/guard.mjs` passes: changed exam limits link an official site (`*.gov.in`, `*.nic.in`, `ibps.in`,
+   `sbi.co.in`, `nta.ac.in`), carry today's `checked` date, and the text people read states exactly the limits the tool
+   applies; exam guides are never removed;
+3. when exam limits or form dates changed, a second, separate Claude run finds every changed figure on the official
+   page or PDF.
 
-If any check fails, or the official site can't be opened from GitHub's servers (common for some government sites), the
-pull request stays open with a comment saying why: review it and merge it yourself, or close it. To undo a merged
-change, press **Revert** on the pull request. The same run posts 3 Short/Reel scripts for the week in the **Shorts to
-record** issue.
+Figures that can't be confirmed (often because the official site doesn't answer GitHub's servers) are **held back**
+automatically: the rest of the week's changes still merge, the held figures are listed in the "Exam figures waiting
+for an official check" issue, and next Monday tries again. A pull request that fails its tests or CI is closed and
+retried next week. To undo a merged change, press **Revert** on its pull request.
+
+The same run writes 3 Short/Reel scripts and turns them into **vertical videos** (`scripts/seo/shorts.mjs`:
+1080 × 1920 MP4 with the page's photo and picture, captions and the page address; spoken too with the optional
+`ELEVENLABS_API_KEY`). They are published as a GitHub release "Shorts <date>" with a cover image and a text file
+(title, description, hashtags) for each, and linked in the **Shorts** issue.
 
 **Monthly, on the 1st about 9:47 India time** (`.github/workflows/seo-monthly.yml`): a new **SEO month** issue with
 clicks, top pages and searches, what rose and fell, the changes that went live, and a list of up to 10 places worth a

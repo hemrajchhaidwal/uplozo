@@ -1,12 +1,13 @@
 # Every Monday (about 9:11 India time): Claude reads the week's SEO findings, makes a few careful improvements and
-# opens a pull request that MERGES ITSELF (and so goes live) when every check passes:
+# opens a pull request that MERGES ITSELF (and so goes live) when every check passes. Nobody needs to review it:
 #   1. the site build and tests, and the full CI run;
 #   2. scripts/seo/guard.mjs: changed exam limits must come from an official site, carry today's `checked` date, and the
 #      text people read must state exactly the limits the tool applies; nothing may be removed;
 #   3. when exam limits or form dates changed: a second, separate Claude run re-reads the official source and confirms
-#      every changed figure. If it can't confirm one (or can't open the site), the pull request stays open for you.
-# It also writes 3 Short/Reel scripts for the week (issue "Shorts to record"). Close a pull request to reject it;
-# undo a merged one with GitHub's "Revert" button on it.
+#      every changed figure. Figures it can't confirm (or whose site it can't open) are held back and tried again next
+#      week; everything else merges. A pull request that fails its tests or CI is closed and retried next week.
+# It also writes 3 Short/Reel scripts and renders them as videos (release "Shorts <date>", issue "Shorts").
+# Undo a merged change with GitHub's "Revert" button on its pull request.
 name: SEO weekly
 on:
   schedule:
@@ -23,6 +24,7 @@ jobs:
     env:
       # Pull requests opened with GitHub's built-in token never start CI (see AUTOMATION.md, step 2).
       GH_TOKEN: ${{ secrets.AUTOMATION_PAT }}
+      PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 50, token: "${{ secrets.AUTOMATION_PAT }}" }
@@ -51,7 +53,8 @@ jobs:
           prompt: |
             You look after the SEO of uplozo.globlly.com, the website of Uplozo (fixes files to meet online form upload
             limits, on the user's device). Today is ${{ steps.data.outputs.today }}. Read site/content/README.md,
-            scripts/build-site.mjs, site/content/tools.mjs, site/content/exams.mjs, site/content/seasons.mjs, then this
+            scripts/build-site.mjs, scripts/site-art.mjs, site/content/tools.mjs, site/content/exams.mjs, site/content/seasons.mjs,
+            site/content/photos.mjs, then this
             week's findings: seo-data/findings.json and seo-data/reports/latest.md.
 
             Your changes go live automatically once the checks pass, so be careful and conservative.
@@ -76,31 +79,54 @@ jobs:
                  `official` to the exact page or PDF you read. For a season with no guide, add the guide when the
                  official notice gives the limits. If you can't open or confirm the official source, change nothing for
                  that exam and say so in the pull request description. Never remove an exam.
-              5. Site health problems (health.problems, health.brokenLinks, health.goneLinks): fix the cause if it is
-                 in site/ or scripts/build-site.mjs (for a gone official page, link the exam's official home page).
+              5. Site health problems (health.problems, health.brokenLinks, health.goneLinks, health.badImages,
+                 health.noAlt): fix the cause if it is in site/ or scripts/ (for a gone official page, link the exam's
+                 official home page).
+            Pictures: a new exam guide needs a photo in EXAM_PHOTO (site/content/photos.mjs), a new tool entries in
+            TOOL_ART (scripts/site-art.mjs), TOOL_PHOTO and TOOL_SHOT. For a new photo, use the free Pexels library:
+            `node scripts/seo/add-photo.mjs search "<what it should show>"`, look at the previews it saves (Read the
+            .jpg files), pick one with no logos, brand names, readable text or children, then
+            `node scripts/seo/add-photo.mjs add <id> --exam <slug> --alt "<what the photo shows>"`. If that says
+            PEXELS_KEY is missing, reuse a fitting photo already listed. Never add images, logos or emblems from any
+            other website (exam bodies' logos and the State Emblem are not ours to use). Alt text describes what the
+            photo shows, never a list of keywords. Searches that find the site through Google Images (gsc.images) show
+            which pictures work: mention them.
             Never create many similar pages, never copy text from other sites, never add hidden text or keyword lists.
-            Only edit files in site/ (not wrangler.toml or _headers) and scripts/build-site.mjs.
+            Only edit files in site/ (not wrangler.toml or _headers; images only through add-photo.mjs),
+            scripts/build-site.mjs and scripts/site-art.mjs.
 
             Then run `node scripts/build-site.mjs && node tests/e2e/site.mjs && npm test`; all must pass. Commit on the
             current branch with a clear message. Do not push. Write pr-body.md: what you changed and why (with the
             numbers from the findings), the official source for every limit or date you changed, anything you saw but
             did not change. If there is nothing worth changing this week, make no commit and write that in pr-body.md.
 
-            Finally write shorts.md (not committed): 3 YouTube Short / Instagram Reel scripts for this week, for the
-            exams in season first, then the top searches. Each: a title, a 3-second hook, 4–6 short spoken lines in
-            Hinglish (Hindi in Devanagari where natural), what to show on screen (the Uplozo page and the fix), the page
-            to link, and 5 hashtags. Only figures that are on our pages. 30–45 seconds each.
+            Finally write shorts.json (not committed): 3 YouTube Short / Instagram Reel scripts for this week, for the
+            exams in season first, then the top searches. They are turned into videos automatically, showing the page's
+            own picture, so each must promote one existing page. JSON array of
+              {"title": "<YouTube title, under 70 characters>", "hook": "<first 3 seconds, under 40 characters>",
+               "lines": ["<4–6 short spoken lines in Hinglish, under 60 characters each>"],
+               "page": "/exams/<slug>/ or /tools/<slug>/ or /hi/tools/<slug>/",
+               "description": "<2 sentences>", "hashtags": ["#...", 5 of them]}
+            Only figures that are on that page. Validate it with `node -e "JSON.parse(require('fs').readFileSync('shorts.json','utf8'))"`.
           claude_args: >-
             --max-turns 80
             --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
-      - name: Shorts for the week
-        if: steps.data.outputs.skip != '1'
+      - name: Shorts for the week (videos)
+        if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
         run: |
-          [ -s shorts.md ] || exit 0
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          node scripts/seo/shorts.mjs shorts.json out-shorts || { echo "No video could be made this week."; exit 0; }
+          TAG="shorts-$(date -u +%F)"; WEEK="$(date -u +%-d\ %B\ %Y)"
+          { echo "This week's Shorts / Reels: download the .mp4, post it with the matching .txt (title, description, hashtags)."; for f in out-shorts/short-*.txt; do echo; echo "**$(basename "$f" .txt)**"; echo; cat "$f"; done; } > notes.md
+          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt --title "Shorts $WEEK" --notes-file notes.md --latest=false
+          URL="$(gh release view "$TAG" --json url -q .url)"
           gh label create seo-shorts --color 7F56D9 --force >/dev/null
           N=$(gh issue list --label seo-shorts --state open --json number -q '.[0].number')
-          [ -n "$N" ] || N=$(gh issue create --title "Shorts to record" --label seo-shorts --body "Every Monday: 3 Short/Reel scripts for the week's exams and searches. Record, post, and link the page named in each." | grep -o '[0-9]*$')
-          { echo "### Week of $(date -u +%-d\ %B\ %Y)"; echo; head -c 60000 shorts.md; } > shorts-body.md
+          [ -n "$N" ] || N=$(gh issue create --title "Shorts" --label seo-shorts --body "Every Monday: 3 vertical videos for YouTube Shorts and Instagram Reels, made from the week's exams and searches." | grep -o '[0-9]*$')
+          { echo "### Week of $WEEK"; echo; echo "Videos: $URL"; echo; cat notes.md; } > shorts-body.md
           gh issue comment "$N" --body-file shorts-body.md
       - name: Open the pull request
         id: pr
@@ -140,25 +166,34 @@ jobs:
           claude_args: >-
             --max-turns 40
             --allowedTools "Read,Write,Grep,Glob,WebFetch,Bash(git diff*),Bash(git show*)"
-      - name: Merge when every check passes
+      - name: Merge when every check passes (no review needed)
         if: steps.pr.outputs.url != ''
         run: |
-          PR="${{ steps.pr.outputs.url }}"
-          why=""
-          [ "${{ steps.pr.outputs.tests }}" = ok ] || why="the site tests failed"
-          [ "${{ steps.pr.outputs.guard }}" = true ] || why="${why:+$why; }the safety check failed"
-          if [ -z "$why" ] && [ "${{ steps.pr.outputs.figures }}" = true ]; then
-            V=$(node -p "try{require('./verify.json').verdict}catch{'missing'}")
-            if [ "$V" != pass ]; then
-              why="the second check could not confirm every changed figure on the official site"
-              node -e "try{for(const c of require('./verify.json').checked||[]) if(!c.found) console.log('- not confirmed: '+c.what+' ('+(c.where||'')+')')}catch{}" > notfound.txt || true
-            fi
+          PR="${{ steps.pr.outputs.url }}"; BR="${{ steps.data.outputs.branch }}"
+          TESTS="${{ steps.pr.outputs.tests }}"; GUARD="${{ steps.pr.outputs.guard }}"; FIGURES="${{ steps.pr.outputs.figures }}"
+          close() { gh pr comment "$PR" --body "$1 Closed automatically; next Monday's run tries again from fresh data." ; gh pr close "$PR" --delete-branch; exit 0; }
+          VERIFIED=false
+          [ "$FIGURES" = true ] && [ "$(node -p "try{require('./verify.json').verdict}catch{'missing'}")" = pass ] && VERIFIED=true
+          # Exam limits or form dates that could not be confirmed on the official site (often: the site doesn't answer
+          # GitHub's servers) are held back, and the rest of the week's changes still go live. Next week tries again.
+          if [ "$FIGURES" = true ] && { [ "$GUARD" != true ] || [ "$VERIFIED" != true ]; }; then
+            node -e "try{for(const c of require('./verify.json').checked||[]) if(!c.found) console.log('- not confirmed: '+c.what+' ('+(c.where||'')+')')}catch{}; try{require('./guard.json').problems.forEach(p=>console.log('- '+p))}catch{}" > held.txt || true
+            git checkout origin/main -- site/content/exams.mjs site/content/seasons.mjs
+            if git diff --quiet origin/main -- site/ scripts/; then close "Every change this week was an exam figure that couldn't be confirmed on the official site, so nothing was merged."; fi
+            node scripts/build-site.mjs && node tests/e2e/site.mjs > site-test.log 2>&1 && TESTS=ok || TESTS=failed
+            [ "$TESTS" = ok ] || close "The site tests failed after holding back the unconfirmed exam figures."
+            git commit -qam "Hold back exam figures not yet confirmed on the official site" && git push -q origin "$BR"
+            { echo "Held back (not confirmed on the official site, tried again next Monday):"; cat held.txt; echo; echo "The other changes in this pull request merge as usual."; } > held.md
+            gh pr comment "$PR" --body-file held.md
+            gh label create seo-held --color B54708 --force >/dev/null
+            H=$(gh issue list --label seo-held --state open --json number -q '.[0].number')
+            [ -n "$H" ] || H=$(gh issue create --title "Exam figures waiting for an official check" --label seo-held --body "The Monday run lists here any exam limits or form dates it found but could not confirm on the official website. Nothing to do: it tries again every week, and the guides keep their current figures and the reminder to check the official notice." | grep -o '[0-9]*$')
+            { echo "### $(date -u +%F) ($PR)"; cat held.txt; } > held-issue.md; gh issue comment "$H" --body-file held-issue.md
+            FIGURES=false
           fi
-          if [ -n "$why" ]; then
-            { echo "Not merged automatically: $why. Review and merge it yourself, or close it."; cat notfound.txt 2>/dev/null; } > why.md
-            gh pr comment "$PR" --body-file why.md; exit 0
-          fi
+          [ "$TESTS" = ok ] || close "The site tests failed."
+          [ "$FIGURES" = true ] || node scripts/seo/guard.mjs origin/main | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const g=JSON.parse(d);if(!g.ok){console.log(g.problems.join('\n'));process.exit(1)}})" || close "The safety check failed."
           # Wait for the full CI run on the pull request, then merge (which deploys the site).
-          sleep 30
-          if ! gh pr checks "$PR" --watch --fail-fast --interval 30; then gh pr comment "$PR" --body "Not merged automatically: CI failed. Review it, or close it."; exit 0; fi
-          gh pr merge "$PR" --squash --delete-branch && gh pr comment "$PR" --body "Merged automatically: site tests, CI and the safety check passed$( [ "${{ steps.pr.outputs.figures }}" = true ] && echo ', and every changed exam figure was confirmed on the official site')."
+          sleep 45
+          gh pr checks "$PR" --watch --fail-fast --interval 30 || close "CI failed."
+          gh pr merge "$PR" --squash --delete-branch && gh pr comment "$PR" --body "Merged automatically: site tests, CI and the safety check passed$( [ "$VERIFIED" = true ] && echo ', and every changed exam figure was confirmed on the official site')."

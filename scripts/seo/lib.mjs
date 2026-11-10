@@ -8,7 +8,7 @@ export async function get(url, opts = {}) {
   const t0 = Date.now();
   try {
     const r = await fetch(url, { redirect: 'follow', ...opts, headers: { 'user-agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(opts.timeout || 30000) });
-    const text = opts.binary ? '' : await r.text();
+    const text = opts.binary ? (await r.body?.cancel().catch(() => {}), '') : await r.text();
     return { ok: r.ok, status: r.status, url: r.url, text, ms: Date.now() - t0, headers: r.headers };
   } catch (e) { return { ok: false, status: 0, error: String(e.message || e), text: '', ms: Date.now() - t0 }; }
 }

@@ -64,6 +64,21 @@ printf '  Paste the API key and press Return (or just Return to skip): '; read -
 PSI=$(printf %s "$PSI" | tr -d '[:space:]')
 if [ -n "$PSI" ]; then gh secret set PSI_KEY --repo "$REPO" --body "$PSI" >/dev/null; ok "Stored as PSI_KEY"; else note "Skipped: speed scores will use the small shared quota."; fi
 
+b "Photos for new pages (free)"
+note "New exam guides and tools get their own photo from Pexels automatically. Needs a free Pexels API key:"
+note "  pexels.com/api → sign in → Your API key → copy it."
+open "https://www.pexels.com/api/" 2>/dev/null || true
+printf '  Pexels API key, or Return to skip (then existing photos are reused): '; read -rs PX </dev/tty; echo
+PX=$(printf %s "$PX" | tr -d '[:space:]'); [ -n "$PX" ] && gh secret set PEXELS_KEY --repo "$REPO" --body "$PX" >/dev/null && ok "Stored as PEXELS_KEY"
+unset PX
+
+b "Optional: a voice for the weekly Shorts videos"
+note "The Monday run makes 3 vertical videos with captions. With an ElevenLabs API key they are also spoken"
+note "(Hinglish works). About 1,500 characters a week; skip to keep them captions-only."
+printf '  ElevenLabs API key, or Return to skip: '; read -rs EL </dev/tty; echo
+EL=$(printf %s "$EL" | tr -d '[:space:]'); [ -n "$EL" ] && gh secret set ELEVENLABS_API_KEY --repo "$REPO" --body "$EL" >/dev/null && ok "Stored as ELEVENLABS_API_KEY"
+unset EL
+
 b "Optional: do AI assistants mention Uplozo? (monthly report)"
 note "Each month the report asks ChatGPT and Perplexity 10 real questions and checks whether Uplozo is named."
 note "Needs your own API key(s), about \$1–3 a month. Just press Return to skip; run this script again later to add them."

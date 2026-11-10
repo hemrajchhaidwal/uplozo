@@ -49,12 +49,21 @@ if (/^Disallow:\s*\/\s*$/im.test(robots.text)) alerts.push('robots.txt blocks th
 const problems = [], slow = [], seen = new Set(urls);
 const titles = new Map();
 const linksFrom = new Map(); // link → first page that has it
+const imagesFrom = new Map(); // image or share image → first page that uses it
+const noAlt = [];
 for (const u of urls) {
   const r = await get(u);
   if (!r.ok) { problems.push(u + ': HTTP ' + (r.status || r.error)); continue; }
   if (r.ms > 2500) slow.push(u + ' (' + r.ms + ' ms)');
   const h = readHead(r.text);
   const path = u.replace(ORIGIN, '');
+  for (const m of r.text.matchAll(/<img\b[^>]*>/gi)) {
+    const src = (m[0].match(/\ssrc="([^"]+)"/) || [])[1];
+    if (src && !src.startsWith('data:')) { const abs = new URL(src, u).href; if (!imagesFrom.has(abs)) imagesFrom.set(abs, path); }
+    if (!/\salt="[^"]+"/.test(m[0]) && !/aria-hidden="true"/.test(m[0])) noAlt.push(path);
+  }
+  const og = (r.text.match(/property="og:image" content="([^"]+)"/) || [])[1];
+  if (!og) problems.push(path + ': no share image (og:image)'); else if (!imagesFrom.has(og)) imagesFrom.set(og, path + ' (share image)');
   for (const l of h.links) { if (/^(mailto|tel|javascript):/i.test(l)) continue; let abs; try { abs = new URL(l, u).href.replace(/#.*$/, ''); } catch { continue; } if (!linksFrom.has(abs)) linksFrom.set(abs, path); }
   if (!h.title || h.title.length < 20) problems.push(path + ': title missing or too short');
   if (titles.has(h.title)) problems.push(path + ': same title as ' + titles.get(h.title)); titles.set(h.title, path);
@@ -70,6 +79,18 @@ md(urls.length + ' pages in the sitemap checked: ' + (problems.length ? '**' + p
 problems.slice(0, 30).forEach((p) => md('- ' + p));
 if (slow.length) md('Slow to load (over 2.5 s from GitHub’s servers): ' + slow.join(', '));
 if (problems.length) alerts.push(problems.length + ' page problem(s): ' + problems.slice(0, 10).join('; '));
+
+// Images: every photo, screenshot and share image must load as an image, and photos need alt text (Google Images).
+const badImg = [];
+for (const [src, from] of imagesFrom) {
+  const r = await get(src, { timeout: 20000, binary: true });
+  const type = (r.headers && r.headers.get('content-type')) || '';
+  if (!r.ok || !/^image\//.test(type)) badImg.push(src.replace(ORIGIN, '') + ' (on ' + from + ', ' + (r.ok ? type || 'not an image' : 'HTTP ' + (r.status || r.error)) + ')');
+}
+md('Images: ' + imagesFrom.size + ' photos, screenshots and share images checked' + (badImg.length || noAlt.length ? '.' : ', all load and have alt text.'));
+badImg.forEach((b) => md('- Image not loading: ' + b));
+if (noAlt.length) md('- Image without alt text on: ' + [...new Set(noAlt)].join(', '));
+if (badImg.length) alerts.push(badImg.length + ' image(s) not loading: ' + badImg.slice(0, 4).join('; '));
 
 // Links on the pages: every internal link must work; official exam pages that are gone (404/410) need a new link.
 const internal = [...linksFrom.keys()].filter((l) => l.startsWith(ORIGIN + '/') && !seen.has(l) && !/\.(png|jpe?g|webp|mp4|pdf|zip|crx)$/i.test(l));
@@ -111,7 +132,7 @@ md('\n**Mobile scores (PageSpeed Insights)**\n\n| Page | Speed | SEO | Accessibi
 for (const s of psi) md(s.error ? '| ' + s.page + ' | ' + s.error + ' | | | | | |' : '| ' + s.page + ' | ' + s.performance + ' | ' + s.seo + ' | ' + s.accessibility + ' | ' + (s.lcp || '') + ' | ' + (s.cls || '') + ' | ' + (s.fieldINP != null ? s.fieldINP + ' ms' : 'not enough visits yet') + ' |');
 const weak = psi.filter((s) => !s.error && (s.performance < 70 || s.seo < 90 || s.accessibility < 90));
 if (weak.length) alerts.push('Low mobile scores: ' + weak.map((s) => s.page + ' (speed ' + s.performance + ', SEO ' + s.seo + ', accessibility ' + s.accessibility + ')').join('; '));
-findings.health = { problems, psi, brokenLinks: broken, goneLinks: gone };
+findings.health = { problems, psi, brokenLinks: broken, goneLinks: gone, badImages: badImg, noAlt: [...new Set(noAlt)] };
 
 // ---- 2. Search Console ------------------------------------------------------------------------------------------------
 md('\n## 2. Google Search');
@@ -147,6 +168,10 @@ else {
     } catch (e) { md('Sitemap could not be submitted: ' + e.message + ' (the robot account needs the Full permission in Search Console).'); }
     md('Last 7 days: **' + n(tw.clicks) + ' clicks**, ' + n(tw.impressions) + ' times shown (week before: ' + n(lw.clicks) + ' clicks, ' + n(lw.impressions) + ' shown).');
 
+    // Google Images: people who find the pages through a photo, size diagram or screenshot.
+    const imgRows = await q(day(-30), end, ['query', 'page'], { type: 'image' }).catch(() => []);
+    const imgTot = imgRows.reduce((a, r) => ({ clicks: a.clicks + r.clicks, impressions: a.impressions + r.impressions }), { clicks: 0, impressions: 0 });
+    const imgTop = imgRows.sort((a, b) => b.impressions - a.impressions).slice(0, 8).map((r) => ({ query: r.keys[0], page: r.keys[1].replace(ORIGIN, ''), impressions: r.impressions, clicks: r.clicks }));
     const striking = rows.filter((r) => r.position >= 8 && r.position <= 20 && r.impressions >= 20).sort((a, b) => b.impressions - a.impressions).slice(0, 12);
     const lowCtr = rows.filter((r) => r.position <= 6 && r.impressions >= 50 && r.ctr < EXPECTED_CTR[Math.max(1, Math.round(r.position))] * 0.5).sort((a, b) => b.impressions - a.impressions).slice(0, 12);
     const known = new RegExp('\\b(' + EXAMS.map((e) => e.slug.split('-')[0]).concat(['ibps', 'sbi', 'neet', 'jee', 'upsc', 'ssc', 'cgl', 'chsl']).join('|') + ')\\b', 'i');
@@ -163,6 +188,7 @@ else {
     md('\n**Top searches (30 days)**\n\n' + tbl(topQ, [['Search', qcell], ['Shown', (r) => n(r.impressions)], ['Clicks', (r) => n(r.clicks)]]));
     md('\n**Almost on page 1 (position 8–20)**: a better title, a direct answer or more internal links can lift these.\n\n' + tbl(striking, [['Search', qcell], ['Page', (r) => r.page], ['Position', (r) => r.position.toFixed(1)], ['Shown', (r) => n(r.impressions)]]));
     md('\n**Shown often, rarely clicked**: rewrite the title and description.\n\n' + tbl(lowCtr, [['Search', qcell], ['Page', (r) => r.page], ['Position', (r) => r.position.toFixed(1)], ['CTR', (r) => (r.ctr * 100).toFixed(1) + '%']]));
+    md('\n**Google Images (30 days)**: ' + n(imgTot.clicks) + ' clicks, shown ' + n(imgTot.impressions) + ' times' + (imgTop.length ? '. Top: ' + imgTop.map((r) => '`' + String(r.query).replace(/[`|]/g, ' ').slice(0, 60) + '` (' + r.page + ', ' + n(r.impressions) + ')').join(', ') : '.'));
     md('\n**Searches with no matching page yet** (possible new exam guides or tools):\n\n' + tbl(gaps, [['Search', qcell], ['Shown', (r) => n(r.impressions)], ['Lands on', (r) => r.page]]));
     if (drops.length) { md('\n**Drops this week**: ' + drops.map((d) => d.page + ' ' + d.before + ' → ' + d.now + ' clicks').join('; ')); alerts.push('Clicks dropped: ' + drops.map((d) => d.page + ' ' + d.before + '→' + d.now).join('; ')); }
 
@@ -179,7 +205,7 @@ else {
     const byState = notIndexed.reduce((m, x) => ((m[x.state] = m[x.state] || []).push(x.page), m), {});
     md('\n**Not in Google yet**: ' + (notIndexed.length ? notIndexed.length + ' of ' + urls.length + ' pages\n\n' + Object.entries(byState).map(([st, ps]) => '- **' + st + '** (' + ps.length + '): ' + (ps.length > 8 ? ps.slice(0, 8).join(', ') + ' and ' + (ps.length - 8) + ' more' : ps.join(', '))).join('\n') +
       (byState['URL is unknown to Google'] ? '\n\nGoogle has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.' : '') : 'every page is indexed.'));
-    Object.assign(findings, { gsc: { site, week: tw, weekBefore: lw, topQueries: topQ, striking, lowCtr, gaps, drops, notIndexed } });
+    Object.assign(findings, { gsc: { site, week: tw, weekBefore: lw, topQueries: topQ, striking, lowCtr, gaps, drops, notIndexed, images: { ...imgTot, top: imgTop } } });
   } catch (e) { md('Search Console could not be read: ' + e.message); }
 }
 

@@ -38,8 +38,11 @@ else {
     const cur = [first(Y, Mo), last(Y, Mo)], prev = [first(Y, Mo - 1), last(Y, Mo - 1)];
     const sum = (rs) => rs.reduce((a, r) => ({ c: a.c + r.clicks, i: a.i + r.impressions }), { c: 0, i: 0 });
     const [pc, pp, qc, qp] = await Promise.all([q(...cur, ['page']), q(...prev, ['page']), q(...cur, ['query']), q(...prev, ['query'])]);
+    const img = (a, b) => gapi(SA, api, { startDate: a, endDate: b, rowLimit: 1, type: 'image' }).then((j) => (j.rows || [])[0] || { clicks: 0, impressions: 0 }).catch(() => ({ clicks: 0, impressions: 0 }));
+    const [ic, ip] = await Promise.all([img(...cur), img(...prev)]);
     const t = sum(pc), tp = sum(pp);
     md('**' + n(t.c) + ' clicks** (' + pct(t.c, tp.c) + ' on the month before), shown ' + n(t.i) + ' times (' + pct(t.i, tp.i) + '), click rate ' + (t.i ? ((t.c / t.i) * 100).toFixed(1) : '0') + '%.\n');
+    md('Google Images: ' + n(ic.clicks) + ' clicks (' + pct(ic.clicks, ip.clicks) + '), shown ' + n(ic.impressions) + ' times (' + pct(ic.impressions, ip.impressions) + ').\n');
     const before = Object.fromEntries(pp.map((r) => [r.keys[0], r.clicks]));
     const pages = pc.map((r) => ({ page: r.keys[0].replace(ORIGIN, ''), clicks: r.clicks, imp: r.impressions, pos: r.position, was: before[r.keys[0]] || 0 })).sort((a, b) => b.clicks - a.clicks || b.imp - a.imp);
     md('**Top pages**\n\n| Page | Clicks | Change | Shown | Avg position |\n|---|---|---|---|---|');
