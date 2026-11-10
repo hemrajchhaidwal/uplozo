@@ -5,7 +5,9 @@ The person picks their file in Uplozo, says what the form asks for (a preset, th
 in, or their own limits), and the fixed file goes straight back to the form. Opened from the home screen or
 from **Share → Uplozo**, it fixes a file to save or share instead.
 
-Nothing leaves the phone: the app has no internet permission.
+Files are fixed on the phone and never sent anywhere except the form. Uplozo's screens and converter are blocked from
+the internet; the app's internet permission is used only by its built-in browser (below), to load the forms people
+open in it.
 
 ## How it is built
 
@@ -56,9 +58,46 @@ the last one. Without it, APKs are debug-signed and you must uninstall before in
 7. Settings → "Keep a copy of files fixed for a form" (off by default, so unlocked Aadhaar PDFs don't pile up).
 8. Phone in Hindi: the screen is in Hindi; Settings → Language switches it.
 9. An older phone (Android 7–9) if you have one.
+10. Press and hold the Uplozo icon: three shortcuts; "Fix a photo" opens the file picker straight away.
+11. After a fix, "Fix another file": the file is under "Recently fixed". From a form, its "Use" button fills the form.
+12. Take a screenshot of a form's upload instructions, open Uplozo from the form, tap **Read limits from a screenshot**.
+13. Copy a form's instructions, then open Uplozo: it offers the copied limits.
+14. Home screen → open a form's website (try uplozo.globlly.com/try): tap Choose file on the Photograph field, pick
+    a camera photo: it is fixed without any tap and the page says "Accepted". Also: share a link from Chrome to
+    Uplozo ("Open form in Uplozo"), a PDF field, a site's download link, and a Google sign-in button.
 
-## Google Play (later)
+## Also in the app
 
-Needs a Google Play developer account (one-time US$25) in Globlly's name. The workflow already builds a
-signed release; Play needs an `.aab` (`./gradlew bundleRelease`), a privacy policy (the website's), the Data
-safety form (no data collected, no internet), and screenshots.
+- **Recently fixed files** (home screen): up to 12, 30 days, app-private storage. From a form, "Use" hands one
+  straight back; only types the form accepts are listed.
+- **Photo switches**: white background, name and date below the photo (also turned on by pasted instructions).
+- **Several pictures at once**, each fixed to the same limits (several files into a PDF field still become one PDF).
+- **Quality warning** when a picture had to lose detail or came out very small, like the extension's card.
+- **"Not right? Tell us"**: opens email to uplozo@globlly.com with the limits and sizes, never the file or its name.
+- **Home-screen shortcuts** (press and hold the icon): Fix a photo, Fix a signature, Make a PDF.
+
+- **Read limits from a screenshot**: Google ML Kit's English and Hindi text readers, built into the app (about 12 MB
+  more per phone; works offline and without Google Play). Several uploads in one screenshot are split
+  (`src/lib/sections.js`) and the person picks which one. A PDF-only form skips the photo parts by itself.
+- **Copied instructions**: when Uplozo comes to the front within 5 minutes of a copy, the copied text is checked once;
+  limits found are offered ("Use the limits you copied?"). Settings can turn this off.
+- **My presets**: Custom limits or pasted instructions saved under a name (up to 12), shown only where the form's
+  file types fit.
+
+- **Uplozo's browser** (`BrowserActivity`): open a form's website from the home screen, or share a link to Uplozo.
+  `assets/inject/page.js` (built from `src/android/page.js`, the extension's own field reader) runs in every page
+  and frame; when a file field is tapped it reports the field's limits, and the file chooser opens Uplozo's screen
+  with them: the file is picked, fixed without a tap, and handed to the form. Limits the person changes are
+  remembered for that site's field. Downloads, UPI and other app links, Google sign-in (sent to Chrome, because
+  Google blocks it in apps) and broken certificates (refused) are handled. Settings → "Sign out of websites opened
+  in Uplozo" clears cookies, storage and remembered limits.
+
+ML Kit brings Google's usage logging. The manifest removes its sending service
+(`TransportBackendDiscovery`), so its events have no backend and are dropped. After changing dependencies, check
+that `grep -n TransportBackendDiscovery android/app/build/intermediates/merged_manifest/release/*/AndroidManifest.xml`
+prints nothing.
+
+## Google Play
+
+Everything to paste and upload is in `android/store/PLAY.md`, with the icon, feature graphic and screenshots
+beside it. The Android workflow builds the `.aab` for Play once the signing key is set up.

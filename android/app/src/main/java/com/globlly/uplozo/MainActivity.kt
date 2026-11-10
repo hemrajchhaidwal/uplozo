@@ -16,6 +16,9 @@ class MainActivity : UplozoActivity() {
                 else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
             if (uri != null) info.put("shared", describe(addInput(uri)))
         }
+        // Home-screen shortcuts (press and hold the icon): uplozo://preset/photo, /signature, /pdf.
+        intent?.data?.takeIf { it.scheme == "uplozo" && it.host == "preset" }?.lastPathSegment
+            ?.takeIf { it in setOf("photo", "sig", "pdf") }?.let { info.put("preset", it) }
         return info
     }
 }

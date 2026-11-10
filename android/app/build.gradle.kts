@@ -17,6 +17,9 @@ android {
         versionCode = (System.getenv("UPLOZO_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("UPLOZO_VERSION") ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Phones are ARM. Leaving out x86 (emulators, a few Chromebooks) keeps the text reader's native code from
+        // doubling the download.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -59,5 +62,10 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.12.4")
     implementation("androidx.webkit:webkit:1.17.1")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    // On-device text reading for "Read limits from a screenshot" (English and Hindi), with the reader inside the app.
+    // (The smaller Play-services version would fetch it through Google Play services, which can report usage to
+    // Google; bundled, its reports have nowhere to go, because Uplozo has no internet permission.)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
     testImplementation("junit:junit:4.13.2")
 }

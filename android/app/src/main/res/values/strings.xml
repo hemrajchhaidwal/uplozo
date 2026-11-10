@@ -5,4 +5,27 @@
     <string name="fix_with_uplozo">Fix with Uplozo</string>
     <string name="no_webview">This phone\'s Android System WebView is missing or switched off. Turn it on (Settings → Apps → Android System WebView) or update it from the Play Store.</string>
     <string name="page_restarted">The file was too large for this phone\'s memory. Try fewer pages or a smaller file.</string>
+    <string name="sc_photo">Fix a photo</string>
+    <string name="sc_photo_long">Fix a photo for a form</string>
+    <string name="sc_sig">Fix a signature</string>
+    <string name="sc_sig_long">Fix a signature for a form</string>
+    <string name="sc_pdf">Make a PDF</string>
+    <string name="sc_pdf_long">Make or shrink a PDF</string>
+    <string name="br_label">Uplozo browser</string>
+    <string name="br_share_label">Open form in Uplozo</string>
+    <string name="br_hint">Form website, e.g. ssc.gov.in</string>
+    <string name="br_tip">Every Choose file on this page is fixed to the field’s limits automatically.</string>
+    <string name="br_close">Close</string>
+    <string name="br_menu">More</string>
+    <string name="br_reload">Reload</string>
+    <string name="br_open_chrome">Open in Chrome</string>
+    <string name="br_copy">Copy link</string>
+    <string name="br_stay">Stay here</string>
+    <string name="br_google_title">Google sign-in works only in Chrome</string>
+    <string name="br_google_text">Google doesn\'t allow signing in with Google inside other apps. Sign in using the site\'s own login if it has one, or continue in Chrome.</string>
+    <string name="br_ssl">This site\'s security certificate isn\'t valid, so Uplozo didn\'t open it.</string>
+    <string name="br_no_app">No app on this phone can open that link.</string>
+    <string name="br_downloading">Downloading %1$s</string>
+    <string name="br_saved">Saved in Download: %1$s</string>
+    <string name="br_save_failed">Couldn\'t save the file.</string>
 </resources>

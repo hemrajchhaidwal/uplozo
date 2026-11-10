@@ -74,6 +74,7 @@ abstract class UplozoActivity : ComponentActivity() {
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/input/", { path -> inputResponse(path) })
+            .addPathHandler("/recent/", { path -> Recent.file(this, path.substringBefore('/'))?.let { f -> WebResourceResponse(guessMime(Recent.nameOf(f)), null, f.inputStream()) } })
             .build()
         web.settings.apply {
             javaScriptEnabled = true
@@ -84,13 +85,16 @@ abstract class UplozoActivity : ComponentActivity() {
             textZoom = 100
         }
         web.webViewClient = object : WebViewClient() {
+            // Only the app's own files: the converter page can never reach the internet (the app has internet
+            // permission for its built-in browser only).
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
+                    ?: WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
                 if (u.host == "appassets.androidplatform.net") return false
-                // Links (privacy policy, website) open in the browser, never inside the app.
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, u)) }
+                // Links (privacy policy, website) open in the browser, never inside the app; "Not right?" opens email.
+                runCatching { startActivity(if (u.scheme == "mailto") Intent(Intent.ACTION_SENDTO, u) else Intent(Intent.ACTION_VIEW, u)) }
                 return true
             }
             // A very large PDF can make Android stop the page to free memory. Start the screen again instead of
@@ -195,6 +199,55 @@ abstract class UplozoActivity : ComponentActivity() {
         createDoc.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, safeName(name)))
     }
 
+    // ---- reading limits from a screenshot, and from copied text ------------------------------------------------
+
+    private var pendingShot: String? = null
+    private val pickShot = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val req = pendingShot ?: return@registerForActivityResult
+        pendingShot = null
+        val uri = res.data?.data ?: return@registerForActivityResult send("ocrDone", JSONObject().put("requestId", req).put("cancelled", true))
+        worker.execute {
+            val text = runCatching { Ocr.read(this, uri) }.getOrNull()
+            runOnUiThread { send("ocrDone", JSONObject().put("requestId", req).put("ok", text != null).put("text", text ?: "")) }
+        }
+    }
+
+    /** "Read limits from a screenshot": pick a picture (newest first), read its text on the phone. */
+    fun readScreenshot(requestId: String) {
+        pendingShot = requestId
+        val photoPicker = android.os.Build.VERSION.SDK_INT >= 33 ||
+            (android.os.Build.VERSION.SDK_INT >= 30 && android.os.ext.SdkExtensions.getExtensionVersion(android.os.Build.VERSION_CODES.R) >= 2)
+        val i = if (photoPicker) Intent(android.provider.MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+                else Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        try { pickShot.launch(i) } catch (e: ActivityNotFoundException) {
+            pickShot.launch(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"))
+        }
+    }
+
+    private var lastClip = 0L
+    /**
+     * Text the person copied in the last 5 minutes (for example a form's instructions), read once per copy when
+     * Uplozo comes to the front. The page only offers it when it contains upload limits; nothing is kept.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && pageReady) checkClipboard()
+    }
+    @Volatile var pageReady = false
+    fun checkClipboard() {
+        if (!hasWindowFocus() || !::web.isInitialized || !clipAllowed) return
+        val cm = getSystemService(android.content.ClipboardManager::class.java) ?: return
+        val d = runCatching { cm.primaryClipDescription }.getOrNull() ?: return
+        if (!d.hasMimeType(android.content.ClipDescription.MIMETYPE_TEXT_PLAIN) && !d.hasMimeType(android.content.ClipDescription.MIMETYPE_TEXT_HTML)) return
+        val stamp = if (android.os.Build.VERSION.SDK_INT >= 26) d.timestamp else 0L
+        if (android.os.Build.VERSION.SDK_INT >= 26 && (stamp <= lastClip || System.currentTimeMillis() - stamp > 5 * 60_000)) return
+        lastClip = if (stamp > 0) stamp else System.currentTimeMillis()
+        val text = runCatching { cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() }.getOrNull() ?: return
+        if (text.length in 8..4000) send("clip", JSONObject().put("text", text))
+    }
+    /** Set by the page from Settings ("Check copied text for upload limits"). */
+    @Volatile var clipAllowed = true
+
     // ---- keeping a copy where every file picker looks first --------------------------------------------------------
 
     private var pendingKeep: Triple<String, String, ByteArray>? = null
@@ -249,10 +302,33 @@ abstract class UplozoActivity : ComponentActivity() {
         } else keepCopy(name, mime, bytes)
     }
 
-    fun share(name: String, mime: String, bytes: ByteArray) {
-        val uri = cacheFile(name, bytes)
-        val i = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    fun share(name: String, mime: String, bytes: ByteArray) = shareMany(listOf(name to bytes), listOf(mime))
+
+    fun shareMany(files: List<Pair<String, ByteArray>>, mimes: List<String>) {
+        val uris = ArrayList(files.map { (n, b) -> cacheFile(n, b) })
+        val one = uris.size == 1
+        val i = Intent(if (one) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE)
+            .setType(if (mimes.distinct().size == 1) mimes[0] else mimes[0].substringBefore('/') + "/*")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (one) i.putExtra(Intent.EXTRA_STREAM, uris[0]) else i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        i.clipData = ClipData.newRawUri(null, uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
         startActivity(Intent.createChooser(i, null))
+    }
+
+    // ---- recently fixed files ----------------------------------------------------------------------------------
+
+    fun recentAdd(name: String, bytes: ByteArray): String = Recent.add(this, name, bytes)
+    fun recentList(): String = Recent.list(this).toString()
+    fun recentDelete(id: String) = Recent.delete(this, id)
+    /** Picker: hand a recently fixed file straight to the form. */
+    fun recentUse(ids: List<String>) {
+        val files = ids.mapNotNull { Recent.file(this, it) }
+        if (files.isEmpty()) return
+        deliver(files.map { Recent.nameOf(it) to it.readBytes() }, files.map { guessMime(Recent.nameOf(it)) })
+    }
+    fun recentShare(ids: List<String>) {
+        val files = ids.mapNotNull { Recent.file(this, it) }
+        if (files.isNotEmpty()) shareMany(files.map { Recent.nameOf(it) to it.readBytes() }, files.map { guessMime(Recent.nameOf(it)) })
     }
 
     /** Photos on phones whose WebView can't run the converter: Android's own decoder and JPEG encoder. */

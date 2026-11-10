@@ -20,6 +20,7 @@ android/app/build/
 android/local.properties
 android/.kotlin/
 android/app/src/main/assets/www/
+android/app/src/main/assets/inject/
 *.apk
 *.jks
 *.p12

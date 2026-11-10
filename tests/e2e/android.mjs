@@ -17,7 +17,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ok  ' + m); } else { fail
 const browser = await chromium.launch();
 
 /** Opens the app screen as the picker (or the app) with these files ready to be "picked". */
-async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', width = 390 } = {}) {
+async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', width = 390, preset = null, multiple = false, guideSeen = false, recent = [], extra = {}, sites = [] } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 }, locale: lang === 'hi' ? 'hi-IN' : 'en-IN' });
   const page = await ctx.newPage();
   const errors = [];
@@ -33,11 +33,22 @@ async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', wid
     return route.fulfill({ status: 200, body: readFileSync(p), contentType: TYPES[extname(p)] || 'application/octet-stream' });
   });
   const files = picks.map((n) => ({ id: n, name: n, size: readFileSync(join(FIX, n)).length, mime: MIME[extname(n)] || 'application/octet-stream' }));
-  await page.addInitScript(({ mode, accept, files, lang }) => {
-    window.__delivered = null; window.__picks = files;
+  await page.addInitScript(({ mode, accept, files, lang, preset, multiple, guideSeen, recent, extra, sites }) => {
+    window.__delivered = null; window.__picks = files; window.__recent = recent.slice(); window.__picked = 0;
+    if (guideSeen) try { localStorage.setItem('uz.guideSeen', 'true'); } catch {}
     window.UplozoAndroid = {
-      launchInfo: () => JSON.stringify({ mode, lang, sdk: 34, app: '0.1.0-test', accept, multiple: false }),
-      pick: (id) => setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__picks }), 10),
+      launchInfo: () => JSON.stringify({ mode, lang, sdk: 34, app: '0.1.0-test', accept, multiple, ...(preset && { preset }), ...extra }),
+      openBrowser: (u) => { window.__opened = u; }, recentSites: () => JSON.stringify(sites), clearBrowsing: () => { window.__clearedBrowsing = true; },
+      rememberSiteRule: (host, key, rule) => { window.__siteRule = { host, key, rule }; },
+      pick: (id, acc, many) => { window.__picked++; window.__pickedMany = many; setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__picks }), 10); },
+      shareMany: (n, m, b) => { window.__sharedMany = JSON.parse(n); },
+      readScreenshot: (id) => setTimeout(() => window.uz.native('ocrDone', window.__ocrText == null ? { requestId: id, cancelled: true } : { requestId: id, ok: true, text: window.__ocrText }), 30),
+      setClipboardCheck: (on) => { window.__clipOn = on; }, pageReady: () => { window.__ready = true; },
+      recentAdd: (name, b64) => { const id = 'r' + (100000 + window.__recent.length); window.__recent.unshift({ id, name, size: atob(b64).length, mime: /\.pdf$/i.test(name) ? 'application/pdf' : 'image/jpeg', time: Date.now() }); return id; },
+      recentList: () => JSON.stringify(window.__recent),
+      recentDelete: (id) => { window.__recent = id === 'all' ? [] : window.__recent.filter((f) => f.id !== id); },
+      recentUse: (ids) => { window.__delivered = { recent: JSON.parse(ids) }; },
+      recentShare: (ids) => { window.__sharedRecent = JSON.parse(ids); },
       deliver: (names, mimes, b64) => { window.__delivered = { names: JSON.parse(names), mimes: JSON.parse(mimes), b64: JSON.parse(b64) }; },
       deliverOriginals: (ids) => { window.__delivered = { originals: JSON.parse(ids) }; },
       save: (name, mime, b64) => { window.__saved = { name, mime, len: atob(b64).length }; },
@@ -45,9 +56,9 @@ async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', wid
       keep: (name, mime, b64) => { (window.__kept = window.__kept || []).push({ name, mime, len: atob(b64).length }); setTimeout(() => window.uz.native('kept', { ok: true, where: mime.startsWith('image/') ? 'pictures' : 'downloads' }), 20); },
       nativeFix: () => {},
     };
-  }, { mode, accept, files, lang });
+  }, { mode, accept, files, lang, preset, multiple, guideSeen, recent, extra, sites });
   await page.goto(ORIGIN + '/assets/www/app.html');
-  await page.waitForSelector('#go');
+  await page.waitForSelector('#go, #use, #share');
   return { page, ctx, errors };
 }
 const deliveredBytes = (page) => page.evaluate(() => window.__delivered && window.__delivered.b64 ? atob(window.__delivered.b64[0]).length : -1);
@@ -240,6 +251,264 @@ console.log('Picker: no copy by default; copy first when the setting is on');
   const k = await page.evaluate(() => window.__kept);
   ok(k && k.length === 1, 'copy kept when the setting is on');
   ok(await page.waitForFunction(() => !!window.__delivered, null, { timeout: 10000 }).then(() => true, () => false), 'and the file still goes to the form');
+  await ctx.close();
+}
+
+console.log('Quality warning when a picture had to lose detail');
+{
+  const { page, ctx } = await open({ picks: ['big-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.click('[data-p="custom"]');
+  await page.selectOption('[data-c="fmt"]', 'image/jpeg');
+  await page.fill('[data-c="max"]', '6');
+  await page.click('#go');
+  await page.waitForSelector('#use, .card.err', { timeout: 90000 });
+  ok(await page.$('.done .note.warn') !== null, 'warns that the file may look worse or is very small');
+  await ctx.close();
+}
+
+console.log('Photo switches: white background, name and date');
+{
+  const { page, ctx } = await open({ picks: ['dated-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.click('[data-p="photo"]');
+  ok(await page.$('#ow') !== null && await page.$('#os') !== null, 'Photo preset shows the two switches');
+  await page.click('[data-p="sig"]');
+  ok(!(await page.$('#ow')), 'other presets don\'t');
+  await page.click('[data-p="photo"]');
+  await page.check('#os');
+  await page.click('#go');
+  await page.waitForSelector('#sn');
+  ok(await page.$eval('#sd', (e) => /^\d{4}-\d{2}-\d{2}$/.test(e.value)), 'asks for the name, with the photo\'s date filled in');
+  await page.fill('#sn', 'Asha Verma'); await page.click('.sheet #ok');
+  await page.waitForSelector('#use', { timeout: 90000 });
+  ok((await page.textContent('.done')).toLowerCase().includes('name'), 'result says the name and date were added');
+  await page.click('#again');
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  ok(await page.isChecked('#os'), 'switch remembered');
+  await ctx.close();
+}
+
+console.log('Several photos at once (app mode)');
+{
+  const { page, ctx } = await open({ mode: 'app', guideSeen: true, picks: ['big-photo.jpg', 'medium-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  ok(await page.evaluate(() => window.__pickedMany === true), 'picker allows several files');
+  await page.click('[data-p="jpg"]');
+  await page.click('#go');
+  await page.waitForSelector('#share', { timeout: 90000 });
+  ok((await page.$$('.done .item')).length === 2, 'two fixed files shown');
+  await page.waitForSelector('#kept b', { timeout: 10000 });
+  ok((await page.evaluate(() => window.__kept.length)) === 2, 'both copies kept');
+  await page.click('#share');
+  ok((await page.evaluate(() => window.__sharedMany || [])).length === 2, 'Share sends both');
+  await ctx.close();
+}
+
+console.log('Several files that are not pictures and not one PDF');
+{
+  const { page, ctx } = await open({ mode: 'app', guideSeen: true, picks: ['big-photo.jpg', 'resume-text.docx'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.click('[data-p="small"]');
+  await page.click('#go');
+  await page.waitForSelector('.card.err');
+  ok((await page.textContent('.card.err')).includes('PDF'), 'explains: one file, or PDF');
+  await ctx.close();
+}
+
+console.log('Recently fixed files');
+{
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: ['big-photo.jpg'] });
+  ok(!(await page.$('.recent')), 'nothing listed at first');
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.click('[data-p="photo"]');
+  await page.click('#go'); await page.waitForSelector('#use', { timeout: 90000 });
+  ok((await page.evaluate(() => window.__recent.length)) === 1, 'fixed file remembered');
+  await page.click('#again');
+  await page.waitForSelector('.recent li');
+  ok((await page.textContent('.recent')).includes('today'), 'listed on the home screen');
+  await page.click('[data-ru]');
+  ok((await page.evaluate(() => window.__delivered && window.__delivered.recent)).length === 1, 'Use hands it straight to the form');
+  await page.click('#rclear');
+  ok(!(await page.$('.recent')), 'Clear removes them');
+  await ctx.close();
+  const p2 = await open({ accept: ['application/pdf'], recent: [{ id: 'r1', name: 'photo.jpg', size: 30000, mime: 'image/jpeg', time: Date.now() }] });
+  ok(!(await p2.page.$('.recent')), 'a PDF-only form doesn\'t list photos');
+  await p2.ctx.close();
+}
+
+console.log('Home-screen shortcut and "Not right?"');
+{
+  const { page, ctx } = await open({ mode: 'app', preset: 'sig', picks: ['signature-photo.jpg'] });
+  await page.waitForSelector('.files li');
+  ok(await page.evaluate(() => window.__picked === 1), 'shortcut opens the file picker straight away');
+  ok(!(await page.$('.sheet')), 'no guide in the way');
+  ok(await page.$eval('[data-p="sig"]', (b) => b.getAttribute('aria-checked') === 'true'), 'Signature preset chosen');
+  await page.click('#go'); await page.waitForSelector('#share', { timeout: 90000 });
+  const href = await page.$eval('a[href^="mailto:"]', (a) => a.href);
+  const body = decodeURIComponent(href.split('body=')[1]);
+  ok(href.startsWith('mailto:uplozo@globlly.com') && body.includes('140 × 60'), '"Not right?" email has the limits and result');
+  ok(!body.includes('signature-photo'), 'and never the file name');
+  await ctx.close();
+}
+
+console.log('Read limits from a screenshot');
+{
+  const { page, ctx } = await open({ picks: ['big-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  ok((await page.textContent('#shotmsg')).includes('screenshot'), 'tip says to take a screenshot first');
+  await page.evaluate(() => { window.__ocrText = 'Online Application Form\nUpload your photograph\nFormat: JPG only\nSize between 15 KB and 40 KB\nDimensions 350 x 450 pixels'; });
+  await page.click('#shot');
+  await page.waitForSelector('.parsed b');
+  ok((await page.textContent('.parsed')).includes('350 × 450'), 'one upload: limits used straight away');
+  await fixAndUse(page);
+  ok(JSON.stringify(await jpegSize(page)) === '[350,450]', 'fixed to the screenshot\'s pixels');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ picks: ['signature-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.evaluate(() => { window.__ocrText = 'Instructions for uploading\nPhotograph: JPG, 20 KB to 50 KB, 200 x 230 pixels\nSignature: JPG, 10 KB to 20 KB, 140 x 60 pixels'; });
+  await page.click('#shot');
+  await page.waitForSelector('.choices');
+  ok((await page.$$('.choices [data-ch]')).length === 2, 'photo and signature in one screenshot: asks which');
+  await page.click('.choices [data-ch="1"]');
+  ok((await page.textContent('.parsed')).includes('140 × 60'), 'signature limits chosen');
+  ok(!(await page.$('.choices')), 'question goes away');
+  await page.evaluate(() => { window.__ocrText = 'Welcome to the portal. Click here to login.'; });
+  await page.click('#shot');
+  await page.waitForFunction(() => /No upload limits/.test(document.querySelector('#shotmsg').textContent));
+  ok(true, 'screenshot without limits is explained');
+  await page.evaluate(() => { window.__ocrText = null; });
+  await page.click('#shot');
+  await page.waitForFunction(() => !document.querySelector('#shot').disabled);
+  ok((await page.textContent('.parsed')).includes('140 × 60'), 'cancelling the picker changes nothing');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['application/pdf'], picks: ['small-cert.pdf'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.evaluate(() => { window.__ocrText = 'Photograph: JPG, 20 KB to 50 KB\nCaste certificate: PDF only, maximum 300 KB'; });
+  await page.click('#shot');
+  await page.waitForSelector('.parsed b');
+  ok(!(await page.$('.choices')) && (await page.textContent('.parsed')).includes('300 KB'), 'PDF-only form: the PDF part is used without asking');
+  await ctx.close();
+}
+
+console.log('Copied instructions');
+{
+  const { page, ctx } = await open({ picks: ['big-photo.jpg'] });
+  ok(await page.evaluate(() => window.__ready === true && window.__clipOn === true), 'asks Android to check the clipboard');
+  await page.evaluate(() => window.uz.native('clip', { text: 'Your OTP is 482913. Do not share it.' }));
+  ok(!(await page.$('.clip')), 'ordinary copied text is ignored');
+  await page.evaluate(() => window.uz.native('clip', { text: 'Photo should be in JPG format of size 20 KB to 50 KB and 200 x 230 pixels' }));
+  await page.waitForSelector('.clip');
+  ok((await page.textContent('.clip')).includes('20–50 KB'), 'offers the copied limits');
+  await page.click('.clip [data-cl="0"]');
+  ok(!(await page.$('.clip')) && (await page.textContent('.parsed')).includes('200 × 230'), 'Use applies them');
+  await page.evaluate(() => window.uz.native('clip', { text: 'Signature 10 KB to 20 KB' }));
+  ok(!(await page.$('.clip')), 'not offered again while instructions are already in use');
+  await page.click('#gear'); await page.uncheck('#cb');
+  ok(await page.evaluate(() => window.__clipOn === false), 'can be turned off in Settings');
+  await ctx.close();
+}
+
+console.log('My presets');
+{
+  const { page, ctx } = await open({ picks: ['big-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await page.click('[data-p="custom"]');
+  await page.selectOption('[data-c="fmt"]', 'image/jpeg');
+  await page.fill('[data-c="min"]', '30'); await page.fill('[data-c="max"]', '60');
+  await page.fill('[data-c="w"]', '300'); await page.fill('[data-c="h"]', '400');
+  await page.click('#savep'); await page.fill('#pn', 'SSC photo'); await page.click('.sheet #ok');
+  await page.waitForSelector('.chip.mine');
+  ok(await page.$eval('.chip.mine', (b) => b.getAttribute('aria-checked') === 'true' && b.textContent.includes('SSC photo') && b.textContent.includes('300 × 400')), 'saved and selected');
+  await page.reload(); await page.waitForSelector('#go');
+  ok(await page.$eval('.chip.mine', (b) => b.getAttribute('aria-checked') === 'true'), 'still there next time');
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  await fixAndUse(page);
+  ok(JSON.stringify(await jpegSize(page)) === '[300,400]', 'fixes with my preset');
+  await page.click('#gear');
+  await page.click('[data-mp]');
+  await page.click('#cx');
+  ok(!(await page.$('.chip.mine')), 'removed in Settings');
+  await ctx.close();
+  const p2 = await open({ accept: ['application/pdf'] });
+  await p2.page.evaluate(() => localStorage.setItem('uz.myPresets', JSON.stringify([{ id: 'a', name: 'SSC photo', rule: { types: ['image/jpeg'], sizeKB: { max: 50 } } }])));
+  await p2.page.reload(); await p2.page.waitForSelector('#go');
+  ok(!(await p2.page.$('.chip.mine')), 'a photo preset is hidden on a PDF-only form');
+  await p2.ctx.close();
+}
+
+console.log('Uplozo browser: the page script reads the tapped field\'s limits');
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { window.UplozoPage = { field: (j) => { (window.__fields = window.__fields || []).push(JSON.parse(j)); } }; });
+  await page.addInitScript({ path: 'android/app/src/main/assets/inject/page.js' });
+  await page.route('https://forms.example.in/**', (r) => r.fulfill({ contentType: 'text/html', body: readFileSync('site/try/index.html') }));
+  await page.goto('https://forms.example.in/apply');
+  page.on('filechooser', (fc) => fc.setFiles([]).catch(() => {}));
+  await page.click('#photo');
+  await page.waitForFunction(() => window.__fields && window.__fields.length === 1);
+  const f1 = await page.evaluate(() => window.__fields[0]);
+  ok(f1.host === 'forms.example.in' && f1.key === 'photo', 'reports the site and the field');
+  ok(f1.rule.sizeKB && f1.rule.sizeKB.min === 20 && f1.rule.sizeKB.max === 50 && f1.rule.pixels && f1.rule.pixels.width === 200, 'reads 20–50 KB and 200 × 230 from the help text');
+  await page.click('label[for="aadhaar"]');
+  await page.waitForFunction(() => window.__fields.length === 2);
+  const f2 = await page.evaluate(() => window.__fields[1]);
+  ok(f2.key === 'aadhaar' && f2.rule.types.includes('application/pdf') && f2.rule.sizeKB.max === 500, 'tapping the label works too (PDF, 500 KB)');
+  await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png'; i.name = 'hidden-upload'; document.body.append(i); i.style.display = 'none'; document.body.insertAdjacentHTML('beforeend', '<button id="fancy">Upload</button>'); document.getElementById('fancy').onclick = () => i.click(); });
+  await page.click('#fancy');
+  await page.waitForFunction(() => window.__fields.length === 3);
+  ok((await page.evaluate(() => window.__fields[2].key)) === 'hidden-upload', 'a styled button that opens a hidden field is caught');
+  await ctx.close();
+}
+
+console.log('Uplozo browser: the field\'s limits are used automatically');
+{
+  const field = { host: 'forms.example.in', key: 'photo', label: 'Photograph', rule: { types: ['image/jpeg'], sizeKB: { min: 20, max: 50 }, pixels: { width: 200, height: 230, mode: 'exact' }, kind: 'photo' }, confidence: 0.6, source: 'text' };
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: ['big-photo.jpg'], extra: { site: 'forms.example.in', field } });
+  await page.waitForSelector('#use', { timeout: 90000 });
+  ok(await page.evaluate(() => window.__picked === 1), 'opens the phone\'s file picker straight away');
+  ok(true, 'fixes the picked file without any tap');
+  await page.click('#use');
+  const n = await deliveredBytes(page);
+  ok(n >= 20 * 1024 && n <= 50 * 1024 && JSON.stringify(await jpegSize(page)) === '[200,230]', 'the form gets 20–50 KB at 200 × 230');
+  ok(!(await page.evaluate(() => window.__siteRule)), 'nothing to remember when the page\'s limits were used');
+  await ctx.close();
+}
+{
+  const field = { host: 'forms.example.in', key: 'sign', rule: { types: ['image/jpeg'] }, confidence: 0.4 };
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: ['signature-photo.jpg'], extra: { site: 'forms.example.in', field } });
+  await page.waitForSelector('.files li');
+  ok((await page.textContent('.pagefrom')).includes('doesn’t say'), 'a field without stated limits: says so and asks');
+  ok(!(await page.$('#use')), 'and doesn\'t fix on its own');
+  await page.click('[data-p="sig"]'); await page.click('#go');
+  await page.waitForSelector('#use', { timeout: 90000 }); await page.click('#use');
+  const saved = await page.evaluate(() => window.__siteRule);
+  ok(saved && saved.host === 'forms.example.in' && saved.key === 'sign' && JSON.parse(saved.rule).pixels.width === 140, 'the chosen limits are remembered for this site\'s field');
+  await ctx.close();
+}
+{
+  const field = { host: 'forms.example.in', key: 'sign', rule: { types: ['image/jpeg'] }, confidence: 0.4 };
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: ['signature-photo.jpg'], extra: { site: 'forms.example.in', field, saved: { types: ['image/jpeg'], sizeKB: { min: 10, max: 20 }, pixels: { width: 140, height: 60, mode: 'exact' }, kind: 'signature' } } });
+  await page.waitForSelector('#use', { timeout: 90000 });
+  ok((await page.textContent('.done')).length > 0 && JSON.stringify(await (async () => { await page.click('#use'); return jpegSize(page); })()) === '[140,60]', 'next time: fixed automatically with the remembered limits');
+  await ctx.close();
+}
+
+console.log('Home screen: open a form\'s website');
+{
+  const { page, ctx } = await open({ mode: 'app', guideSeen: true, sites: [{ url: 'https://ssc.gov.in/login', host: 'ssc.gov.in', title: 'SSC', time: Date.now() }] });
+  ok(await page.$('#openurl') !== null, 'address box on the home screen');
+  await page.fill('#openurl', 'upsconline.nic.in'); await page.click('#opengo');
+  ok((await page.evaluate(() => window.__opened)) === 'upsconline.nic.in', 'Open starts Uplozo\'s browser with it');
+  await page.click('[data-site]');
+  ok((await page.evaluate(() => window.__opened)) === 'https://ssc.gov.in/login', 'sites opened before are one tap away');
+  await page.click('#gear'); await page.click('#clrs');
+  ok(await page.evaluate(() => window.__clearedBrowsing === true), 'Settings can sign out of all sites');
   await ctx.close();
 }
 

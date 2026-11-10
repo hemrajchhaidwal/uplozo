@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Press and hold the Uplozo icon: start straight on a preset, with the file picker open. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedAttribute">
+    <shortcut android:shortcutId="photo" android:enabled="true" android:icon="@drawable/ic_sc_photo"
+        android:shortcutShortLabel="@string/sc_photo" android:shortcutLongLabel="@string/sc_photo_long">
+        <intent android:action="android.intent.action.VIEW" android:data="uplozo://preset/photo"
+            android:targetPackage="com.globlly.uplozo" android:targetClass="com.globlly.uplozo.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="sig" android:enabled="true" android:icon="@drawable/ic_sc_sig"
+        android:shortcutShortLabel="@string/sc_sig" android:shortcutLongLabel="@string/sc_sig_long">
+        <intent android:action="android.intent.action.VIEW" android:data="uplozo://preset/sig"
+            android:targetPackage="com.globlly.uplozo" android:targetClass="com.globlly.uplozo.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="pdf" android:enabled="true" android:icon="@drawable/ic_sc_pdf"
+        android:shortcutShortLabel="@string/sc_pdf" android:shortcutLongLabel="@string/sc_pdf_long">
+        <intent android:action="android.intent.action.VIEW" android:data="uplozo://preset/pdf"
+            android:targetPackage="com.globlly.uplozo" android:targetClass="com.globlly.uplozo.MainActivity" />
+    </shortcut>
+</shortcuts>

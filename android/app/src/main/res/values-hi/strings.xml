@@ -5,4 +5,27 @@
     <string name="fix_with_uplozo">Uplozo से ठीक करें</string>
     <string name="no_webview">इस फ़ोन में Android System WebView नहीं है या बंद है। इसे चालू करें (Settings → Apps → Android System WebView) या Play Store से अपडेट करें।</string>
     <string name="page_restarted">यह फ़ाइल इस फ़ोन की मेमोरी के लिए बहुत बड़ी थी। कम पेज या छोटी फ़ाइल आज़माएँ।</string>
+    <string name="sc_photo">फ़ोटो ठीक करें</string>
+    <string name="sc_photo_long">फ़ॉर्म के लिए फ़ोटो ठीक करें</string>
+    <string name="sc_sig">हस्ताक्षर ठीक करें</string>
+    <string name="sc_sig_long">फ़ॉर्म के लिए हस्ताक्षर ठीक करें</string>
+    <string name="sc_pdf">PDF बनाएँ</string>
+    <string name="sc_pdf_long">PDF बनाएँ या छोटी करें</string>
+    <string name="br_label">Uplozo ब्राउज़र</string>
+    <string name="br_share_label">फ़ॉर्म Uplozo में खोलें</string>
+    <string name="br_hint">फ़ॉर्म की वेबसाइट, जैसे ssc.gov.in</string>
+    <string name="br_tip">इस पेज का हर Choose file फ़ील्ड की सीमाओं के हिसाब से अपने-आप ठीक होगा।</string>
+    <string name="br_close">बंद करें</string>
+    <string name="br_menu">और</string>
+    <string name="br_reload">फिर से लोड करें</string>
+    <string name="br_open_chrome">Chrome में खोलें</string>
+    <string name="br_copy">लिंक कॉपी करें</string>
+    <string name="br_stay">यहीं रहें</string>
+    <string name="br_google_title">Google से साइन-इन सिर्फ़ Chrome में</string>
+    <string name="br_google_text">Google दूसरे ऐप्स के अंदर Google से साइन-इन नहीं करने देता। साइट का अपना लॉगिन इस्तेमाल करें, या Chrome में जारी रखें।</string>
+    <string name="br_ssl">इस साइट का सुरक्षा सर्टिफ़िकेट सही नहीं है, इसलिए Uplozo ने इसे नहीं खोला।</string>
+    <string name="br_no_app">इस फ़ोन में यह लिंक खोलने वाला कोई ऐप नहीं है।</string>
+    <string name="br_downloading">डाउनलोड हो रहा है: %1$s</string>
+    <string name="br_saved">Download में सेव हुई: %1$s</string>
+    <string name="br_save_failed">फ़ाइल सेव नहीं हो सकी।</string>
 </resources>

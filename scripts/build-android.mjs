@@ -1,16 +1,20 @@
 // Builds the screen and converter for the Android app into android/app/src/main/assets/www/.
-// Same converter code as the Chrome extension; nothing is downloaded at run time (the app has no INTERNET permission).
+// Same converter code as the Chrome extension; nothing is downloaded at run time (the converter pages are offline).
 //   app.js     the screen: small, built for old WebViews (Chrome 61), so it always opens
 //   engine.js  the converter: pdf.js, pdf-lib, MediaPipe, Office; needs a WebView of Chrome 80 or newer
+//   ../inject/page.js  runs in websites opened in Uplozo’s browser, to read upload fields’ limits
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, copyFileSync, writeFileSync } from 'node:fs';
 
 const OUT = 'android/app/src/main/assets/www';
 rmSync(OUT, { recursive: true, force: true });
+rmSync('android/app/src/main/assets/inject', { recursive: true, force: true });
 mkdirSync(OUT + '/vendor', { recursive: true });
 
 const common = { bundle: true, format: 'iife', outdir: OUT, minifySyntax: true, minifyWhitespace: true, legalComments: 'inline', logLevel: 'warning', define: { UPLOZO_API: '""', UPLOZO_DEV: 'false' } };
 await build({ ...common, entryPoints: { app: 'src/android/app.js' }, target: 'chrome61' });
+// Injected into websites opened in Uplozo's browser: reads an upload field's limits when it is tapped.
+await build({ ...common, entryPoints: { page: 'src/android/page.js' }, target: 'chrome61', outdir: 'android/app/src/main/assets/inject' });
 await build({ ...common, entryPoints: { engine: 'src/android/engine.js' }, target: 'chrome80' });
 
 copyFileSync('src/android/app.html', OUT + '/app.html');

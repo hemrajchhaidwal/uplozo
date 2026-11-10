@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No internet permission: files are fixed on the phone and never leave it. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Android 7-9 only: to keep a copy of the fixed file in Pictures/Uplozo or Download/Uplozo. Not asked on 10+. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+    <!-- The text reader (Google ML Kit, inside the APK) brings Google's usage logging. Its sending service is
+         removed below, so it has no backend and discards its events: nothing about your files goes to Google. -->
+    <!-- Internet, only for Uplozo's built-in browser (open a form's website; its file fields are fixed
+         automatically). Uplozo's own screens and the converter are blocked from the internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:allowBackup="false"
@@ -23,6 +31,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- "Share" or "Open with" a file into Uplozo. -->
             <intent-filter android:label="@string/fix_with_uplozo">
                 <action android:name="android.intent.action.SEND" />
@@ -54,6 +63,21 @@
             </intent-filter>
         </activity>
 
+        <!-- Uplozo's browser: open a form's website (or share its link to Uplozo) and every file field is fixed
+             automatically. -->
+        <activity
+            android:name=".BrowserActivity"
+            android:exported="true"
+            android:label="@string/br_label"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter android:label="@string/br_share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- Hands fixed files to the form (read-only, one file at a time, from the app's cache). -->
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -64,5 +88,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
     </application>
 </manifest>

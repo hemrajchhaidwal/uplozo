@@ -49,11 +49,18 @@ jobs:
           UPLOZO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           UPLOZO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           UPLOZO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
-      - name: Name the APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk "uplozo-$UPLOZO_VERSION.apk"
+        run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease bundleRelease
+      - name: Name the APK and the Play bundle
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "uplozo-$UPLOZO_VERSION.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "uplozo-$UPLOZO_VERSION.aab"
       - uses: actions/upload-artifact@v4
         with: { name: 'uplozo-apk', path: 'uplozo-*.apk' }
+      # The .aab is what you upload to Google Play (Play Console → Test and release → Create new release).
+      # Only a bundle signed with your key (scripts/setup-android-signing.sh) is accepted there.
+      - if: env.UPLOZO_KEYSTORE != ''
+        uses: actions/upload-artifact@v4
+        with: { name: 'uplozo-play-bundle', path: 'uplozo-*.aab' }
       - name: Put it on the android-test release (download on the phone from there)
         if: github.event_name != 'pull_request'
         env: { GH_TOKEN: '${{ github.token }}' }
