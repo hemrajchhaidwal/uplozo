@@ -52,6 +52,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          show_full_output: true   # so a failure shows the reason in the log (private repo)
           prompt: |
             Uplozo (https://uplozo.globlly.com) fixes photos, signatures and PDFs to meet online form upload limits, free,
             on the user's device (Chrome extension, Android app, website with exam guides). Read monthly.md and

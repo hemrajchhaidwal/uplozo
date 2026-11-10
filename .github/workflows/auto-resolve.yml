@@ -58,6 +58,7 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          show_full_output: true   # so a failure shows the reason in the log (private repo)
           prompt: |
             You are maintaining Uplozo, a Chrome extension that fixes files to meet upload field limits (see README.md, CHANGELOG.md).
             Work on GitHub issue #${{ env.ISSUE }} in mode "${{ env.MODE }}". Read it first: `gh issue view ${{ env.ISSUE }} --comments`.
