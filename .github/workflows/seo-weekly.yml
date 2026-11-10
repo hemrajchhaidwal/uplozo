@@ -6,7 +6,7 @@
 #   3. when exam limits or form dates changed: a second, separate Claude run re-reads the official source and confirms
 #      every changed figure. Figures it can't confirm (or whose site it can't open) are held back and tried again next
 #      week; everything else merges. A pull request that fails its tests or CI is closed and retried next week.
-# It also writes 3 Short/Reel scripts and renders them as videos (release "Shorts <date>", issue "Shorts").
+# It also writes 4 Reel scripts and renders them as real demo videos with an AI voiceover (release "Shorts <date>", issue "Shorts").
 # Undo a merged change with GitHub's "Revert" button on its pull request.
 name: SEO weekly
 on:
@@ -123,10 +123,23 @@ jobs:
                  `python3 .claude/skills/ig-caption/caption.py <file> --keywords "<2 search terms>"` until no FAIL.
               d. The carousel with /ig-carousel and its caption (Job B), same rules, 6–10 slides.
             Write shorts.json (not committed), a JSON array of 4 in posting order:
-              {"title": "<YouTube title, under 70 characters>", "hook": "<spoken hook>", "onscreen": "<hook card, 6 words max>",
-               "lines": ["<4–6 spoken lines, under 60 characters each>"], "page": "/exams/<slug>/ or /tools/<slug>/ or /hi/tools/<slug>/",
+              {"title": "<YouTube title, under 70 characters>", "hook": "<spoken hook>", "hook_hi": "<the hook in Hindi script>",
+               "onscreen": "<hook card, 6 words max>",
+               "lines": [{"say": "<spoken line, under 60 characters>", "hi": "<the same line in Hindi script>", "scene": "stake|file|preset|fix|result|compare|end"}, 4–6 of them],
+               "page": "/exams/<slug>/ or /tools/<slug>/ or /hi/tools/<slug>/", "preset": "<the page's doc or preset id the Reel shows, e.g. sign>",
                "description": "<2 sentences for YouTube and Facebook>", "caption": "<the Instagram caption>",
                "hashtags": ["#...", up to 5], "formula": "<hook formula id and name>"}
+            Every Reel is a REAL demo with an AI voiceover (scripts/seo/reels.mjs): it does the fix on our own page with a
+            sample phone photo or signature, then cuts the video to the spoken lines, one scene per line: stake (the
+            phone file and its size in red), file (choosing it in Uplozo), preset (tapping the form's limit), fix
+            (tapping Fix file), result (the result line), compare (before/after), end (logo, "save this"). So write
+            Reels about a photo or signature on that page (other pages get a plain slideshow), keep the order of those
+            steps, and never type the result numbers: write {before}, {after}, {px} (pixels) and {limit} (the page's
+            KB limit) and they are filled in from the real fix, in the lines, title, caption and description. The
+            lines are spoken by an AI voice: write them as people talk. "say" is the caption (Hinglish in Latin letters);
+            "hi" is exactly the same words in Hindi (Devanagari) script, which is what the voice speaks: English words
+            written as they sound (अपलोज़ो, सिग्नेचर, फ़िक्स फ़ाइल), exam short forms letter by letter with spaces (जे ई ई,
+            एस एस सी, आई बी पी एस), "KB" and the {placeholders} left as they are.
             and carousel.json (not committed), a JSON array of 1: {"page": "...", "slides": [{"head": "...", "body": "..."}],
             "caption": "...", "alt": "..."} (cover first, recap and the ask last; a body line starting with "- " becomes a list row; *word*
             is shown in italic). Only figures that are on that page. Check both with
@@ -136,14 +149,27 @@ jobs:
           claude_args: >-
             --max-turns 100
             --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(python3 .claude/skills/*),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
+      - name: Free offline voice (Kokoro, used when ElevenLabs is not set up or out of credits)
+        if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
+        uses: actions/cache@v4
+        with:
+          path: .kokoro
+          key: kokoro-v1.0-int8
       - name: Shorts for the week (videos)
         if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
         env:
+          KOKORO_MODEL: .kokoro/kokoro-v1.0.int8.onnx
+          KOKORO_VOICES: .kokoro/voices-v1.0.bin
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE }}
+          ELEVENLABS_MODEL: ${{ vars.ELEVENLABS_MODEL }}
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
-          node scripts/seo/shorts.mjs shorts.json out-shorts || { echo "No video could be made this week."; exit 0; }
+          ( mkdir -p .kokoro && cd .kokoro && R=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0 &&
+            { [ -s kokoro-v1.0.int8.onnx ] || curl -fsSLO "$R/kokoro-v1.0.int8.onnx"; } && { [ -s voices-v1.0.bin ] || curl -fsSLO "$R/voices-v1.0.bin"; } &&
+            pip install -q --break-system-packages kokoro-onnx soundfile ) || echo "::warning::Kokoro (the free fallback voice) could not be set up."
+          node scripts/seo/reels.mjs shorts.json out-shorts dist-site || { echo "No video could be made this week."; exit 0; }
+          grep -q "NO VOICE" out-shorts/report.txt && echo "::warning::Some videos have no voiceover: $(grep -m1 'NO VOICE' out-shorts/report.txt). Add or top up the ELEVENLABS_API_KEY secret."
           [ -s carousel.json ] && { node scripts/seo/carousel.mjs carousel.json out-shorts || echo "No carousel this week."; }
           TAG="shorts-$(date -u +%F)"; WEEK="$(date -u +%-d\ %B\ %Y)"
           { echo "This week's Shorts / Reels: download the .mp4, post it with the matching .txt (title, description, hashtags)."; for f in out-shorts/short-*.txt; do echo; echo "**$(basename "$f" .txt)**"; echo; cat "$f"; done; } > notes.md
@@ -153,7 +179,7 @@ jobs:
           gh label create seo-shorts --color 7F56D9 --force >/dev/null
           N=$(gh issue list --label seo-shorts --state open --json number -q '.[0].number')
           [ -n "$N" ] || N=$(gh issue create --title "Shorts" --label seo-shorts --body "Every Monday: 3 vertical videos for YouTube Shorts and Instagram Reels, made from the week's exams and searches." | grep -o '[0-9]*$')
-          { echo "### Week of $WEEK"; echo; echo "Videos: $URL"; echo; cat notes.md; } > shorts-body.md
+          { echo "### Week of $WEEK"; echo; echo "Videos: $URL"; echo; echo '```'; cat out-shorts/report.txt; echo '```'; echo; cat notes.md; } > shorts-body.md
           gh issue comment "$N" --body-file shorts-body.md
       - name: Open the pull request
         id: pr

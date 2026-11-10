@@ -48,3 +48,10 @@ held.txt
 held.md
 held-issue.md
 carousel.json
+
+# weekly Reels: free voice model files
+.kokoro/
+
+# local secrets
+.env
+__pycache__/

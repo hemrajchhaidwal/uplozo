@@ -1,5 +1,5 @@
 // Turns the Monday run's Short scripts (shorts.json) into vertical videos for YouTube Shorts and Instagram Reels:
-// 1080 × 1920 MP4, about 20–45 s, drawn from the same artwork as the page they promote (the page's photo, the
+// 1080 × 1920 MP4 (text inside Instagram's safe zone: y 230–1440, right 230 px clear), about 20–45 s, drawn from the same artwork as the page they promote (the page's photo, the
 // "rejected → accepted" picture or the exam's size diagram), with big captions, the page address and the logo.
 // With ELEVENLABS_API_KEY the lines are also spoken (multilingual voice, so Hinglish works); without it the video
 // is silent with captions. Needs Playwright's Chromium and ffmpeg.
@@ -16,6 +16,7 @@ import { TOOLS } from '../../site/content/tools.mjs';
 import { EXAMS } from '../../site/content/exams.mjs';
 import { PHOTOS, TOOL_PHOTO, EXAM_PHOTO } from '../../site/content/photos.mjs';
 import { TOOL_ART, fixArt, examBadge, specArt, icon } from '../site-art.mjs';
+import { speakOne } from './voice.mjs';
 
 const ORIGIN = 'https://uplozo.globlly.com';
 const FPS = 24;
@@ -44,13 +45,9 @@ export function timeline(s, D) {
 }
 
 async function speak(text, file) {
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key) return false;
-  const voice = process.env.ELEVENLABS_VOICE || '21m00Tcm4TlvDq8ikWAM';
-  const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + voice + '?output_format=mp3_44100_128', { method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2' }) });
-  if (!r.ok) { console.log('  voice skipped: ElevenLabs answered ' + r.status); return false; }
-  writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-  return true;
+  const why = await speakOne(text, file);
+  if (why) console.log('  voice skipped: ' + why);
+  return !why;
 }
 const seconds = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim());
 
@@ -66,19 +63,19 @@ function html(s, v, tl) {
   .brand{position:absolute;left:64px;top:72px;display:flex;align-items:center;gap:18px;font-weight:800;font-size:46px}
   .brand svg{width:72px;height:72px}
   .free{position:absolute;right:64px;top:84px;background:#0B1715;color:#fff;border-radius:99px;padding:12px 26px;font-weight:700;font-size:30px}
-  .hook{position:absolute;left:64px;right:64px;top:210px;height:270px;display:flex;align-items:center;font-weight:800;font-size:92px;line-height:1.05;letter-spacing:-.03em}
-  .photo{position:absolute;left:64px;right:64px;top:510px;height:820px;border-radius:48px;overflow:hidden;box-shadow:0 60px 120px -60px rgba(11,23,21,.5)}
+  .hook{position:absolute;left:64px;right:230px;top:240px;height:250px;display:flex;align-items:center;font-weight:800;font-size:82px;line-height:1.05;letter-spacing:-.03em}
+  .photo{position:absolute;left:64px;right:64px;top:520px;height:660px;border-radius:48px;overflow:hidden;box-shadow:0 60px 120px -60px rgba(11,23,21,.5)}
   .photo img{width:100%;height:100%;object-fit:cover}
-  .card{position:absolute;left:84px;right:84px;top:1040px;transform-origin:50% 0}
-  .card .fixart{transform:scale(2.05);transform-origin:0 0;width:442px}
+  .card{position:absolute;left:70px;right:230px;top:850px;transform-origin:50% 0}
+  .card .fixart{transform:scale(1.76);transform-origin:0 0;width:442px}
   .ex-card{background:#fff;border:2px solid #E4EBE9;border-radius:40px;padding:36px;box-shadow:0 50px 100px -50px rgba(11,23,21,.5)}
   .ex-top{display:flex;align-items:center;gap:28px;font-size:56px;font-weight:800;margin-bottom:18px}
-  .ex-card .specart{width:420px!important;height:auto!important;display:block;margin:0 auto}
+  .ex-card .specart{width:250px!important;height:auto!important;display:block;margin:0 auto}
   .ex-card ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
   .ex-card li{display:flex;justify-content:space-between;gap:20px;font-size:31px;border-top:2px solid #EEF3F2;padding-top:12px}
   .ex-card li span{color:#5B6B68}
-  .cap{position:absolute;left:64px;right:64px;top:210px;height:270px;display:flex;align-items:center}
-  .cap p{margin:0;background:#0B1715;color:#fff;border-radius:32px;padding:26px 36px;font-size:54px;line-height:1.22;font-weight:700;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+  .cap{position:absolute;left:64px;right:230px;top:240px;height:250px;display:flex;align-items:center}
+  .cap p{margin:0;background:#0B1715;color:#fff;border-radius:32px;padding:26px 36px;font-size:50px;line-height:1.22;font-weight:700;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
   .cta{position:absolute;left:64px;right:64px;top:620px;text-align:center}
   .cta .big{display:inline-flex;align-items:center;gap:26px;font-size:88px;font-weight:800;letter-spacing:-.02em}
   .cta .big svg{width:140px;height:140px}
@@ -115,7 +112,7 @@ async function main() {
     if (!v || !s.hook || !Array.isArray(s.lines) || !s.lines.length) { console.log('skip short ' + (i + 1) + ': page or lines missing (' + s.page + ')'); continue; }
     const n = made + 1, base = join(OUT, 'short-' + n), tmp = join(OUT, '.frames-' + n), voice = base + '.mp3';
     rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp);
-    const spoken = await speak([s.hook, ...s.lines].join('. '), voice);
+    const spoken = await speak(s.speak || [s.hook, ...s.lines].join('. '), voice);
     const D = Math.min(58, Math.max(18, spoken ? seconds(voice) + 4.5 : 4 + s.lines.length * 3.4));
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     await page.setContent(html(s, v, timeline(s, D)), { waitUntil: 'load' });

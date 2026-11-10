@@ -253,16 +253,20 @@ automatically: the rest of the week's changes still merge, the held figures are 
 for an official check" issue, and next Monday tries again. A pull request that fails its tests or CI is closed and
 retried next week. To undo a merged change, press **Revert** on its pull request.
 
-The same run writes 3 Short/Reel scripts and turns them into **vertical videos** (`scripts/seo/shorts.mjs`:
-1080 × 1920 MP4 with the page's photo and picture, captions and the page address; spoken too with the optional
-`ELEVENLABS_API_KEY`). They are published as a GitHub release "Shorts <date>" with a cover image and a text file
+The same run writes 4 Reel scripts and turns them into **real demo videos with an AI voiceover**
+(`scripts/seo/reels.mjs`): it does the fix on our own page in a phone-size browser with a sample phone photo or
+signature (`scripts/seo/capture.mjs`), puts the real numbers into the script (`{before}`, `{after}`, `{px}`,
+`{limit}`), speaks each line (`scripts/seo/voice.mjs`: ElevenLabs with the optional `ELEVENLABS_API_KEY`, voice
+`ELEVENLABS_VOICE`, else the free offline Kokoro voice speaking each line's Hindi-script version in Hindi mode, so every video is spoken) and cuts the video to the voice,
+one scene per line (`scripts/seo/reel-demo.mjs`). Scripts about PDFs get the voiced slideshow (`shorts.mjs`).
+They are published as a GitHub release "Shorts <date>" with a cover image and a text file
 (title, description, hashtags) for each, and linked in the **Shorts** issue.
 
 **Social (Instagram, YouTube, Facebook)**: the Monday run plans and writes the week's 5 posts (4 Reels/Shorts and 1 carousel, as /ig-plan recommends)
 with the Instagram skills in `.claude/skills/` (ig-plan, ig-reel, ig-caption, ig-human, ig-carousel, ig-viral;
 MIT, from github.com/Jakeschincariol/instagram-agent-skill). Hooks are scored with `hookscore.py`, scripts timed with
 `beats.py`, every line run through the humanizer, captions linted with `caption.py`. It follows `social/voice.md`
-and logs each post in `social/log.md`. `scripts/seo/shorts.mjs` and `scripts/seo/carousel.mjs` render them; the
+and logs each post in `social/log.md`. `scripts/seo/reels.mjs` and `scripts/seo/carousel.mjs` render them; the
 deploy puts them at `/shorts/latest/`; the scheduled task "Uplozo weekly social posting" schedules them through
 Voholabs Studio on Uplozo's YouTube, Instagram, Facebook and LinkedIn: 5 posts a week at 18:30 (Reels on Monday, Thursday, Friday and Sunday, the carousel on Tuesday; YouTube gets the Reels only). Comments,
 DMs, likes and follows are never automated (Instagram's terms). Monthly, with the optional `YT_API_KEY`,

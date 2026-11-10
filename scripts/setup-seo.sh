@@ -72,9 +72,9 @@ printf '  Pexels API key, or Return to skip (then existing photos are reused): '
 PX=$(printf %s "$PX" | tr -d '[:space:]'); [ -n "$PX" ] && gh secret set PEXELS_KEY --repo "$REPO" --body "$PX" >/dev/null && ok "Stored as PEXELS_KEY"
 unset PX
 
-b "Optional: a voice for the weekly Shorts videos"
-note "The Monday run makes 3 vertical videos with captions. With an ElevenLabs API key they are also spoken"
-note "(Hinglish works). About 1,500 characters a week; skip to keep them captions-only."
+b "Optional: a better voice for the weekly Reels"
+note "Every Monday video already gets a free AI voiceover (Kokoro). With an ElevenLabs API key it uses a natural"
+note "Hindi/English voice instead. About 1,200 characters a week, inside ElevenLabs' free 10,000 a month."
 printf '  ElevenLabs API key, or Return to skip: '; read -rs EL </dev/tty; echo
 EL=$(printf %s "$EL" | tr -d '[:space:]'); [ -n "$EL" ] && gh secret set ELEVENLABS_API_KEY --repo "$REPO" --body "$EL" >/dev/null && ok "Stored as ELEVENLABS_API_KEY"
 unset EL
