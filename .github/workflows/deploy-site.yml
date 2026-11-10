@@ -5,7 +5,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/deploy-site.yml]
+    paths: [site/**, src/lib/**, src/android/engine.js, src/web/**, scripts/build-site.mjs, tests/e2e/site.mjs, package-lock.json, .github/workflows/deploy-site.yml]
   workflow_dispatch:
 concurrency:
   group: deploy-site
@@ -28,6 +28,11 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: npm ci
         working-directory: backend
+      - run: npm ci
+      - name: Build the site (pages, free tools, exam guides, sitemap)
+        run: node scripts/build-site.mjs
+      - name: Test the free tools and the SEO basics before going live
+        run: npx playwright install --with-deps chromium && node tests/e2e/site.mjs
       - name: Settings (domain, store link)
         working-directory: site
         run: |
@@ -35,9 +40,9 @@ jobs:
           else sed -i '/^routes = /d' wrangler.toml; fi
           if [ -n "$CWS_EXTENSION_ID" ]; then
             echo "$CWS_EXTENSION_ID" | grep -Eq '^[a-p]{32}$' || { echo "::error::CWS_EXTENSION_ID should be the 32-letter ID from the store listing."; exit 1; }
-            sed -i "s#__CWS_URL__#https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID#" app.js
+            sed -i "s#__CWS_URL__#https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID#" ../dist-site/app.js
           fi
-          grep -E '^routes' wrangler.toml || echo "(workers.dev address)"; grep -o "STORE_URL = '[^']*'" app.js
+          grep -E '^routes' wrangler.toml || echo "(workers.dev address)"; grep -o "STORE_URL = '[^']*'" ../dist-site/app.js
       - name: Deploy
         working-directory: site
         run: |
@@ -50,6 +55,6 @@ jobs:
           echo "Checking $URL and $URL/privacy/"
           # A new custom domain needs a few minutes for its certificate: wait up to 8 minutes.
           for i in $(seq 1 48); do
-            if curl -sf "$URL/" | grep -q 'uplozo-demo.mp4' && curl -sf "$URL/privacy/" | grep -qi 'privacy'; then echo "Live: $URL"; exit 0; fi; sleep 10
+            if curl -sf "$URL/" | grep -q 'uplozo-demo.mp4' && curl -sf "$URL/privacy/" | grep -qi 'privacy' && curl -sf "$URL/tools/resize-photo-in-kb/" | grep -q 'uz-config' && curl -sf "$URL/sitemap.xml" | grep -q '/exams/'; then echo "Live: $URL"; exit 0; fi; sleep 10
           done
           echo "::error::$URL didn't answer. If uplozo.globlly.com already has a DNS record in Cloudflare, delete it and run this workflow again."; exit 1

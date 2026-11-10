@@ -1,10 +1,11 @@
-# The landing page and privacy policy at uplozo.globlly.com, served as static files by Cloudflare.
+# uplozo.globlly.com: the landing page, privacy policy, free tools and exam guides, served as static files by
+# Cloudflare from dist-site/ (node scripts/build-site.mjs builds it from site/ and site/content/).
 # Deployed by .github/workflows/deploy-site.yml; the custom-domain line below is set or removed there.
 name = "uplozo-site"
 compatibility_date = "2026-11-07"
 routes = [{ pattern = "uplozo.globlly.com", custom_domain = true }]
 
 [assets]
-directory = "."
+directory = "../dist-site"   # built by scripts/build-site.mjs
 html_handling = "auto-trailing-slash"   # /privacy serves privacy/index.html
 not_found_handling = "404-page"

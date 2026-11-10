@@ -1,0 +1,26 @@
+# Website content
+
+`node scripts/build-site.mjs` builds the whole site into `dist-site/`; the **Deploy site** workflow does this, tests
+it (`tests/e2e/site.mjs`) and publishes it on every push that changes the site or the converter.
+
+- Hand-made pages: `site/index.html` (home), `site/privacy/`, `site/try/`, `site/404.html`.
+- `tools.mjs`: the free tools (`/tools/<slug>/` and the Hindi `/hi/tools/<slug>/`). Each has its presets (the limits
+  people can tap), the controls for their own limits, the text in English and Hindi, and its questions.
+- `exams.mjs`: the exam guides (`/exams/<slug>/`). Each upload has a plain-language `spec` and the `rule` the tool
+  uses.
+
+## Adding an exam
+
+Copy one entry in `exams.mjs`, change `slug`, `name`, `edition`, `checked`, `official`, the texts and `docs`. Use the
+**official notification** for the limits. Where published guides disagree, say so in `spec` and choose limits that
+fit all of them (see NEET's signature). Push: the page, the sitemap and the links from other pages are made for you.
+
+## Every form season
+
+Open each exam's official notice, update `edition`, `checked` and anything that changed, and push. A wrong limit
+costs people their application and costs the site Google's trust.
+
+## After a deploy that adds pages
+
+Google Search Console → Sitemaps → `sitemap.xml` (re-submit), and URL inspection → "Request indexing" for new pages.
+Bing Webmaster Tools can import the site from Search Console.

@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# One-time setup of the daily SEO report (.github/workflows/seo-daily.yml), run on your Mac from the uplozo folder:
+#   bash scripts/setup-seo.sh
+# Gives the workflow READ-ONLY access to Google Search Console (a service account) and a PageSpeed Insights key.
+# The keys go straight to GitHub as secrets; nothing is kept on disk. Safe to run again.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+b() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+note() { printf '  %s\n' "$*"; }
+die() { printf '  \033[31m%s\033[0m\n' "$*"; exit 1; }
+pause() { read -r -p "  Press Return when done… " _ </dev/tty; }
+PY=${PY:-/usr/bin/python3}; command -v "$PY" >/dev/null 2>&1 || PY=python3
+
+G=$(ls -d "$HOME"/.local/gh_*/bin 2>/dev/null | tail -1 || true)
+command -v gh >/dev/null 2>&1 || { [ -n "$G" ] && export PATH="$G:$PATH"; } || true
+command -v gh >/dev/null 2>&1 && gh auth status --hostname github.com >/dev/null 2>&1 || die "Run scripts/setup-github.sh first."
+REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) || die "Run this from the uplozo folder that setup-github.sh uploaded."
+ok "GitHub repo $REPO"
+
+b "1/4  Google Cloud project and APIs"
+note "Use the same Google account that owns uplozo.globlly.com in Search Console."
+note "Pick your existing project at the top (for example \"Uplozo publish\"), or create one."
+note "Then enable BOTH APIs on the pages that open (button: Enable):"
+note "  • Google Search Console API"
+note "  • PageSpeed Insights API"
+open "https://console.cloud.google.com/apis/library/searchconsole.googleapis.com" 2>/dev/null || true
+pause
+open "https://console.cloud.google.com/apis/library/pagespeedonline.googleapis.com" 2>/dev/null || true
+pause
+
+b "2/4  A read-only robot account for Search Console"
+note "On the page that opens: Create service account"
+note "  • Name: uplozo-seo  →  Create and continue  →  skip roles  →  Done"
+note "  • Click it → Keys → Add key → Create new key → JSON → Create. A .json file downloads."
+open "https://console.cloud.google.com/iam-admin/serviceaccounts/create" 2>/dev/null || true
+pause
+KEY=""
+for _ in 1 2 3; do
+  printf '  Drag the downloaded .json file into this window and press Return: '; read -r KEY </dev/tty
+  KEY=$(printf %s "$KEY" | sed "s/^[\"']//; s/[\"']$//; s/\\\\ / /g; s/[[:space:]]*$//")
+  [ -f "$KEY" ] && "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["type"]=="service_account" and d["private_key"] and d["client_email"]' "$KEY" 2>/dev/null && break
+  note "That isn't a service account key file. Try again."; KEY=""
+done
+[ -n "$KEY" ] || die "No key file. Run this script again when you have it."
+EMAIL=$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["client_email"])' "$KEY")
+gh secret set GSC_SA_JSON --repo "$REPO" < "$KEY" >/dev/null
+ok "Key stored in GitHub as GSC_SA_JSON ($EMAIL)"
+
+b "3/4  Let the robot read Search Console"
+note "In Search Console: choose the uplozo.globlly.com property → Settings → Users and permissions → Add user:"
+note "  • Email: $EMAIL"
+note "  • Permission: Full   (it only ever asks Google for read-only access)"
+printf %s "$EMAIL" | pbcopy 2>/dev/null && note "(The email is copied: paste it with Cmd+V.)"
+open "https://search.google.com/search-console/users" 2>/dev/null || true
+pause
+
+b "4/4  PageSpeed Insights key (for the daily speed scores)"
+note "On the page that opens: Create credentials → API key. Then Edit API key →"
+note "  API restrictions → Restrict key → PageSpeed Insights API → Save. Copy the key."
+open "https://console.cloud.google.com/apis/credentials" 2>/dev/null || true
+printf '  Paste the API key and press Return (or just Return to skip): '; read -rs PSI </dev/tty; echo
+PSI=$(printf %s "$PSI" | tr -d '[:space:]')
+if [ -n "$PSI" ]; then gh secret set PSI_KEY --repo "$REPO" --body "$PSI" >/dev/null; ok "Stored as PSI_KEY"; else note "Skipped: speed scores will use the small shared quota."; fi
+
+b "Done"
+note "Delete the downloaded key file now: GitHub has it, and anyone with the file could read your Search Console data."
+note "  rm \"$KEY\""
+gh workflow run seo-daily.yml --repo "$REPO" >/dev/null 2>&1 && ok "Started the first SEO report: it appears in the \"SEO report\" issue in a few minutes." || note "Run the SEO daily workflow from GitHub → Actions."

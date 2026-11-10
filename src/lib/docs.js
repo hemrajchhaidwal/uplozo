@@ -9,7 +9,9 @@ import { t } from './i18n.js';
 let workerReady = false;
 function initPdfjs() {
   if (workerReady) return;
-  pdfjs.GlobalWorkerOptions.workerPort = new Worker(chrome.runtime.getURL('vendor/pdf.worker.mjs'), { type: 'module' });
+  // The website's tool pages say where their files are (globalThis.__uplozoAsset); the extension uses its own URL.
+  const where = globalThis.__uplozoAsset ? globalThis.__uplozoAsset('vendor/pdf.worker.mjs') : chrome.runtime.getURL('vendor/pdf.worker.mjs');
+  pdfjs.GlobalWorkerOptions.workerPort = new Worker(where, { type: 'module' });
   workerReady = true;
 }
 

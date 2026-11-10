@@ -3,7 +3,7 @@
 import { FilesetResolver, FaceDetector, ImageSegmenter } from '@mediapipe/tasks-vision';
 
 let ready = null;
-const url = (p) => new URL(p, self.location.href).href;
+const url = (p) => (globalThis.__uplozoAsset ? globalThis.__uplozoAsset(p) : new URL(p, self.location.href).href);
 
 async function load(path) {
   const r = await fetch(url(path));

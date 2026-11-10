@@ -24,3 +24,10 @@ android/app/src/main/assets/inject/
 *.apk
 *.jks
 *.p12
+dist-site/
+seo-data/
+pr-body.md
+body.md
+alert.md
+report-console.txt
+site-test.log

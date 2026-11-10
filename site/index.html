@@ -3,20 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Uplozo</title>
+<title>Uplozo: Resize Photo in KB, Compress PDF, Fix Any File for Online Forms</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Uplozo is a free Chrome extension. It fixes any file to what an online form asks for: size, format, pages, even locked PDFs. Automatically, when you choose the file.">
+<meta name="description" content="Free Chrome extension and Android app that fix any file to what an online form asks for: photo size in KB, pixels, signature, PDF size and pages, even locked e-Aadhaar. Automatic, and your files stay on your device.">
 <meta property="og:title" content="Uplozo: every upload, accepted">
-<meta property="og:description" content="Free Chrome extension. Fixes any file to what the form asks for: size, format, pages. Your files never leave your computer.">
+<meta property="og:description" content="Free Chrome extension and Android app. Fixes any file to what the form asks for: size in KB, pixels, format, pages. Your files stay on your device.">
 <meta property="og:image" content="https://uplozo.globlly.com/media/og.png">
 <meta property="og:url" content="https://uplozo.globlly.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFCFC">
 <link rel="canonical" href="https://uplozo.globlly.com/">
+<link rel="alternate" hreflang="en" href="https://uplozo.globlly.com/">
+<link rel="alternate" hreflang="hi" href="https://uplozo.globlly.com/hi/">
+<link rel="alternate" hreflang="x-default" href="https://uplozo.globlly.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://uplozo.globlly.com/#org","name":"Globlly","url":"https://uplozo.globlly.com/","logo":"https://uplozo.globlly.com/icon.png","email":"uplozo@globlly.com"},
+{"@type":"WebSite","@id":"https://uplozo.globlly.com/#site","name":"Uplozo","url":"https://uplozo.globlly.com/","inLanguage":["en","hi"],"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
+{"@type":"SoftwareApplication","name":"Uplozo for Chrome","applicationCategory":"BrowserApplication","operatingSystem":"Chrome (Windows, Mac, Linux, ChromeOS)","description":"Fixes any file to what an online form's upload field asks for: size in KB, pixels, format, pages, locked PDFs. Runs on your computer.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
+{"@type":"SoftwareApplication","name":"Uplozo for Android","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 7.0 and later","description":"Fixes photos, signatures and PDFs for online forms, from any form's file picker or in its built-in browser. Files stay on the phone.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
+{"@type":"VideoObject","name":"Uplozo demo: a file fixed for an online form","description":"Choosing files on an online form: Uplozo fixes a photo's size in KB, a signature, a PDF and a locked e-Aadhaar to what each field asks for.","thumbnailUrl":"https://uplozo.globlly.com/media/uplozo-demo.jpg","contentUrl":"https://uplozo.globlly.com/media/uplozo-demo.mp4","uploadDate":"2026-11-09","inLanguage":"en"}
+]}</script>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <style>
 /* Layout: a product page that leads with the product. Hero and video stage, a bento of what it fixes,
    a three-step strip, a dark privacy panel, then questions. One sans family, one serif italic for emphasis. */
@@ -220,6 +231,15 @@ nav.links a:hover { background: var(--mist); }
 .panel p { color: rgba(255,255,255,.75); font-size: 19px; max-width: 520px; }
 .panel .btn.dark { background: #fff; color: var(--ink); }
 
+.ways { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.ways li { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; box-shadow: var(--sh-1); }
+.ways li p { color: var(--muted); margin: 8px 0 0; }
+.ways.tools li { padding: 0; }
+.ways.tools a { display: block; padding: 22px 24px; height: 100%; color: inherit; text-decoration: none; border-radius: var(--r); }
+.ways.tools a:hover { box-shadow: var(--sh-2); }
+.ways.tools h3 { color: var(--teal); }
+.phone, .free { padding-block: 96px 0; }
+.free .more { margin-top: 24px; color: var(--muted); }
 footer { padding-block: 48px 56px; color: var(--muted); font-size: 15px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; border-top: 1px solid var(--line); padding-top: 32px; }
 footer .grow { margin-right: auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -244,6 +264,8 @@ footer a:hover { color: var(--teal); }
       <a href="#fixes">What it fixes</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
+      <a href="/tools/">Free tools</a>
+      <a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a>
     </nav>
     <a class="btn dark sm js-install" href="#get">Get Uplozo</a>
   </div>
@@ -252,7 +274,7 @@ footer a:hover { color: var(--teal); }
 <main id="main">
 <section class="hero" id="get">
   <div class="wrap">
-    <span class="badge"><b>FREE</b>Chrome extension for online forms</span>
+    <span class="badge"><b>FREE</b>Chrome extension and Android app for online forms</span>
     <h1>Every upload, <em class="s">accepted.</em></h1>
     <p class="sub">Forms reject files for the wrong size, the wrong format or too many pages. Uplozo fixes any file to exactly what the form asks for, automatically, the moment you choose it.</p>
     <div class="cta">
@@ -330,6 +352,40 @@ footer a:hover { color: var(--teal); }
   </div>
 </section>
 
+<section class="phone" id="android" aria-labelledby="and-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">On your phone</span>
+      <h2 id="and-h">The same fix, <em class="s">on Android</em></h2>
+      <p>Chrome on phones can't run extensions, so Uplozo for Android does it as an app. Coming soon to Google Play.</p>
+    </div>
+    <ul class="ways">
+      <li><h3>Open the form in Uplozo</h3><p>Share the form's link to Uplozo or type its address. Every Choose file on the page is then fixed to that field's limits, just like the Chrome extension.</p></li>
+      <li><h3>Or from any form's Choose file</h3><p>Pick "Uplozo – fix file" in the file list. Choose a preset, paste the instructions or read them from a screenshot, and the fixed file goes straight back to the form.</p></li>
+      <li><h3>Photos, signatures, PDFs</h3><p>Size in KB, pixels, white background, name and date, locked e-Aadhaar, several files into one PDF, Word to PDF. In English and Hindi, on Android 7.0 and later.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="free" id="tools" aria-labelledby="tools-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Free online tools</span>
+      <h2 id="tools-h">Fix one file <em class="s">right here</em></h2>
+      <p>No install needed: these run in your browser, on any phone or computer, and nothing is uploaded.</p>
+    </div>
+    <ul class="ways tools">
+      <li><a href="/tools/resize-photo-in-kb/"><h3>Resize photo in KB</h3><p>20–50 KB, under 100 KB, exact pixels, as JPG.</p></a></li>
+      <li><a href="/tools/signature-resize/"><h3>Signature resize</h3><p>Clean ink on white, 10–20 KB, 140 × 60 px.</p></a></li>
+      <li><a href="/tools/compress-pdf/"><h3>Compress PDF</h3><p>Under 100, 200 or 500 KB, keep the pages you need.</p></a></li>
+      <li><a href="/tools/unlock-aadhaar-pdf/"><h3>Unlock e-Aadhaar PDF</h3><p>Remove the password so the form can open it.</p></a></li>
+      <li><a href="/tools/merge-pdf/"><h3>Merge into one PDF</h3><p>PDFs and photos, under the form's limit.</p></a></li>
+      <li><a href="/tools/word-to-pdf/"><h3>Word to PDF</h3><p>Resume or marksheet, ready for "PDF only".</p></a></li>
+    </ul>
+    <p class="more">Upload sizes for exams: <a href="/exams/ibps-po/">IBPS PO</a> · <a href="/exams/sbi-po/">SBI PO</a> · <a href="/exams/neet-ug/">NEET UG</a> · <a href="/exams/jee-main/">JEE Main</a> · <a href="/exams/upsc-cse/">UPSC</a> · <a href="/exams/ssc-cgl/">SSC CGL</a> · <a href="/exams/">all guides</a></p>
+  </div>
+</section>
+
 <section class="how" id="how" aria-labelledby="how-h">
   <div class="wrap">
     <div class="sec-head c">
@@ -366,7 +422,7 @@ footer a:hover { color: var(--teal); }
       <details><summary>Which websites does it work on?</summary><p>Any website with an upload button: exam forms, job portals, scholarships, college admissions, government and bank forms. If a form doesn't say what it needs, Uplozo asks you once what the file is for.</p></details>
       <details><summary>What if the website still rejects my file?</summary><p>Uplozo reads the website's error message and fixes your file again. If the message doesn't say what is wrong, Uplozo tells you, and you can send us a short report with "Not right?".</p></details>
       <details><summary>Can I use my original file?</summary><p>Yes. Press Undo or "Upload original" on the Uplozo card. You can also turn Uplozo off for any website from the toolbar icon.</p></details>
-      <details><summary>Does it work on mobile?</summary><p>No. Chrome on phones doesn't support extensions. Uplozo works in Chrome on Windows, Mac, Linux and Chromebook.</p></details>
+      <details><summary>Does it work on mobile?</summary><p>Yes, with the Uplozo Android app (coming soon to Google Play): open the form in Uplozo, or pick Uplozo from any form's Choose file. Chrome on phones can't run extensions, so the extension itself works in Chrome on Windows, Mac, Linux and Chromebook. The <a href="/tools/">free online tools</a> work in any browser.</p></details>
     </div>
   </div>
 </section>
@@ -390,6 +446,10 @@ footer a:hover { color: var(--teal); }
     </div>
     <a href="#demo">Demo</a>
     <a href="#faq">FAQ</a>
+    <a href="/tools/">Free tools</a>
+    <a href="/exams/">Exam guides</a>
+    <a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a>
+    <a href="/about/">About</a>
     <a href="privacy/">Privacy policy</a>
     <a href="mailto:uplozo@globlly.com">uplozo@globlly.com</a>
   </div>

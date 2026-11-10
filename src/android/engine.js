@@ -5,7 +5,7 @@ import { convertImage } from '../lib/image.js';
 import { fitPdf, imagesToPdf, mergeToPdf, pdfPageToPng, pdfThumbs, pdfLock, shrinkOffice } from '../lib/docs.js';
 import { officeToPdf } from '../lib/office-pdf.js';
 import { takenDate } from '../lib/exif.js';
-import { t } from '../lib/i18n.js';
+import { t, setLang } from '../lib/i18n.js';
 
 // docs.js finds the pdf.js worker through the extension API; here it sits next to the page.
 if (!globalThis.chrome || !globalThis.chrome.runtime) globalThis.chrome = { runtime: { getURL: (p) => new URL(p, location.href).href } };
@@ -30,7 +30,7 @@ export async function readInput(f) {
 let heif = null;
 function ensureHeif() {
   if (self.libheif) return Promise.resolve();
-  if (!heif) heif = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/libheif-bundle.js'; s.onload = res; s.onerror = () => { heif = null; rej(new Error('libheif')); }; document.head.appendChild(s); });
+  if (!heif) heif = new Promise((res, rej) => { const s = document.createElement('script'); s.src = globalThis.__uplozoAsset ? globalThis.__uplozoAsset('vendor/libheif-bundle.js') : 'vendor/libheif-bundle.js'; s.onload = res; s.onerror = () => { heif = null; rej(new Error('libheif')); }; document.head.appendChild(s); });
   return heif;
 }
 const HEIC = /\.(heic|heif)$/i;
@@ -121,4 +121,4 @@ export async function fix(files, rule, ask) {
 }
 
 // The screen (app.js) finds the engine here.
-globalThis.UplozoEngine = { canConvert, fix, readInput, photoDate, pdfPreview };
+globalThis.UplozoEngine = { canConvert, fix, readInput, photoDate, pdfPreview, setLang };

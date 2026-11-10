@@ -221,6 +221,26 @@ Every new version must pass a live test in your own Chrome before it is publishe
 
 **Publishing by hand:** Actions → **Publish** → Run workflow → enter the newest tag. This skips the live test. Publish refuses any tag that isn't the newest release.
 
+## SEO, every day and every week
+
+**Daily, about 6:53 India time** (`.github/workflows/seo-daily.yml`, `scripts/seo/daily.mjs`): checks every page in the
+live sitemap (loads, title, description, canonical, one main heading, structured data, Hindi/English links, nothing
+marked noindex), mobile speed, SEO and accessibility scores (PageSpeed Insights), Google Search Console (clicks,
+searches almost on page 1, pages shown often but rarely clicked, searches with no page yet, drops, pages not indexed),
+new links on each exam's official website, and sends changed pages to Bing and other engines through IndexNow
+(key file `site/<key>.txt`). The report is posted as a comment on the **SEO report** issue (GitHub emails you); anything
+broken opens or updates an **SEO alert** issue. History is kept on the `seo-data` branch.
+
+**Weekly, Monday about 9:11 India time** (`.github/workflows/seo-weekly.yml`): Claude reads the week's findings and
+opens a pull request labelled `seo` with at most five improvements: clearer titles and descriptions where people see a
+page but don't click, short direct answers for real searches, and new or updated exam guides only when the official
+notice confirms the limits. It runs the site build and tests first. Nothing changes on the website until you merge.
+
+**Setup, once:** `bash scripts/setup-seo.sh` (about 5 minutes): read-only Search Console access for a robot account,
+plus a free PageSpeed Insights key, stored as the `GSC_SA_JSON` and `PSI_KEY` secrets. Optional: the repository
+variable `GSC_SITE` (for example `sc-domain:globlly.com`) if the property isn't found by itself. Also verify the site
+in Bing Webmaster Tools (import from Search Console).
+
 ## Day to day
 
 - **GitHub emails you** when an issue opens or a pull request is ready. Read the pull request, check that the tests passed, then merge. The release follows on its own.
@@ -259,7 +279,8 @@ Every new version must pass a live test in your own Chrome before it is publishe
 
 - **Cloudflare:** the free plan is enough to start. Watch the Workers and D1 usage pages as installs grow.
 - **GitHub:** private repos include a monthly allowance of Actions minutes. A full test run takes a few minutes.
-- **Claude Code fixes:** these count against your Claude subscription's usage limits.
+- **Claude Code fixes and the weekly SEO pull request:** these count against your Claude subscription's usage limits.
+- **Google Search Console, PageSpeed Insights and IndexNow:** free.
 
 ## Privacy rules the automation must keep
 

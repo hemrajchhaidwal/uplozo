@@ -1,0 +1,51 @@
+# Every morning (about 6:53 India time): check the live site's SEO health and mobile scores, read Google Search
+# Console, watch the official exam sites for new notices, tell Bing/IndexNow about changed pages, and post the
+# report to the "SEO report" issue (GitHub emails you). Problems open or update an "SEO alert" issue.
+# History is kept on the seo-data branch (never on main, so it never redeploys the site).
+# Setup: bash scripts/setup-seo.sh (Search Console access). Works without it, minus the Search Console part.
+name: SEO daily
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+concurrency:
+  group: seo-daily
+  cancel-in-progress: false
+permissions: { contents: write, issues: write }
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+      GSC_SITE: ${{ vars.GSC_SITE }}
+      PSI_KEY: ${{ secrets.PSI_KEY }}
+      SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://uplozo.globlly.com' }}
+      DATA_DIR: seo-data
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: History (seo-data branch)
+        run: |
+          git config user.name "uplozo-seo[bot]"; git config user.email "uplozo@globlly.com"
+          if git fetch -q --depth 1 origin seo-data; then git worktree add -q seo-data FETCH_HEAD && (cd seo-data && git switch -q -c seo-data);
+          else git worktree add -q --orphan -b seo-data seo-data && echo "SEO history written by the SEO daily workflow." > seo-data/README.md; fi
+      - name: Run the checks
+        run: node scripts/seo/daily.mjs > report-console.txt
+      - name: Save history
+        run: |
+          cd seo-data && git add -A && (git diff --cached --quiet || git commit -qm "SEO report $(date -u +%F)") && git push -q origin seo-data
+      - name: Post the report
+        run: |
+          gh label create seo-report --color 0B6E63 --force >/dev/null; gh label create seo-alert --color B42318 --force >/dev/null
+          N=$(gh issue list --label seo-report --state open --json number -q '.[0].number')
+          [ -n "$N" ] || N=$(gh issue create --title "SEO report" --label seo-report --body "The daily SEO report is posted here as a comment every morning. History: the seo-data branch." | grep -o '[0-9]*$')
+          head -c 60000 seo-data/reports/latest.md > body.md
+          gh issue comment "$N" --body-file body.md
+          if [ -f alert.md ]; then
+            A=$(gh issue list --label seo-alert --state open --json number -q '.[0].number')
+            if [ -n "$A" ]; then gh issue comment "$A" --body-file alert.md; else gh issue create --title "SEO alert: something needs attention" --label seo-alert --body-file alert.md; fi
+          fi
