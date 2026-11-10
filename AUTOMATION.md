@@ -258,6 +258,17 @@ The same run writes 3 Short/Reel scripts and turns them into **vertical videos**
 `ELEVENLABS_API_KEY`). They are published as a GitHub release "Shorts <date>" with a cover image and a text file
 (title, description, hashtags) for each, and linked in the **Shorts** issue.
 
+**Social (Instagram, YouTube, Facebook)**: the Monday run plans and writes the week's 5 posts (4 Reels/Shorts and 1 carousel, as /ig-plan recommends)
+with the Instagram skills in `.claude/skills/` (ig-plan, ig-reel, ig-caption, ig-human, ig-carousel, ig-viral;
+MIT, from github.com/Jakeschincariol/instagram-agent-skill). Hooks are scored with `hookscore.py`, scripts timed with
+`beats.py`, every line run through the humanizer, captions linted with `caption.py`. It follows `social/voice.md`
+and logs each post in `social/log.md`. `scripts/seo/shorts.mjs` and `scripts/seo/carousel.mjs` render them; the
+deploy puts them at `/shorts/latest/`; the scheduled task "Uplozo weekly social posting" schedules them through
+Voholabs Studio on Uplozo's YouTube, Instagram, Facebook and LinkedIn: 5 posts a week at 18:30 (Reels on Monday, Thursday, Friday and Sunday, the carousel on Tuesday; YouTube gets the Reels only). Comments,
+DMs, likes and follows are never automated (Instagram's terms). Monthly, with the optional `YT_API_KEY`,
+`scripts/seo/swipe-youtube.mjs` ranks public Shorts on our topics by how far each beat its own channel
+(`/ig-viral`'s outlier method) into `social/swipe.md` on the `seo-data` branch, which the hooks are written from.
+
 **Monthly, on the 1st about 9:47 India time** (`.github/workflows/seo-monthly.yml`): a new **SEO month** issue with
 clicks, top pages and searches, what rose and fell, the changes that went live, and a list of up to 10 places worth a
 mention or link, each with a drafted message. You send those yourself; nothing is posted for you. With the optional

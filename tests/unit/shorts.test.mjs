@@ -18,3 +18,13 @@ test('captions fill the time between the hook and the closing address', () => {
   assert.ok(tl.caps[0].from >= tl.hookEnd && tl.caps[3].to <= tl.ctaStart + 1e-9);
   for (let i = 1; i < 4; i++) assert.ok(Math.abs(tl.caps[i].from - tl.caps[i - 1].to) < 1e-9);
 });
+
+import { checkCarousel } from '../../scripts/seo/carousel.mjs';
+test('carousel copy is checked before it is drawn', () => {
+  const slides = (n) => Array.from({ length: n }, (_, i) => ({ head: 'Slide ' + (i + 1), body: 'Short body.' }));
+  assert.deepEqual(checkCarousel({ page: '/exams/ibps-po/', slides: slides(7) }), []);
+  assert.match(checkCarousel({ page: '/exams/ibps-po/', slides: slides(3) })[0], /5 to 10/);
+  assert.match(checkCarousel({ page: '/nope/', slides: slides(6) }).join(), /not a tool or exam page/);
+  const long = slides(6); long[2].body = 'word '.repeat(40);
+  assert.match(checkCarousel({ page: '/tools/compress-pdf/', slides: long }).join(), /more than 30 words/);
+});

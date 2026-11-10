@@ -79,6 +79,14 @@ printf '  ElevenLabs API key, or Return to skip: '; read -rs EL </dev/tty; echo
 EL=$(printf %s "$EL" | tr -d '[:space:]'); [ -n "$EL" ] && gh secret set ELEVENLABS_API_KEY --repo "$REPO" --body "$EL" >/dev/null && ok "Stored as ELEVENLABS_API_KEY"
 unset EL
 
+b "Optional: what's working in Shorts (monthly research for the weekly hooks)"
+note "Uses the official YouTube Data API (free). In the same Google Cloud project: enable 'YouTube Data API v3',"
+note "then Credentials → Create credentials → API key → restrict it to YouTube Data API v3."
+open "https://console.cloud.google.com/apis/library/youtube.googleapis.com" 2>/dev/null || true
+printf '  YouTube Data API key, or Return to skip: '; read -rs YT </dev/tty; echo
+YT=$(printf %s "$YT" | tr -d '[:space:]'); [ -n "$YT" ] && gh secret set YT_API_KEY --repo "$REPO" --body "$YT" >/dev/null && ok "Stored as YT_API_KEY"
+unset YT
+
 b "Optional: do AI assistants mention Uplozo? (monthly report)"
 note "Each month the report asks ChatGPT and Perplexity 10 real questions and checks whether Uplozo is named."
 note "Needs your own API key(s), about \$1–3 a month. Just press Return to skip; run this script again later to add them."

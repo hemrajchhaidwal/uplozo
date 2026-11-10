@@ -39,6 +39,15 @@ jobs:
         run: |
           gh pr list --label seo --state merged --limit 50 --search "merged:${MONTH}-01..$(date -u -d "${MONTH}-01 +1 month -1 day" +%F)" --json title,url,mergedAt > merged.json || echo "[]" > merged.json
           node scripts/seo/monthly.mjs
+      - name: What's working in Shorts (ig-viral swipe file, from the official YouTube Data API)
+        env: { YT_API_KEY: "${{ secrets.YT_API_KEY }}" }
+        run: |
+          [ -n "$YT_API_KEY" ] || { printf '\n## What is working in Shorts\nNot set up (optional): add a free YT_API_KEY secret (YouTube Data API v3) to rank this month\x27s Shorts on exam photo and PDF sizes by how far each beat its own channel. The Monday run writes its hooks from that.\n' >> monthly.md; exit 0; }
+          mkdir -p seo-data/social
+          if node scripts/seo/swipe-youtube.mjs > seo-data/social/youtube.tsv; then
+            python3 .claude/skills/ig-viral/swipe.py seo-data/social/youtube.tsv --out seo-data/social/swipe.md > swipe.txt
+            { echo; echo "## What is working in Shorts"; echo; echo '```'; head -40 swipe.txt; echo '```'; echo "Hooks here are the Shorts' titles (public data). The Monday run reads seo-data/social/swipe.md when writing hooks."; } >> monthly.md
+          else printf '\n## What is working in Shorts\nThe YouTube Data API did not answer this month.\n' >> monthly.md; fi
       - name: Places worth a mention (drafts only)
         uses: anthropics/claude-code-action@v1
         with:

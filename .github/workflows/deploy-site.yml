@@ -13,6 +13,7 @@ concurrency:
 jobs:
   deploy:
     if: ${{ vars.API_ENABLED == 'true' }}
+    permissions: { contents: read }
     runs-on: ubuntu-24.04  # pinned: a new runner image must not change test results without a code change
     timeout-minutes: 15
     env:
@@ -35,6 +36,15 @@ jobs:
         run: node scripts/build-site.mjs
       - name: Test the free tools and the SEO basics before going live
         run: node tests/e2e/site.mjs
+      - name: This week's Shorts videos (from the SEO weekly releases) at /shorts/
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # Public addresses for the posting task; the newest 4 weeks, not indexed (see site/_headers).
+          for T in $(gh release list --limit 30 --json tagName -q '.[].tagName' | grep '^shorts-' | sort -r | head -4); do
+            mkdir -p "dist-site/shorts/$T" && gh release download "$T" -D "dist-site/shorts/$T" -p '*.mp4' -p '*.jpg' -p '*.png' -p '*.txt' -p 'manifest.json' || true
+          done
+          L=$(ls -d dist-site/shorts/shorts-* 2>/dev/null | sort -r | head -1)
+          if [ -n "$L" ]; then cp -r "$L" dist-site/shorts/latest; ls -la dist-site/shorts/latest; else echo 'No Shorts yet.'; fi
       - name: Settings (domain, store link)
         working-directory: site
         run: |

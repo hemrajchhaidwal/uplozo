@@ -6,7 +6,8 @@
 //
 //   node scripts/seo/shorts.mjs shorts.json out-dir
 // shorts.json: [{ "title", "hook", "lines": ["...", ...], "page": "/exams/ibps-po/", "description", "hashtags": ["#IBPS"] }]
-// Writes out-dir/short-<n>.mp4, short-<n>.jpg (cover) and short-<n>.txt (title, description and hashtags to post with).
+// Writes out-dir/short-<n>.mp4, short-<n>.jpg (cover), short-<n>.txt (title, description and hashtags to post with)
+// and manifest.json (the same for the posting task, which reads it from https://uplozo.globlly.com/shorts/latest/).
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -86,7 +87,7 @@ function html(s, v, tl) {
   .bar{position:absolute;left:64px;right:64px;bottom:64px;height:10px;border-radius:9px;background:#E4EBE9;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:#0B6E63}
   </style></head><body><div class="bg"></div><div class="brand">` + LOGO + 'Uplozo</div><div class="free">' + (v.lang === 'hi' ? 'मुफ़्त' : 'Free') + '</div>' +
-    '<div class="hook" id="hook">' + esc(s.hook) + '</div>' + (photo ? '<div class="photo" id="photo"><img src="' + photo + '" alt=""></div>' : '') +
+    '<div class="hook" id="hook">' + esc(s.onscreen || s.hook) + '</div>' + (photo ? '<div class="photo" id="photo"><img src="' + photo + '" alt=""></div>' : '') +
     '<div class="card" id="card">' + v.card + '</div><div class="cap" id="cap"><p id="capt"></p></div>' +
     '<div class="cta" id="cta"><div class="big">' + LOGO + 'Uplozo</div><div class="url">' + esc(v.url.replace('https://', '')) + '</div><div class="sub">' + (v.lang === 'hi' ? 'मुफ़्त · कोई साइन-अप नहीं · फ़ाइल आपके फ़ोन पर रहती है' : 'Free · no sign-up · your file stays on your phone') + '</div></div>' +
     '<div class="bar"><i id="bar"></i></div><script>(() => { const TL=' + JSON.stringify(tl).replace(/</g, '\\u003c') + ';' + `
@@ -108,6 +109,7 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   let made = 0;
+  const manifest = { date: new Date().toISOString().slice(0, 10), shorts: [] };
   for (const [i, s] of list.slice(0, 5).entries()) {
     const v = visualFor(s.page);
     if (!v || !s.hook || !Array.isArray(s.lines) || !s.lines.length) { console.log('skip short ' + (i + 1) + ': page or lines missing (' + s.page + ')'); continue; }
@@ -133,10 +135,12 @@ async function main() {
     await page.close();
     rmSync(tmp, { recursive: true, force: true });
     writeFileSync(base + '.txt', [s.title, '', (s.description || '') + '\n' + v.url, '', (s.hashtags || []).join(' ') + ' #Shorts'].join('\n') + '\n');
+    manifest.shorts.push({ video: 'short-' + n + '.mp4', cover: 'short-' + n + '.jpg', title: s.title, caption: s.caption || '', description: (s.description || '') + '\n\n' + v.url, hashtags: s.hashtags || [], page: v.url, seconds: Math.round(D), voice: spoken });
     console.log('short-' + n + '.mp4  ' + D.toFixed(1) + ' s' + (spoken ? ' with voice' : ' (captions only)') + '  ' + s.title);
     made++;
   }
   await browser.close();
+  writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));
   if (!made) process.exit(1);
 }
 if (import.meta.url === 'file://' + process.argv[1]) await main();

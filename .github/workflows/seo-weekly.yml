@@ -19,7 +19,7 @@ concurrency:
 jobs:
   propose:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions: { contents: write, pull-requests: write, issues: write, id-token: write }
     env:
       # Pull requests opened with GitHub's built-in token never start CI (see AUTOMATION.md, step 2).
@@ -92,7 +92,7 @@ jobs:
             photo shows, never a list of keywords. Searches that find the site through Google Images (gsc.images) show
             which pictures work: mention them.
             Never create many similar pages, never copy text from other sites, never add hidden text or keyword lists.
-            Only edit files in site/ (not wrangler.toml or _headers; images only through add-photo.mjs),
+            Only edit files in site/ (not wrangler.toml or _headers; images only through add-photo.mjs), social/,
             scripts/build-site.mjs and scripts/site-art.mjs.
 
             Then run `node scripts/build-site.mjs && node tests/e2e/site.mjs && npm test`; all must pass. Commit on the
@@ -100,17 +100,42 @@ jobs:
             numbers from the findings), the official source for every limit or date you changed, anything you saw but
             did not change. If there is nothing worth changing this week, make no commit and write that in pr-body.md.
 
-            Finally write shorts.json (not committed): 3 YouTube Short / Instagram Reel scripts for this week, for the
-            exams in season first, then the top searches. They are turned into videos automatically, showing the page's
-            own picture, so each must promote one existing page. JSON array of
-              {"title": "<YouTube title, under 70 characters>", "hook": "<first 3 seconds, under 40 characters>",
-               "lines": ["<4–6 short spoken lines in Hinglish, under 60 characters each>"],
-               "page": "/exams/<slug>/ or /tools/<slug>/ or /hi/tools/<slug>/",
-               "description": "<2 sentences>", "hashtags": ["#...", 5 of them]}
-            Only figures that are on that page. Validate it with `node -e "JSON.parse(require('fs').readFileSync('shorts.json','utf8'))"`.
+            Finally, this week's social posts, written with the Instagram skills in .claude/skills/ (ig-plan, ig-reel,
+            ig-caption, ig-human, ig-carousel; read each SKILL.md and use their scripts). Where a skill says
+            ~/.claude/instagram/<file>, use social/<file> in this repo; the swipe file is seo-data/social/swipe.md if it
+            exists. Read social/voice.md first and follow it (Uplozo's own voice; never invent numbers, users or results).
+            Nothing is shown to a person, so where a skill says "ask the user" or "reply yes", decide yourself from the
+            findings, voice.md and our pages, and never leave a {{placeholder}}.
+              a. /ig-plan, as the skill recommends: 5 posts for the week, 4 Reels and 1 carousel, for the exams in season
+                 first (findings.season), then the top searches. Use its mix: 1 Proof (only with our own real numbers
+                 from the findings; otherwise another Teach), 1 to 2 Teach, 1 Opinion, a Story or an Offer (the
+                 Chrome/Android app) each once a fortnight; never the same type back to back. Each post a different
+                 angle; the same page at most twice a week. They go out in this order: Mon Reel, Tue carousel, Thu Reel,
+                 Fri Reel, Sun Reel. Mix the types (Teach, Proof only with our own real numbers from the findings, Opinion,
+                 Offer for the Chrome/Android app at most once a fortnight). No theme from the last 14 days of
+                 social/log.md. Write social/plan.md.
+              b. Each Reel with /ig-reel: three hooks from .claude/skills/ig-reel/hooks.json scored with
+                 `python3 .claude/skills/ig-reel/hookscore.py` (use the best; it must score 50+, else write better ones),
+                 4–6 spoken lines in Hinglish timed with `python3 .claude/skills/ig-reel/beats.py <file> --target 30`, an
+                 on-screen hook card of 6 words or fewer, then `python3 .claude/skills/ig-human/humanize.py` on every line.
+              c. Each Reel's Instagram caption with /ig-caption (Job A): no link (say "link in bio"), one ask (save it or
+                 send it to someone filling the form; never "comment a keyword"), up to 5 specific hashtags, linted with
+                 `python3 .claude/skills/ig-caption/caption.py <file> --keywords "<2 search terms>"` until no FAIL.
+              d. The carousel with /ig-carousel and its caption (Job B), same rules, 6–10 slides.
+            Write shorts.json (not committed), a JSON array of 4 in posting order:
+              {"title": "<YouTube title, under 70 characters>", "hook": "<spoken hook>", "onscreen": "<hook card, 6 words max>",
+               "lines": ["<4–6 spoken lines, under 60 characters each>"], "page": "/exams/<slug>/ or /tools/<slug>/ or /hi/tools/<slug>/",
+               "description": "<2 sentences for YouTube and Facebook>", "caption": "<the Instagram caption>",
+               "hashtags": ["#...", up to 5], "formula": "<hook formula id and name>"}
+            and carousel.json (not committed), a JSON array of 1: {"page": "...", "slides": [{"head": "...", "body": "..."}],
+            "caption": "...", "alt": "..."} (cover first, recap and the ask last; a body line starting with "- " becomes a list row; *word*
+            is shown in italic). Only figures that are on that page. Check both with
+            `node -e "JSON.parse(require('fs').readFileSync('shorts.json','utf8'));JSON.parse(require('fs').readFileSync('carousel.json','utf8'))"`.
+            Append one line per post to social/log.md (date · type · formula · first line · page) and commit social/
+            with your other changes.
           claude_args: >-
-            --max-turns 80
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
+            --max-turns 100
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(python3 .claude/skills/*),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
       - name: Shorts for the week (videos)
         if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
         env:
@@ -119,9 +144,11 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
           node scripts/seo/shorts.mjs shorts.json out-shorts || { echo "No video could be made this week."; exit 0; }
+          [ -s carousel.json ] && { node scripts/seo/carousel.mjs carousel.json out-shorts || echo "No carousel this week."; }
           TAG="shorts-$(date -u +%F)"; WEEK="$(date -u +%-d\ %B\ %Y)"
           { echo "This week's Shorts / Reels: download the .mp4, post it with the matching .txt (title, description, hashtags)."; for f in out-shorts/short-*.txt; do echo; echo "**$(basename "$f" .txt)**"; echo; cat "$f"; done; } > notes.md
-          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt --title "Shorts $WEEK" --notes-file notes.md --latest=false
+          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt out-shorts/manifest.json $(ls out-shorts/carousel-*.png 2>/dev/null) --title "Shorts $WEEK" --notes-file notes.md --latest=false
+          gh workflow run deploy-site.yml >/dev/null 2>&1 || true   # puts the videos at uplozo.globlly.com/shorts/latest/ for the posting task
           URL="$(gh release view "$TAG" --json url -q .url)"
           gh label create seo-shorts --color 7F56D9 --force >/dev/null
           N=$(gh issue list --label seo-shorts --state open --json number -q '.[0].number')
