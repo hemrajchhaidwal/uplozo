@@ -5,7 +5,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: [site/**, src/lib/**, src/android/engine.js, src/web/**, scripts/build-site.mjs, tests/e2e/site.mjs, package-lock.json, .github/workflows/deploy-site.yml]
+    paths: [site/**, src/lib/**, src/android/engine.js, src/web/**, scripts/build-site.mjs, scripts/site-art.mjs, tests/e2e/site.mjs, package-lock.json, .github/workflows/deploy-site.yml]
   workflow_dispatch:
 concurrency:
   group: deploy-site
@@ -29,10 +29,12 @@ jobs:
       - run: npm ci
         working-directory: backend
       - run: npm ci
-      - name: Build the site (pages, free tools, exam guides, sitemap)
+      - name: Browser (draws the share images and runs the site tests)
+        run: npx playwright install --with-deps chromium
+      - name: Build the site (pages, free tools, exam guides, share images, sitemap)
         run: node scripts/build-site.mjs
       - name: Test the free tools and the SEO basics before going live
-        run: npx playwright install --with-deps chromium && node tests/e2e/site.mjs
+        run: node tests/e2e/site.mjs
       - name: Settings (domain, store link)
         working-directory: site
         run: |

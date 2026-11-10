@@ -3,17 +3,24 @@
 //   /tools/<slug>/ and /hi/tools/<slug>/  free tools (site/content/tools.mjs), fixed in the browser
 //   /exams/<slug>/                         exam upload guides (site/content/exams.mjs), each with the tool built in
 //   /tools/, /hi/tools/, /exams/, /hi/     index pages
+//   /og/*.png                              share images (needs Playwright's Chromium; otherwise /media/og.png)
+// Artwork (icons, file pictures, size diagrams): scripts/site-art.mjs.
 // Run: node scripts/build-site.mjs   (the Deploy site workflow runs it before deploying)
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, copyFileSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { TOOLS } from '../site/content/tools.mjs';
 import { EXAMS } from '../site/content/exams.mjs';
+import { SEASONS } from '../site/content/seasons.mjs';
+import { icon, thumb, TOOL_ART, fixArt, examBadge, specArt, docIcon } from './site-art.mjs';
 
 const ORIGIN = 'https://uplozo.globlly.com';
 const OUT = 'dist-site';
 const TODAY = new Date().toISOString().slice(0, 10);
 rmSync(OUT, { recursive: true, force: true });
+// Share images (1200 × 630, one per tool and exam page) are drawn with Playwright when it is installed (OG=0 skips).
+let OG_OK = false, ogBrowser = null;
+if (process.env.OG !== '0') { try { const { chromium } = await import('playwright'); ogBrowser = await chromium.launch(); OG_OK = true; } catch { console.log('(no Playwright browser: pages share the default image)'); } }
 cpSync('site', OUT, { recursive: true, filter: (p) => !/site[\\/]content|wrangler\.toml$/.test(p) });
 
 // ---- the converter and the tool widget ----------------------------------------------------------------------------
@@ -35,13 +42,13 @@ const LOGO = '<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"
 const L = {
   en: { tools: 'Free tools', exams: 'Exam guides', get: 'Get Uplozo', home: 'Home', lang: 'हिन्दी', how: 'How it works', faq: 'Questions', related: 'More free tools', guides: 'Upload guides for exams',
     steps: [['Choose your file', 'A photo, scan, PDF or Word file, from your phone or computer.'], ['Pick the form’s limits', 'Tap the size the form asks for, or type your own.'], ['Download and upload', 'The fixed file is ready in a second, on your device.']],
-    autoT: 'Let Uplozo do this by itself', autoP: 'On a computer, the free Uplozo Chrome extension fixes the file the moment you choose it on any form, reading the form’s limits for you. On Android, the Uplozo app does the same inside its built-in browser, or straight from any form’s Choose file.',
+    autoT: 'Let Uplozo do this *by itself*', freeTool: 'Free tool', guide: 'Upload guide', uploads: 'uploads', season: 'Forms usually open', trust: ['Files stay on your device', 'Free, no sign-up', 'Works on any phone'], quick: 'Quick reference', fmt: 'File', size: 'Size', px: 'Pixels', any: 'any', autoToast: 'Fixed for this field', autoForm: 'Upload photograph', autoChoose: 'Choose file', autoP: 'On a computer, the free Uplozo Chrome extension fixes the file the moment you choose it on any form, reading the form’s limits for you. On Android, the Uplozo app does the same inside its built-in browser, or straight from any form’s Choose file.',
     chrome: 'Chrome extension', android: 'Android app', privacy: 'Privacy policy', checked: 'Checked on', official: 'Official website', docs: 'Uploads and limits', fixHere: 'Fix your files here', notes: 'Good to know',
     caution: 'Limits can change between years. These are from the latest published notice; always confirm in the official notification before you apply.', doc: 'Document', limits: 'Limits', toolsIndexT: 'Free tools for online form uploads', toolsIndexD: 'Free tools to resize photos in KB, resize signatures, compress, unlock and merge PDFs, and convert Word to PDF for online forms. Nothing is uploaded.',
     examsIndexT: 'Exam form upload guides: photo, signature and document sizes', examsIndexD: 'Photo, signature, thumb impression and document upload sizes for IBPS, SBI, NEET, JEE Main, UPSC and SSC forms, with a free tool to fix each file.' },
   hi: { tools: 'मुफ़्त टूल', exams: 'परीक्षा गाइड', get: 'Uplozo पाएँ', home: 'होम', lang: 'English', how: 'कैसे काम करता है', faq: 'सवाल', related: 'और मुफ़्त टूल', guides: 'परीक्षाओं के लिए अपलोड गाइड',
     steps: [['फ़ाइल चुनें', 'फ़ोन या कंप्यूटर से फ़ोटो, स्कैन, PDF या Word फ़ाइल।'], ['फ़ॉर्म की सीमा चुनें', 'फ़ॉर्म जो साइज़ माँगता है वह दबाएँ, या अपना लिखें।'], ['डाउनलोड करें और अपलोड करें', 'ठीक की गई फ़ाइल एक सेकंड में आपके डिवाइस पर तैयार।']],
-    autoT: 'Uplozo को यह अपने-आप करने दें', autoP: 'कंप्यूटर पर मुफ़्त Uplozo Chrome एक्सटेंशन किसी भी फ़ॉर्म में फ़ाइल चुनते ही उसे ठीक कर देता है और फ़ॉर्म की सीमाएँ ख़ुद पढ़ता है। Android पर Uplozo ऐप अपने ब्राउज़र में या फ़ॉर्म के Choose file से यही करता है।',
+    autoT: 'Uplozo को यह *अपने-आप* करने दें', freeTool: 'मुफ़्त टूल', guide: 'अपलोड गाइड', uploads: 'अपलोड', season: 'फ़ॉर्म आमतौर पर', trust: ['फ़ाइलें आपके डिवाइस पर रहती हैं', 'मुफ़्त, बिना साइन-अप', 'हर फ़ोन पर चलता है'], quick: 'एक नज़र में', fmt: 'फ़ाइल', size: 'साइज़', px: 'पिक्सेल', any: 'कोई भी', autoToast: 'इस फ़ील्ड के लिए ठीक', autoForm: 'फ़ोटो अपलोड करें', autoChoose: 'फ़ाइल चुनें', autoP: 'कंप्यूटर पर मुफ़्त Uplozo Chrome एक्सटेंशन किसी भी फ़ॉर्म में फ़ाइल चुनते ही उसे ठीक कर देता है और फ़ॉर्म की सीमाएँ ख़ुद पढ़ता है। Android पर Uplozo ऐप अपने ब्राउज़र में या फ़ॉर्म के Choose file से यही करता है।',
     chrome: 'Chrome एक्सटेंशन', android: 'Android ऐप', privacy: 'प्राइवेसी पॉलिसी', checked: 'जाँचा गया', official: 'आधिकारिक वेबसाइट', docs: 'अपलोड और सीमाएँ', fixHere: 'अपनी फ़ाइलें यहाँ ठीक करें', notes: 'ध्यान दें',
     caution: 'सीमाएँ हर साल बदल सकती हैं। ये ताज़ा नोटिस से हैं; आवेदन से पहले आधिकारिक नोटिफ़िकेशन ज़रूर देखें।', doc: 'दस्तावेज़', limits: 'सीमा', toolsIndexT: 'ऑनलाइन फ़ॉर्म अपलोड के लिए मुफ़्त टूल', toolsIndexD: 'ऑनलाइन फ़ॉर्म के लिए फ़ोटो का साइज़ KB में, हस्ताक्षर, PDF छोटी करना, अनलॉक करना, जोड़ना और Word से PDF — मुफ़्त टूल। कुछ अपलोड नहीं होता।',
     examsIndexT: '', examsIndexD: '' },
@@ -49,6 +56,12 @@ const L = {
 const toolUrl = (lang, slug) => (lang === 'hi' ? '/hi' : '') + '/tools/' + slug + '/';
 const fmtDate = (d, lang) => new Date(d + 'T00:00:00Z').toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="' + FONTS_URL + '" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="' + FONTS_URL + '"></noscript>';
+const FONTS_HI = FONTS.split(FONTS_URL).join(FONTS_URL.replace('&display', '&family=Noto+Sans+Devanagari:wght@400;600;700;800&display'));
+const accent = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
+const OG_DEFAULT = '/media/og.png';
+const ogFor = {}; // path → { file, lang, title, sub, art | badge }: share images, drawn at the end
 function page({ lang, path, title, description, alt, body, ld = [], crumbs = [] }) {
   const t = L[lang];
   const url = ORIGIN + path;
@@ -57,8 +70,8 @@ function page({ lang, path, title, description, alt, body, ld = [], crumbs = [] 
   const otherLang = alt && alt[lang === 'hi' ? 'en' : 'hi'];
   return '<!doctype html>\n<html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '"><link rel="canonical" href="' + url + '">' + alts +
-    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(description) + '"><meta property="og:url" content="' + url + '"><meta property="og:image" content="' + ORIGIN + '/media/og.png"><meta name="twitter:card" content="summary_large_image">' +
-    '<meta name="theme-color" content="#FBFCFC"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/assets/site.css">' +
+    '<meta property="og:type" content="website"><meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(description) + '"><meta property="og:url" content="' + url + '"><meta property="og:image" content="' + ORIGIN + (ogFor[path] && OG_OK ? ogFor[path].file : OG_DEFAULT) + '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' +
+    '<meta name="theme-color" content="#FBFCFC"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/assets/site.css">' + (lang === 'hi' ? FONTS_HI : FONTS) +
     [...ld, bc].filter(Boolean).map((o) => '<script type="application/ld+json">' + json(o) + '</script>').join('') + '</head><body>' +
     '<a class="skip" href="#main">' + (lang === 'hi' ? 'मुख्य भाग पर जाएँ' : 'Skip to content') + '</a>' +
     '<header class="top"><div class="wrap"><a class="logo" href="' + (lang === 'hi' ? '/hi/' : '/') + '">' + LOGO + 'Uplozo</a><nav aria-label="' + esc(t.home) + '"><a href="' + (lang === 'hi' ? '/hi/tools/' : '/tools/') + '">' + esc(t.tools) + '</a><a href="/exams/">' + esc(t.exams) + '</a>' +
@@ -70,11 +83,25 @@ function page({ lang, path, title, description, alt, body, ld = [], crumbs = [] 
 }
 
 const toolBox = (lang, cfg) => '<section class="tool" aria-label="' + esc(L[lang].fixHere) + '"><div id="uz-tool"><noscript>' + (lang === 'hi' ? 'इस टूल के लिए JavaScript चालू करें।' : 'Turn on JavaScript to use this tool.') + '</noscript></div><script type="application/json" id="uz-config">' + json({ lang, ...cfg }) + '</script></section>';
-const stepsHtml = (lang) => '<section><h2>' + esc(L[lang].how) + '</h2><ol class="steps">' + L[lang].steps.map(([h, p]) => '<li><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></li>').join('') + '</ol></section>';
+const STEP_ICONS = ['upload', 'sliders', 'download'];
+const stepsHtml = (lang) => '<section><h2>' + esc(L[lang].how) + '</h2><ol class="steps">' + L[lang].steps.map(([h, p], i) => '<li><span class="st-ic">' + icon(STEP_ICONS[i], 22) + '</span><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></li>').join('') + '</ol></section>';
+const trustHtml = (lang) => '<ul class="trust">' + L[lang].trust.map((x, i) => '<li>' + icon(['shield', 'free', 'phone'][i], 18) + esc(x) + '</li>').join('') + '</ul>';
 const faqHtml = (lang, faq) => '<section><h2>' + esc(L[lang].faq) + '</h2><div class="faq">' + faq.map(([q, a], i) => '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('') + '</div></section>';
-const autoHtml = (lang) => '<section class="auto"><h2>' + esc(L[lang].autoT) + '</h2><p>' + esc(L[lang].autoP) + '</p><p class="row"><a class="btn" href="/#get">' + esc(L[lang].chrome) + '</a><a class="btn light" href="/#android">' + esc(L[lang].android) + '</a></p></section>';
-const toolCards = (lang, except) => '<ul class="cards">' + TOOLS.filter((x) => x.slug !== except).map((x) => '<li><a href="' + toolUrl(lang, x.slug) + '"><b>' + esc(x[lang].h1) + '</b><span>' + esc(x[lang].description.split(':')[0].split('।')[0]) + '</span></a></li>').join('') + '</ul>';
-const examCards = () => '<ul class="cards">' + EXAMS.map((e) => '<li><a href="/exams/' + e.slug + '/"><b>' + esc(e.name) + '</b><span>' + esc(e.docs.map((d) => d.name).join(', ')) + '</span></a></li>').join('') + '</ul>';
+// A little browser with a form, and Uplozo's "fixed" card: what the extension and the app do on their own.
+const autoArt = (lang) => { const t = L[lang]; return '<div class="auto-art" aria-hidden="true"><div class="aa-win"><div class="aa-bar"><i></i><i></i><i></i><span>exam-portal.gov.in</span></div><div class="aa-body"><b>' + esc(t.autoForm) + '</b><small>JPG · 20–50 KB · 200 × 230</small><span class="aa-choose">' + esc(t.autoChoose) + '</span></div></div>' +
+  '<div class="aa-toast">' + LOGO + '<div><b>' + icon('check', 14) + esc(t.autoToast) + '</b><small>4.7 MB HEIC → 48 KB JPG</small></div></div></div>'; };
+const autoHtml = (lang) => '<section class="auto"><div class="auto-t"><h2>' + accent(L[lang].autoT) + '</h2><p>' + esc(L[lang].autoP) + '</p><p class="row"><a class="btn" href="/#get">' + icon('browser', 18) + esc(L[lang].chrome) + '</a><a class="btn light" href="/#android">' + icon('phone', 18) + esc(L[lang].android) + '</a></p></div>' + autoArt(lang) + '</section>';
+const toolCards = (lang, except, big) => '<ul class="cards' + (big ? ' big' : '') + '">' + TOOLS.filter((x) => x.slug !== except).map((x) => { const a = TOOL_ART[x.slug] || { icon: 'doc', after: 'pdf', en: { card: '' }, hi: { card: '' } };
+  return '<li><a href="' + toolUrl(lang, x.slug) + '"><span class="c-ic">' + icon(a.icon, 24) + '</span><span class="c-t"><b>' + esc(x[lang].h1) + '</b><span>' + esc(a[lang].card) + '</span></span>' + (big ? thumb(a.after, 40) : '') + '</a></li>'; }).join('') + '</ul>';
+const MONTHS = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'] };
+// "Forms usually open" from site/content/seasons.mjs (past cycles; the exact dates are in the official notice).
+const seasonText = (slug, lang = 'en', compact = false) => { const ss = SEASONS.filter((x) => x.guide === slug); if (!ss.length) return '';
+  const m = (mmdd) => MONTHS[lang][Number(mmdd.slice(0, 2)) - 1];
+  if (ss.every((x) => x.irregular)) return lang === 'hi' ? 'तारीख़ें बदलती रहती हैं' : 'dates vary';
+  if (compact) return [...new Set(ss.flatMap((x) => { const a = m(x.usual.from).slice(0, 3), b = m(x.usual.to).slice(0, 3); return a === b ? [a] : [a + '–' + b]; }))].join(', ');
+  return ss.map((x) => { const span = m(x.usual.from) === m(x.usual.to) ? m(x.usual.from) : m(x.usual.from) + ' – ' + m(x.usual.to); return (ss.length > 1 ? (x.short || x.name) + ': ' : '') + span; }).join(' · '); };
+const examCards = (except) => '<ul class="cards exams">' + EXAMS.filter((x) => x.slug !== except).map((e) => { const se = seasonText(e.slug, 'en', true);
+  return '<li><a href="/exams/' + e.slug + '/">' + examBadge(e, 48) + '<span class="c-t"><b>' + esc(e.name) + '</b><span class="c-docs">' + e.docs.map((d) => '<i>' + icon(docIcon(d), 16) + '</i>').join('') + '<small>' + e.docs.length + ' ' + L.en.uploads + ': ' + esc(e.docs.map((d) => d.name.replace(/ \(.*\)/, '')).join(', ')) + '</small></span>' + (se ? '<span class="c-season">' + icon('calendar', 14) + 'Forms: ' + esc(se) + '</span>' : '') + '</span></a></li>'; }).join('') + '</ul>';
 const app = (lang, name, url, description) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, url, description, inLanguage: lang, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@type': 'Organization', name: 'Globlly', url: ORIGIN } });
 
 const pages = []; // [path, html, lastmod, alternates]
@@ -86,30 +113,41 @@ for (const tool of TOOLS) {
   for (const lang of ['en', 'hi']) {
     const c = tool[lang], path = toolUrl(lang, tool.slug), t = L[lang];
     const cfg = { accept: tool.accept, multiple: !!tool.multiple, controls: tool.controls, clean: tool.clean !== false, presets: tool.presets.map((p) => ({ id: p.id, label: p.label[lang], rule: p.rule })) };
-    const body = '<h1>' + esc(c.h1) + '</h1><p class="lead">' + esc(c.intro) + '</p>' + toolBox(lang, cfg) + stepsHtml(lang) + faqHtml(lang, c.faq) + autoHtml(lang) +
+    const art = TOOL_ART[tool.slug];
+    if (art) ogFor[path] = { file: '/og/' + (lang === 'hi' ? 'hi-' : '') + tool.slug + '.png', lang, title: c.h1, sub: art[lang].form, art: fixArt(art, lang) };
+    const body = '<section class="phero"><div class="ph-t"><span class="eyebrow">' + icon(art ? art.icon : 'doc', 16) + esc(t.freeTool) + '</span><h1>' + esc(c.h1) + '</h1><p class="lead">' + esc(c.intro) + '</p>' + trustHtml(lang) + '</div>' + (art ? fixArt(art, lang) : '') + '</section>' +
+      toolBox(lang, cfg) + stepsHtml(lang) + faqHtml(lang, c.faq) + autoHtml(lang) +
       '<section><h2>' + esc(t.related) + '</h2>' + toolCards(lang, tool.slug) + '</section>' + (lang === 'en' ? '<section><h2>' + esc(t.guides) + '</h2>' + examCards() + '</section>' : '');
     write(path, page({ lang, path, title: c.title + ' | Uplozo', description: c.description, alt, body, ld: [app(lang, c.h1, ORIGIN + path, c.description)], crumbs: [[t.home, lang === 'hi' ? '/hi/' : '/'], [t.tools, lang === 'hi' ? '/hi/tools/' : '/tools/'], [c.h1, path]] }), alt);
   }
 }
 for (const lang of ['en', 'hi']) {
   const t = L[lang], path = lang === 'hi' ? '/hi/tools/' : '/tools/', alt = { en: '/tools/', hi: '/hi/tools/' };
-  write(path, page({ lang, path, title: t.toolsIndexT + ' | Uplozo', description: t.toolsIndexD, alt, body: '<h1>' + esc(t.toolsIndexT) + '</h1><p class="lead">' + esc(t.toolsIndexD) + '</p>' + toolCards(lang) + autoHtml(lang), crumbs: [[t.home, lang === 'hi' ? '/hi/' : '/'], [t.tools, path]] }), alt);
+  write(path, page({ lang, path, title: t.toolsIndexT + ' | Uplozo', description: t.toolsIndexD, alt, body: '<section class="phero solo"><div class="ph-t"><span class="eyebrow">' + icon('bolt', 16) + esc(t.tools) + '</span><h1>' + esc(t.toolsIndexT) + '</h1><p class="lead">' + esc(t.toolsIndexD) + '</p>' + trustHtml(lang) + '</div></section>' + toolCards(lang, null, true) + autoHtml(lang), crumbs: [[t.home, lang === 'hi' ? '/hi/' : '/'], [t.tools, path]] }), alt);
 }
 
 // ---- exam guides (English) --------------------------------------------------------------------------------------------
 for (const e of EXAMS) {
   const path = '/exams/' + e.slug + '/', t = L.en;
   const cfg = { accept: 'image/*,.heic,.heif,.pdf,application/pdf', multiple: false, controls: ['kb', 'px'], clean: true, presets: e.docs.map((d) => ({ id: d.id, label: d.name, note: describe(d.rule), rule: d.rule })) };
-  const body = '<h1>' + esc(e.title.replace(/ \(.*\)$/, '')) + '</h1><p class="meta">' + esc(e.name + ' ' + e.edition) + ' · ' + esc(t.checked) + ' <time datetime="' + e.checked + '">' + fmtDate(e.checked, 'en') + '</time> · <a href="' + e.official + '" rel="nofollow noopener">' + esc(t.official) + '</a></p><p class="lead">' + esc(e.intro) + '</p>' +
-    '<section><h2>' + esc(t.docs) + '</h2><div class="tbl"><table><thead><tr><th>' + esc(t.doc) + '</th><th>' + esc(t.limits) + '</th></tr></thead><tbody>' + e.docs.map((d) => '<tr><th scope="row">' + esc(d.name) + '</th><td>' + esc(d.spec) + '</td></tr>').join('') + '</tbody></table></div><p class="caution">' + esc(t.caution) + '</p></section>' +
+  const se = seasonText(e.slug);
+  const chip = (ic, html) => '<li>' + icon(ic, 16) + '<span>' + html + '</span></li>';
+  const fmtTypes = (r) => (r.types || []).map((m) => (m === 'application/pdf' ? 'PDF' : m === 'image/png' ? 'PNG' : 'JPG')).join('/');
+  ogFor[path] = { file: '/og/exam-' + e.slug + '.png', lang: 'en', title: e.name + ' photo and signature size', sub: e.docs.slice(0, 3).map((d) => d.name.replace(/ \(.*\)/, '') + ': ' + describe(d.rule).replace(/^(JPG|PDF) · /, '')).join('\n'), badge: examBadge(e, 96), spec: specArt(e.docs[0]) };
+  const body = '<section class="phero exam"><div class="ph-t"><div class="ex-head">' + examBadge(e, 60) + '<span class="eyebrow">' + esc(t.guide) + ' · ' + esc(e.name + ' ' + e.edition) + '</span></div><h1>' + esc(e.title.replace(/ \(.*\)$/, '')) + '</h1><p class="lead">' + esc(e.intro) + '</p>' +
+    '<ul class="meta-chips">' + chip('list', e.docs.length + ' ' + esc(t.uploads)) + chip('calendar', esc(t.checked) + ' <time datetime="' + e.checked + '">' + fmtDate(e.checked, 'en') + '</time>') + (se ? chip('clock', esc(t.season) + ': ' + esc(se)) : '') + chip('external', '<a href="' + e.official + '" rel="nofollow noopener">' + esc(t.official) + '</a>') + '</ul></div></section>' +
+    '<section><h2>' + esc(t.docs) + '</h2><ul class="specs">' + e.docs.map((d) => '<li class="spec">' + specArt(d) + '<div class="sp-t"><h3>' + icon(docIcon(d), 18) + esc(d.name) + '</h3><p class="sp-chips">' + describe(d.rule).split(' · ').map((x) => '<span>' + esc(x) + '</span>').join('') + '</p><p>' + esc(d.spec) + '</p></div></li>').join('') + '</ul>' +
+    '<h3 class="quick-h">' + esc(t.quick) + '</h3><div class="tbl"><table><thead><tr><th>' + esc(t.doc) + '</th><th>' + esc(t.fmt) + '</th><th>' + esc(t.size) + '</th><th>' + esc(t.px) + '</th></tr></thead><tbody>' +
+    e.docs.map((d) => { const r = d.rule || {}; return '<tr><th scope="row">' + esc(d.name) + '</th><td>' + esc(fmtTypes(r)) + '</td><td>' + esc(r.sizeKB ? (r.sizeKB.min != null ? r.sizeKB.min + '–' : 'under ') + r.sizeKB.max + ' KB' : t.any) + '</td><td>' + esc(r.pixels ? (r.pixels.mode === 'max' ? 'up to ' : '') + r.pixels.width + ' × ' + r.pixels.height : t.any) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<p class="caution">' + icon('info', 18) + '<span>' + esc(t.caution) + '</span></p></section>' +
     '<section><h2>' + esc(t.fixHere) + '</h2>' + toolBox('en', cfg) + '</section>' +
-    (e.notes.length ? '<section><h2>' + esc(t.notes) + '</h2><ul class="notes">' + e.notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul></section>' : '') + autoHtml('en') +
-    '<section><h2>Other exams</h2><ul class="cards">' + EXAMS.filter((x) => x.slug !== e.slug).map((x) => '<li><a href="/exams/' + x.slug + '/"><b>' + esc(x.name) + '</b><span>' + esc(x.docs.map((d) => d.name).join(', ')) + '</span></a></li>').join('') + '</ul></section>' +
+    (e.notes.length ? '<section><h2>' + esc(t.notes) + '</h2><ul class="notes">' + e.notes.map((n) => '<li>' + icon('check', 18) + '<span>' + esc(n) + '</span></li>').join('') + '</ul></section>' : '') + autoHtml('en') +
+    '<section><h2>Other exams</h2>' + examCards(e.slug) + '</section>' +
     '<section><h2>' + esc(t.related) + '</h2>' + toolCards('en') + '</section>';
   const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: e.title, description: e.description, dateModified: e.checked, inLanguage: 'en', author: { '@type': 'Organization', name: 'Uplozo by Globlly', url: ORIGIN }, publisher: { '@type': 'Organization', name: 'Globlly', url: ORIGIN, logo: { '@type': 'ImageObject', url: ORIGIN + '/icon.png' } }, mainEntityOfPage: ORIGIN + path }];
   write(path, page({ lang: 'en', path, title: e.title + ' | Uplozo', description: e.description, body, ld, crumbs: [[t.home, '/'], [t.exams, '/exams/'], [e.name, path]] }), null);
 }
-write('/exams/', page({ lang: 'en', path: '/exams/', title: L.en.examsIndexT + ' | Uplozo', description: L.en.examsIndexD, body: '<h1>' + esc(L.en.examsIndexT) + '</h1><p class="lead">' + esc(L.en.examsIndexD) + '</p>' + examCards() + '<p class="caution">' + esc(L.en.caution) + '</p>' + autoHtml('en'), crumbs: [[L.en.home, '/'], [L.en.exams, '/exams/']] }), null);
+write('/exams/', page({ lang: 'en', path: '/exams/', title: L.en.examsIndexT + ' | Uplozo', description: L.en.examsIndexD, body: '<section class="phero solo"><div class="ph-t"><span class="eyebrow">' + icon('list', 16) + esc(L.en.exams) + '</span><h1>' + esc(L.en.examsIndexT) + '</h1><p class="lead">' + esc(L.en.examsIndexD) + '</p></div></section>' + examCards() + '<p class="caution">' + icon('info', 18) + '<span>' + esc(L.en.caution) + '</span></p>' + autoHtml('en'), crumbs: [[L.en.home, '/'], [L.en.exams, '/exams/']] }), null);
 
 function describe(r) {
   const b = [];
@@ -135,10 +173,10 @@ function describe(r) {
 // ---- Hindi home page ------------------------------------------------------------------------------------------------
 {
   const t = L.hi;
-  const body = '<section class="hero"><h1>हर अपलोड, स्वीकार।</h1><p class="lead">फ़ॉर्म ग़लत साइज़, ग़लत फ़ॉर्मेट या ज़्यादा पेज वाली फ़ाइल लौटा देते हैं। Uplozo आपकी किसी भी फ़ाइल को ठीक वैसा बना देता है जैसा फ़ॉर्म माँगता है: KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF भी। फ़ाइल आपके डिवाइस पर ही रहती है।</p>' +
-    '<p class="row"><a class="btn" href="/#get">Chrome एक्सटेंशन</a><a class="btn light" href="/#android">Android ऐप</a><a class="btn light" href="/hi/tools/resize-photo-in-kb/">अभी फ़ोटो ठीक करें</a></p></section>' +
-    '<section><h2>' + esc(t.tools) + '</h2>' + toolCards('hi') + '</section>' +
-    '<section><h2>कैसे काम करता है</h2><ol class="steps"><li><h3>फ़ॉर्म में फ़ाइल चुनें</h3><p>कंप्यूटर पर Chrome एक्सटेंशन, फ़ोन पर Uplozo ऐप।</p></li><li><h3>Uplozo ठीक करता है</h3><p>फ़ॉर्म की सीमाएँ पढ़कर फ़ाइल को उनके हिसाब से बना देता है।</p></li><li><h3>जाँचें और जमा करें</h3><p>प्रीव्यू देखें; मूल फ़ाइल हमेशा वापस ले सकते हैं।</p></li></ol></section>' +
+  const body = '<section class="phero"><div class="ph-t"><span class="eyebrow">' + icon('bolt', 16) + 'Chrome एक्सटेंशन और Android ऐप</span><h1>हर अपलोड, <em>स्वीकार।</em></h1><p class="lead">फ़ॉर्म ग़लत साइज़, ग़लत फ़ॉर्मेट या ज़्यादा पेज वाली फ़ाइल लौटा देते हैं। Uplozo आपकी किसी भी फ़ाइल को ठीक वैसा बना देता है जैसा फ़ॉर्म माँगता है: KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF भी। फ़ाइल आपके डिवाइस पर ही रहती है।</p>' +
+    '<p class="row"><a class="btn" href="/#get">Chrome एक्सटेंशन</a><a class="btn light" href="/#android">Android ऐप</a><a class="btn light" href="/hi/tools/resize-photo-in-kb/">अभी फ़ोटो ठीक करें</a></p>' + trustHtml('hi') + '</div>' + fixArt(TOOL_ART['resize-photo-in-kb'], 'hi') + '</section>' +
+    '<section><h2>' + esc(t.tools) + '</h2>' + toolCards('hi', null, true) + '</section>' + autoHtml('hi') +
+    '<section><h2>कैसे काम करता है</h2><ol class="steps"><li><span class="st-ic">' + icon('upload', 22) + '</span><h3>फ़ॉर्म में फ़ाइल चुनें</h3><p>कंप्यूटर पर Chrome एक्सटेंशन, फ़ोन पर Uplozo ऐप।</p></li><li><span class="st-ic">' + icon('bolt', 22) + '</span><h3>Uplozo ठीक करता है</h3><p>फ़ॉर्म की सीमाएँ पढ़कर फ़ाइल को उनके हिसाब से बना देता है।</p></li><li><span class="st-ic">' + icon('check', 22) + '</span><h3>जाँचें और जमा करें</h3><p>प्रीव्यू देखें; मूल फ़ाइल हमेशा वापस ले सकते हैं।</p></li></ol></section>' +
     faqHtml('hi', [['क्या Uplozo मुफ़्त है?', 'हाँ, बिना अकाउंट के मुफ़्त।'], ['क्या मेरी फ़ाइलें कहीं अपलोड होती हैं?', 'नहीं। फ़ाइलें आपके डिवाइस पर ही बदलती हैं और सिर्फ़ उसी फ़ॉर्म में जाती हैं जिसे आप भर रहे हैं।'], ['क्या यह फ़ोन पर चलता है?', 'हाँ: Android ऐप, और इस वेबसाइट के मुफ़्त टूल किसी भी फ़ोन के ब्राउज़र में।'], ['कौन-सी फ़ाइलें ठीक होती हैं?', 'फ़ोटो (JPG, PNG, HEIC), हस्ताक्षर, अंगूठे का निशान, PDF (छोटी करना, पेज चुनना, अनलॉक, जोड़ना), Word और Excel से PDF।']]);
   write('/hi/', page({ lang: 'hi', path: '/hi/', title: 'Uplozo: ऑनलाइन फ़ॉर्म के लिए फ़ोटो का साइज़ KB में, हस्ताक्षर और PDF ठीक करें', description: 'मुफ़्त Chrome एक्सटेंशन और Android ऐप: किसी भी फ़ाइल को फ़ॉर्म की माँग के हिसाब से ठीक करें — KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF। फ़ाइल आपके डिवाइस पर ही रहती है।', alt: { en: '/', hi: '/hi/' }, body, ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Uplozo', url: ORIGIN + '/hi/', inLanguage: 'hi' }], crumbs: [] }), { en: '/', hi: '/hi/' });
 }
@@ -153,4 +191,30 @@ const urls = [
 ];
 writeFileSync(OUT + '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
   urls.map((u) => '  <url><loc>' + ORIGIN + u.path + '</loc><lastmod>' + u.mod + '</lastmod>' + (u.alt ? Object.entries(u.alt).map(([l, p]) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + ORIGIN + p + '"/>').join('') + '<xhtml:link rel="alternate" hreflang="x-default" href="' + ORIGIN + u.alt.en + '"/>' : '') + '</url>').join('\n') + '\n</urlset>\n');
+// ---- share images: what WhatsApp, Telegram and others show when a page is shared ----------------------------------------
+if (OG_OK) {
+  mkdirSync(OUT + '/og', { recursive: true });
+  const css = readFileSync('site/assets/site.css', 'utf8');
+  const pg = await ogBrowser.newPage({ viewport: { width: 1200, height: 630 } });
+  await pg.route('**/*', (r) => (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.request().url()) || r.request().url().startsWith('data:') || r.request().url() === 'about:blank' ? r.continue() : r.abort()));
+  for (const [path, o] of Object.entries(ogFor)) {
+    const right = o.art ? '<div class="og-art">' + o.art + '</div>' : '<div class="og-badge">' + o.spec + o.badge + '</div>';
+    const html = '<!doctype html><html lang="' + o.lang + '"><head><meta charset="utf-8">' + '<link rel="stylesheet" href="' + FONTS_URL + '"><style>' + css + `
+      html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+      body{background:radial-gradient(900px 500px at 85% 10%,#E6F3F0 0,transparent 60%),radial-gradient(700px 400px at 0% 100%,#FFF3E0 0,transparent 55%),#FBFCFC;font-family:var(--sans)}
+      .og{display:grid;grid-template-columns:1fr 470px;gap:40px;align-items:center;height:630px;padding:0 64px;box-sizing:border-box}
+      .og h1{font-size:${o.title.length > 42 ? 50 : 58}px;line-height:1.08;margin:0 0 22px;letter-spacing:-.025em}
+      .og p{white-space:pre-line;font-size:24px;line-height:1.5;color:var(--ink-2);margin:0}*{animation:none!important}
+      .brand{position:absolute;left:64px;bottom:44px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:28px}
+      .brand svg{width:44px;height:44px}.brand span{font-weight:600;font-size:22px;color:var(--muted);margin-left:8px}
+      .free{position:absolute;left:64px;top:48px;display:inline-flex;gap:8px;align-items:center;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-weight:700;font-size:20px}
+      .og-art .fixart{transform:scale(1.18);transform-origin:center}.og-badge{position:relative}.og-badge .specart{width:440px!important;height:auto!important;filter:drop-shadow(0 30px 40px rgba(11,23,21,.18))}.og-badge .exbadge{position:absolute;left:-30px;top:-30px}
+    </style></head><body><div class="og"><div><h1>` + esc(o.title) + '</h1><p>' + esc(o.sub) + '</p></div>' + right + '</div><div class="free">' + (o.lang === 'hi' ? 'मुफ़्त · फ़ाइल आपके डिवाइस पर' : 'Free · files stay on your device') + '</div><div class="brand">' + LOGO + 'Uplozo<span>uplozo.globlly.com</span></div></body></html>';
+    await pg.setContent(html, { waitUntil: 'load' });
+    await pg.evaluate(() => document.fonts.ready).catch(() => {});
+    await pg.screenshot({ path: OUT + o.file, type: 'png' });
+  }
+  console.log('share images: ' + Object.keys(ogFor).length);
+}
+if (ogBrowser) await ogBrowser.close();
 console.log('built ' + OUT + '/: ' + urls.length + ' pages in the sitemap');

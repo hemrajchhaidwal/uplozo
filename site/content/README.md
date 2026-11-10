@@ -11,6 +11,12 @@ it (`tests/e2e/site.mjs`) and publishes it on every push that changes the site o
 - `seasons.mjs`: when each exam's form usually opens, for the daily SEO report (not shown on the site). Add
   `confirmed` dates only from the official notice.
 
+## Pictures
+
+Icons, the little file pictures, the "rejected → accepted" picture of each tool, exam badges and the size diagram of
+each upload are drawn in `scripts/site-art.mjs` (inline SVG, no downloads). A new tool needs an entry in `TOOL_ART`
+there; exams and uploads get theirs automatically. Share images (`/og/*.png`) are made by the build.
+
 ## Adding an exam
 
 Copy one entry in `exams.mjs`, change `slug`, `name`, `edition`, `checked`, `official`, the texts and `docs`. Use the

@@ -176,6 +176,8 @@ console.log('Exam guide with the tool built in');
   const { page, ctx } = await open('/exams/ibps-po/');
   ok((await page.$$('table tbody tr')).length === 4, 'table of the four uploads');
   ok((await page.$$('.uz-chip')).length === 5, 'one choice per upload, plus own limits');
+  ok((await page.$$('.spec .specart')).length === 4, 'a size picture for each upload');
+  ok(await page.$eval('.meta-chips', (el) => el.textContent.includes('Forms usually open')), 'shows when forms usually open');
   await page.setInputFiles('#uz-file', join(FIX, 'signature-photo.jpg'));
   await page.check('input[value="sign"]', { force: true });
   await page.click('#uz-go');
@@ -193,8 +195,22 @@ console.log('Hindi pages');
   await ctx.close();
 }
 
+console.log('Pictures and share images');
+{
+  const pngSize = (f) => { const b = readFileSync(f); return b.length > 24 && b.toString('ascii', 1, 4) === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+  const bad = [];
+  for (const u of urls.filter((x) => /^\/(hi\/)?(tools|exams)\/[^/]+\/$/.test(x))) {
+    const html = readFileSync(fileFor(u), 'utf8');
+    const og = (html.match(/property="og:image" content="([^"]+)"/) || [])[1] || '';
+    const f = og.replace(ORIGIN, '');
+    if (f.startsWith('/og/')) { const sz = existsSync(join(ROOT, f)) && pngSize(join(ROOT, f)); if (!sz || sz[0] !== 1200 || sz[1] !== 630) bad.push(u + ' → ' + f); }
+    if (!/class="(fixart|specart)/.test(html) && !/class="phero exam/.test(html)) bad.push(u + ': no artwork');
+  }
+  ok(!bad.length, 'tool and exam pages have their own 1200 × 630 share image and artwork ' + bad.slice(0, 5).join(' | '));
+}
+
 console.log('Accessibility (axe) and phone width');
-for (const p of ['/tools/compress-pdf/', '/exams/neet-ug/', '/hi/', '/tools/']) {
+for (const p of ['/tools/compress-pdf/', '/exams/neet-ug/', '/exams/ibps-po/', '/exams/', '/hi/', '/hi/tools/signature-resize/', '/tools/']) {
   const { page, ctx } = await open(p).catch(async () => { const c = await browser.newContext({ viewport: { width: 390, height: 860 } }); const pg = await c.newPage(); await pg.goto(BASE + p); return { page: pg, ctx: c }; });
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
   const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => x.id + ':' + x.nodes.length));
