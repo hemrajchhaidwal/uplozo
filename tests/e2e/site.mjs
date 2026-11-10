@@ -205,8 +205,14 @@ console.log('Pictures and share images');
     const f = og.replace(ORIGIN, '');
     if (f.startsWith('/og/')) { const sz = existsSync(join(ROOT, f)) && pngSize(join(ROOT, f)); if (!sz || sz[0] !== 1200 || sz[1] !== 630) bad.push(u + ' → ' + f); }
     if (!/class="(fixart|specart)/.test(html) && !/class="phero exam/.test(html)) bad.push(u + ': no artwork');
+    for (const m of html.matchAll(/<img\b[^>]*>/g)) {
+      const src = (m[0].match(/src="(\/[^"]+)"/) || [])[1];
+      if (src && !fileFor(src)) bad.push(u + ': missing image ' + src);
+      if (!/\salt="[^"]+"/.test(m[0]) && !/aria-hidden/.test(m[0])) bad.push(u + ': image without alt text');
+      if (!/\swidth="\d+"/.test(m[0]) || !/\sheight="\d+"/.test(m[0])) bad.push(u + ': image without width/height (page would jump)');
+    }
   }
-  ok(!bad.length, 'tool and exam pages have their own 1200 × 630 share image and artwork ' + bad.slice(0, 5).join(' | '));
+  ok(!bad.length, 'tool and exam pages: own 1200 × 630 share image, artwork, photos with alt text and sizes ' + bad.slice(0, 5).join(' | '));
 }
 
 console.log('Accessibility (axe) and phone width');

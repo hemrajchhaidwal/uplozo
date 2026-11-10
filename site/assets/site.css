@@ -194,3 +194,21 @@ html, body { overflow-x: clip; }
 .uz-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; }
 .uz-pages label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .uz-pages img { width: 100%; border: 1px solid var(--line); }
+
+/* page photo with the picture of the fix (or the exam's first upload) on top */
+.ph-vis { position: relative; }
+.ph-photo { display: block; width: 80%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-left: auto; border-radius: 24px; box-shadow: 0 30px 60px -36px rgba(11, 23, 21, .45); background: var(--mist); }
+.ph-vis .fixart { position: relative; margin: -130px 8% 0 0; }
+.phero.exam:not(.solo) { grid-template-columns: minmax(0, 1fr) 340px; }
+.ph-tag { position: absolute; left: 0; bottom: 30px; display: flex; gap: 12px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px 12px 12px; box-shadow: 0 24px 50px -28px rgba(11, 23, 21, .45); font-size: 14px; color: var(--muted); }
+.ph-tag b { display: block; color: var(--ink); font-size: 15px; }
+@media (max-width: 820px) {
+  .phero.exam:not(.solo) { grid-template-columns: 1fr; }
+  .ph-vis { max-width: 460px; }
+  .ph-photo { width: 100%; aspect-ratio: 16 / 10; }
+  .ph-vis .fixart { margin: -48px 0 0 6%; }
+  .ph-tag { left: 12px; bottom: 12px; }
+}
+.auto-art { height: auto; min-height: 220px; }
+.aa-win { inset: 0 70px 60px 0; }
+.aa-shot { position: absolute; right: 0; bottom: 0; width: 210px; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); }
