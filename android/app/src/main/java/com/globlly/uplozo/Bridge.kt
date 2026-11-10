@@ -15,6 +15,8 @@ class Bridge(private val a: UplozoActivity) {
 
     @JavascriptInterface fun launchInfo(): String = a.launchInfo().toString()
     @JavascriptInterface fun pick(requestId: String, acceptJson: String, multiple: Boolean) = ui { a.pick(requestId, list(acceptJson), multiple) }
+    /** "Take photo": the camera app's picture comes back as a "picked" event, like a chosen file. */
+    @JavascriptInterface fun takePhoto(requestId: String) = ui { a.takePhoto(requestId) }
     @JavascriptInterface fun describe(id: String): String = a.describe(id).toString()
 
     /** Picker mode: the fixed file(s), base64, go back to the form. */

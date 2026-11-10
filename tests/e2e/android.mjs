@@ -37,11 +37,12 @@ async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', wid
     window.__delivered = null; window.__picks = files; window.__recent = recent.slice(); window.__picked = 0;
     if (guideSeen) try { localStorage.setItem('uz.guideSeen', 'true'); } catch {}
     window.UplozoAndroid = {
-      launchInfo: () => JSON.stringify({ mode, lang, sdk: 34, app: '0.1.0-test', accept, multiple, ...(preset && { preset }), ...extra }),
+      launchInfo: () => JSON.stringify({ mode, lang, sdk: 34, app: '0.1.0-test', camera: true, accept, multiple, ...(preset && { preset }), ...extra }),
       openBrowser: (u) => { window.__opened = u; }, recentSites: () => JSON.stringify(sites), clearBrowsing: () => { window.__clearedBrowsing = true; },
       rememberSiteRule: (host, key, rule) => { window.__siteRule = { host, key, rule }; },
       pick: (id, acc, many) => { window.__picked++; window.__pickedMany = many; setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__picks }), 10); },
       shareMany: (n, m, b) => { window.__sharedMany = JSON.parse(n); },
+      takePhoto: (id) => { window.__camera = (window.__camera || 0) + 1; setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__noCameraPhoto ? [] : [{ id: 'big-photo.jpg', name: 'photo-20261110-101500.jpg', size: 6533937, mime: 'image/jpeg' }] }), 10); },
       readScreenshot: (id) => setTimeout(() => window.uz.native('ocrDone', window.__ocrText == null ? { requestId: id, cancelled: true } : { requestId: id, ok: true, text: window.__ocrText }), 30),
       setClipboardCheck: (on) => { window.__clipOn = on; }, pageReady: () => { window.__ready = true; },
       recentAdd: (name, b64) => { const id = 'r' + (100000 + window.__recent.length); window.__recent.unshift({ id, name, size: atob(b64).length, mime: /\.pdf$/i.test(name) ? 'application/pdf' : 'image/jpeg', time: Date.now() }); return id; },
@@ -509,6 +510,40 @@ console.log('Home screen: open a form\'s website');
   ok((await page.evaluate(() => window.__opened)) === 'https://ssc.gov.in/login', 'sites opened before are one tap away');
   await page.click('#gear'); await page.click('#clrs');
   ok(await page.evaluate(() => window.__clearedBrowsing === true), 'Settings can sign out of all sites');
+  await ctx.close();
+}
+
+console.log('Take photo');
+{
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: [] });
+  ok(await page.$('#cam') !== null, 'Take photo next to Choose file');
+  await page.click('#cam');
+  await page.waitForSelector('.files li');
+  ok((await page.textContent('.files')).includes('photo-20261110'), 'the camera photo becomes the file');
+  ok(!(await page.$('#cam')), 'hidden once a picture is chosen (Change replaces it)');
+  await page.click('[data-p="photo"]');
+  await fixAndUse(page);
+  ok(JSON.stringify(await jpegSize(page)) === '[200,230]', 'fixed like any photo');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['application/pdf'], picks: ['small-cert.pdf'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  ok((await page.textContent('#cam')).includes('Add a photo'), 'PDF field: photograph more pages');
+  await page.click('#cam');
+  await page.waitForFunction(() => document.querySelectorAll('.files li').length === 2);
+  ok(true, 'the photo is added to the PDF\'s files');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['image/*'], extra: { capture: true } });
+  await page.waitForSelector('.files li');
+  ok(await page.evaluate(() => window.__camera === 1), 'a field that asks for the camera opens it straight away');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'] });
+  ok(!(await page.$('#cam')), 'no camera for a Word-only field');
   await ctx.close();
 }
 

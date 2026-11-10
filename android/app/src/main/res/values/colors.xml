@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="bg">#F4F7F6</color><color name="brand">#0B6E63</color></resources>
+<!-- Same as the app screen's page background (app.html), so the bars blend in. -->
+<resources><color name="bg">#F6F8F7</color><color name="brand">#0B6E63</color></resources>

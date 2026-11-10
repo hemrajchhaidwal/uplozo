@@ -16,6 +16,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
@@ -65,6 +66,8 @@ abstract class UplozoActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Status and navigation bars match the page (light or dark), on every Android version.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         web = try { WebView(this) } catch (e: Exception) {
             // No WebView provider (switched off or missing): explain and stop.
@@ -108,7 +111,9 @@ abstract class UplozoActivity : ComponentActivity() {
             }
         }
         web.addJavascriptInterface(Bridge(this), "UplozoAndroid")
-        setContentView(web)
+        val frame = android.widget.FrameLayout(this).apply { setBackgroundColor(getColor(R.color.bg)); addView(web) }
+        setContentView(frame)
+        keepClearOfSystemBars(frame)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 web.evaluateJavascript("window.uz && uz.back ? String(uz.back()) : 'false'") { handled ->
@@ -129,6 +134,7 @@ abstract class UplozoActivity : ComponentActivity() {
         .put("lang", resources.configuration.locales[0].language)
         .put("sdk", android.os.Build.VERSION.SDK_INT)
         .put("app", BuildConfigInfo.version(this))
+        .put("camera", packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY))
 
     // ---- files picked by the person ----------------------------------------------------------------------------
 
@@ -197,6 +203,34 @@ abstract class UplozoActivity : ComponentActivity() {
     fun save(name: String, mime: String, bytes: ByteArray) {
         pendingSave = name to bytes
         createDoc.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, safeName(name)))
+    }
+
+    // ---- taking a photo for the form ------------------------------------------------------------------------------
+
+    private var pendingCamera: Pair<String, Uri>? = null
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val (req, uri) = pendingCamera ?: return@registerForActivityResult
+        pendingCamera = null
+        val files = JSONArray()
+        if (ok) runCatching { files.put(describe(addInput(uri))) }
+        send("picked", JSONObject().put("requestId", req).put("files", files))
+    }
+
+    /**
+     * "Take photo": the phone's camera app writes the picture into Uplozo's cache (no camera permission needed),
+     * and it is then fixed like a picked file. Answers with the "picked" event.
+     */
+    fun takePhoto(requestId: String) {
+        val dir = File(cacheDir, "camera").apply { mkdirs() }
+        dir.listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > 86_400_000L) it.delete() }
+        val name = "photo-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".jpg"
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", File(dir, name))
+        pendingCamera = requestId to uri
+        try { takePicture.launch(uri) } catch (e: Exception) {
+            pendingCamera = null
+            Toast.makeText(this, R.string.no_camera, Toast.LENGTH_SHORT).show()
+            send("picked", JSONObject().put("requestId", requestId).put("files", JSONArray()))
+        }
     }
 
     // ---- reading limits from a screenshot, and from copied text ------------------------------------------------

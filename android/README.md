@@ -65,6 +65,11 @@ the last one. Without it, APKs are debug-signed and you must uninstall before in
 14. Home screen → open a form's website (try uplozo.globlly.com/try): tap Choose file on the Photograph field, pick
     a camera photo: it is fixed without any tap and the page says "Accepted". Also: share a link from Chrome to
     Uplozo ("Open form in Uplozo"), a PDF field, a site's download link, and a Google sign-in button.
+15. **Take photo**: next to Choose file. The phone's camera app takes the picture (Uplozo needs no camera
+    permission) and it is fixed like a chosen photo. On a PDF field it adds a page. A website field that asks for the
+    camera (`capture`) opens it straight away.
+16. Android 15 or 16 phone: the top bar and the bottom buttons stay clear of the status bar, the navigation bar and
+    the keyboard, in light and dark mode (app screen and browser).
 
 ## Also in the app
 

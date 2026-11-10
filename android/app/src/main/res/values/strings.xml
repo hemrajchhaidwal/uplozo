@@ -28,4 +28,5 @@
     <string name="br_downloading">Downloading %1$s</string>
     <string name="br_saved">Saved in Download: %1$s</string>
     <string name="br_save_failed">Couldn\'t save the file.</string>
+    <string name="no_camera">No camera app on this phone can take the photo. Choose a saved photo instead.</string>
 </resources>

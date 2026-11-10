@@ -37,6 +37,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -78,6 +80,8 @@ class BrowserActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Green bar behind light status-bar icons; the page area runs down to the navigation bar.
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.parseColor("#0B6E63")))
         super.onCreate(savedInstanceState)
         web = try { WebView(this) } catch (e: Exception) {
             setContentView(TextView(this).apply { setPadding(48, 96, 48, 48); textSize = 17f; text = getString(R.string.no_webview) }); return
@@ -140,6 +144,7 @@ class BrowserActivity : ComponentActivity() {
                     .putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
                     .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
                     .putExtra(PickActivity.EXTRA_SITE, Uri.parse(web.url ?: "").host ?: "")
+                    .putExtra(PickActivity.EXTRA_CAPTURE, params.isCaptureEnabled)
                 if (field != null) i.putExtra(PickActivity.EXTRA_FIELD, field)
                 return try { chooser.launch(i); true } catch (e: Exception) { fileCallback = null; false }
             }
@@ -265,7 +270,7 @@ class BrowserActivity : ComponentActivity() {
 
     private fun layout(): View {
         val brand = Color.parseColor("#0B6E63")
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; fitsSystemWindows = true }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(brand) }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(4), dp(4), dp(4)); setBackgroundColor(brand) }
         val close = ImageButton(this).apply {
             setImageResource(R.drawable.ic_br_close); setBackgroundColor(Color.TRANSPARENT); contentDescription = getString(R.string.br_close)
@@ -295,7 +300,9 @@ class BrowserActivity : ComponentActivity() {
         root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
         root.addView(tip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(FrameLayout(this).apply { addView(web) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val page = FrameLayout(this).apply { setBackgroundColor(Color.WHITE); addView(web) }
+        root.addView(page, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        keepClearOfSystemBars(root, top = root, bottom = page)
         return root
     }
 

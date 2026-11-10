@@ -22,6 +22,8 @@ class PickActivity : UplozoActivity() {
             .put("caller", callingPackage ?: "")
         // Opened by Uplozo's own browser: the site, the upload field's limits read from the page, and limits the
         // person chose for that field before.
+        // A form field that asks for the camera (capture attribute): open the camera straight away.
+        if (intent?.getBooleanExtra(EXTRA_CAPTURE, false) == true) info.put("capture", true)
         val site = intent?.getStringExtra(EXTRA_SITE)
         if (!site.isNullOrEmpty()) {
             info.put("site", site)
@@ -37,6 +39,7 @@ class PickActivity : UplozoActivity() {
     companion object {
         const val EXTRA_SITE = "com.globlly.uplozo.SITE"
         const val EXTRA_FIELD = "com.globlly.uplozo.FIELD"
+        const val EXTRA_CAPTURE = "com.globlly.uplozo.CAPTURE"
     }
 }
 

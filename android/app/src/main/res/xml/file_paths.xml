@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><cache-path name="fixed" path="fixed/" /></paths>
+<!-- fixed/: fixed files handed to forms. camera/: photos taken with "Take photo" (the camera app writes there). -->
+<paths><cache-path name="fixed" path="fixed/" /><cache-path name="camera" path="camera/" /></paths>

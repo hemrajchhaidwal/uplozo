@@ -57,6 +57,7 @@ const S = {
     p_page: 'From the page', p_saved: 'Saved for this site', pageFrom: 'Limits read from {host}', pageNone: '{host} doesn’t say its limits for this field. Choose them below.',
     openTitle: 'Open the form’s website in Uplozo', openWhy: 'Every Choose file on it is then fixed to that field’s limits automatically.', openGo: 'Open', openHint: 'Website, e.g. ssc.gov.in', recentSitesT: 'Opened before',
     clearSites: 'Sign out of websites opened in Uplozo', clearSitesWhy: 'Deletes their logins, saved pages and the limits remembered for each site.', cleared: 'Done',
+    takePhoto: 'Take photo', addPhoto: 'Add a photo',
     fromShot: 'Read limits from a screenshot', shotTip: 'Take a screenshot of the form’s upload instructions first.', reading: 'Reading the screenshot…',
     shotNone: 'No upload limits found in this picture. Try a screenshot of just the instructions, or type them.', shotFail: 'Couldn’t read this picture. Try another screenshot, or type the instructions.',
     whichField: 'Which upload is this for?', k_photo: 'Photo', k_signature: 'Signature', k_thumb: 'Thumb impression', k_document: 'Document', k_null: 'Upload',
@@ -103,6 +104,7 @@ const S = {
     p_page: 'पेज से', p_saved: 'इस साइट के लिए सेव', pageFrom: '{host} से पढ़ी गई सीमाएँ', pageNone: '{host} इस फ़ील्ड की सीमाएँ नहीं बताता। नीचे चुनें।',
     openTitle: 'फ़ॉर्म की वेबसाइट Uplozo में खोलें', openWhy: 'फिर उस पर हर Choose file, फ़ील्ड की सीमाओं के हिसाब से अपने-आप ठीक होगा।', openGo: 'खोलें', openHint: 'वेबसाइट, जैसे ssc.gov.in', recentSitesT: 'पहले खोली गई',
     clearSites: 'Uplozo में खोली गई वेबसाइटों से साइन-आउट करें', clearSitesWhy: 'उनके लॉगिन, सेव पेज और हर साइट के लिए याद रखी गई सीमाएँ मिटा देता है।', cleared: 'हो गया',
+    takePhoto: 'फ़ोटो लें', addPhoto: 'फ़ोटो जोड़ें',
     fromShot: 'स्क्रीनशॉट से सीमाएँ पढ़ें', shotTip: 'पहले फ़ॉर्म के अपलोड निर्देशों का स्क्रीनशॉट लें।', reading: 'स्क्रीनशॉट पढ़ा जा रहा है…',
     shotNone: 'इस तस्वीर में अपलोड की सीमाएँ नहीं मिलीं। सिर्फ़ निर्देशों का स्क्रीनशॉट लें, या उन्हें लिखें।', shotFail: 'यह तस्वीर पढ़ी नहीं जा सकी। दूसरा स्क्रीनशॉट आज़माएँ, या निर्देश लिख दें।',
     whichField: 'यह किस अपलोड के लिए है?', k_photo: 'फ़ोटो', k_signature: 'हस्ताक्षर', k_thumb: 'अंगूठे का निशान', k_document: 'दस्तावेज़', k_null: 'अपलोड',
@@ -223,7 +225,9 @@ function render() {
     (info.mode === 'app' && A && A.openBrowser && !state.files.length ? openHtml() : '') +
     '<section class="card"><h2><span class="n">1</span>' + esc(T('step1')) + '</h2>' +
     (state.files.length ? '<ul class="files">' + state.files.map((f, i) => '<li><span class="tile">' + esc(fileType(f)) + '</span><span class="fn"><b>' + esc(f.name) + '</b><small>' + (f.size >= 0 ? kb(f.size) : '') + '</small></span><button class="link" data-rm="' + i + '" aria-label="' + esc(T('remove') + ' ' + f.name) + '">' + esc(T('remove')) + '</button></li>').join('') + '</ul>' : '') +
-    '<div class="row"><button class="btn ' + (state.files.length ? 'sec' : 'pri') + '" id="pick">' + esc(state.files.length ? (wantsPdf(r) ? T('chooseMore') : T('change')) : T('choose')) + '</button></div>' + recentHtml() + '</section>' +
+    '<div class="row"><button class="btn ' + (state.files.length ? 'sec' : 'pri') + '" id="pick">' + esc(state.files.length ? (wantsPdf(r) ? T('chooseMore') : T('change')) : T('choose')) + '</button>' +
+    (canCamera() && (!state.files.length || wantsPdf(r)) ? '<button class="btn sec" id="cam">' + CAM_ICON + esc(state.files.length ? T('addPhoto') : T('takePhoto')) + '</button>' : '') +
+    '</div>' + recentHtml() + '</section>' +
     '<section class="card"><h2><span class="n">2</span>' + esc(T('step2')) + '</h2>' +
     (state.clip ? clipHtml() : '') +
     (info.site && field ? '<p class="pagefrom' + (pageRule ? '' : ' muted') + '">' + esc(pageRule ? T('pageFrom', { host: info.site }) : T('pageNone', { host: info.site })) + '</p>' : '') +
@@ -265,6 +269,7 @@ function head() {
 function bind() {
   $('#gear').onclick = openSettings;
   const pick = $('#pick'); if (pick) pick.onclick = () => choose(wantsPdf(currentRule()) && state.files.length > 0);
+  const cam = $('#cam'); if (cam) cam.onclick = () => choose(wantsPdf(currentRule()) && state.files.length > 0, true);
   document.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { state.files.splice(+b.dataset.rm, 1); state.error = null; render(); }));
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { state.preset = b.dataset.p; state.pasted = ''; state.choices = null; state.error = null; if (state.preset !== 'page') store.set('preset', state.preset); render(); }));
   document.querySelectorAll('[data-c]').forEach((el) => (el.oninput = el.onchange = () => { state.custom[el.dataset.c] = el.value.trim(); store.set('custom', state.custom); updateSum(); }));
@@ -356,13 +361,25 @@ window.uz = {
 const call = (event, requestId) => new Promise((r) => waiting.set(event + ':' + requestId, r));
 let reqSeq = 0;
 
-async function choose(addMore) {
+// "Take photo" when the phone has a camera and the form takes pictures (or a PDF, which a photo can become).
+const canCamera = () => !!(info.camera && A && A.takePhoto) && (!accept.length || accept.some((m) => m.startsWith('image/') || m === 'application/pdf'));
+const CAM_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+async function choose(addMore, camera) {
   if (!A) return;
   const id = 'p' + (++reqSeq);
+  if (camera && canCamera()) {
+    const done = call('picked', id);
+    A.takePhoto(id);
+    return gotFiles(await done, addMore);
+  }
   const types = wantsPdf(currentRule()) ? ['application/pdf', 'image/*'] : accept.length ? accept : ['image/*', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
   const done = call('picked', id);
   A.pick(id, JSON.stringify(types), wantsPdf(currentRule()) || !!info.multiple || info.mode === 'app');
-  const res = await done;
+  gotFiles(await done, addMore);
+}
+
+function gotFiles(res, addMore) {
   if (!res.files || !res.files.length) return;
   state.files = addMore ? [...state.files, ...res.files] : res.files;
   state.error = null; state.result = null;
@@ -648,7 +665,9 @@ if (info.shared) state.files = [info.shared];
 render();
 // First time opened from the home screen: show where Uplozo is in a form's file picker.
 if (A && A.setClipboardCheck) { A.setClipboardCheck(store.get('clipCheck', true)); A.pageReady(); }
-if (info.preset || (info.site && field)) choose(false);
+// A form field that asks for the camera opens it straight away; a shortcut or a form field opens the picker.
+if (info.capture && canCamera()) choose(false, true);
+else if (info.preset || (info.site && field)) choose(false);
 else if (info.mode === 'app' && !info.shared && !store.get('guideSeen', false)) openGuide();
 // Warm up reading the first file in the background so "Fix it" starts faster.
 window.addEventListener('load', () => { if (state.files[0]) readInput(state.files[0]).catch(() => {}); });
