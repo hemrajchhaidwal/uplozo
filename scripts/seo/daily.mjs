@@ -62,7 +62,11 @@ for (const p of psiPages) {
   for (const c of ['performance', 'seo', 'accessibility']) q.append('category', c);
   if (process.env.PSI_KEY) q.set('key', process.env.PSI_KEY);
   const r = await get('https://www.googleapis.com/pagespeedonline/v5/runPagespeed?' + q, { timeout: 90000 });
-  if (!r.ok) { psi.push({ page: p, error: r.status === 429 ? 'daily quota used (add a PSI_KEY secret)' : 'HTTP ' + (r.status || r.error) }); continue; }
+  if (!r.ok) {
+    let why = ''; try { why = JSON.parse(r.text).error.message; } catch { why = r.error || ''; }
+    psi.push({ page: p, error: r.status === 429 ? 'daily quota used (add a PSI_KEY secret)' : 'HTTP ' + (r.status || '') + (why ? ': ' + why.slice(0, 120) : '') });
+    continue;
+  }
   const j = JSON.parse(r.text), cats = j.lighthouseResult?.categories || {}, a = j.lighthouseResult?.audits || {}, field = j.loadingExperience?.metrics || {};
   psi.push({
     page: p, performance: Math.round((cats.performance?.score || 0) * 100), seo: Math.round((cats.seo?.score || 0) * 100), accessibility: Math.round((cats.accessibility?.score || 0) * 100),
@@ -93,6 +97,7 @@ else {
     const totals = (rs) => rs.reduce((a, r) => ({ clicks: a.clicks + r.clicks, impressions: a.impressions + r.impressions }), { clicks: 0, impressions: 0 });
     const tw = totals(thisWeek), lw = totals(lastWeek);
     writeFileSync(join(DATA, 'gsc', TODAY + '.json'), JSON.stringify({ site, from: day(-30), to: end, rows }, null, 0));
+    md('Search Console property: `' + site + '`.');
     md('Last 7 days: **' + n(tw.clicks) + ' clicks**, ' + n(tw.impressions) + ' times shown (week before: ' + n(lw.clicks) + ' clicks, ' + n(lw.impressions) + ' shown).');
 
     const striking = rows.filter((r) => r.position >= 8 && r.position <= 20 && r.impressions >= 20).sort((a, b) => b.impressions - a.impressions).slice(0, 12);
@@ -123,7 +128,10 @@ else {
         if (s.verdict !== 'PASS') notIndexed.push({ page: u.replace(ORIGIN, ''), state: s.coverageState || s.verdict || 'unknown' });
       } catch (e) { notIndexed.push({ page: u.replace(ORIGIN, ''), state: 'check failed: ' + e.message }); break; }
     }
-    md('\n**Not in Google yet**: ' + (notIndexed.length ? notIndexed.length + ' of ' + urls.length + ' pages\n\n' + notIndexed.slice(0, 30).map((x) => '- ' + x.page + ': ' + x.state).join('\n') : 'every page is indexed.'));
+    // Group by reason, so 28 new pages read as one line, not 28.
+    const byState = notIndexed.reduce((m, x) => ((m[x.state] = m[x.state] || []).push(x.page), m), {});
+    md('\n**Not in Google yet**: ' + (notIndexed.length ? notIndexed.length + ' of ' + urls.length + ' pages\n\n' + Object.entries(byState).map(([st, ps]) => '- **' + st + '** (' + ps.length + '): ' + (ps.length > 8 ? ps.slice(0, 8).join(', ') + ' and ' + (ps.length - 8) + ' more' : ps.join(', '))).join('\n') +
+      (byState['URL is unknown to Google'] ? '\n\nGoogle has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.' : '') : 'every page is indexed.'));
     Object.assign(findings, { gsc: { site, week: tw, weekBefore: lw, topQueries: topQ, striking, lowCtr, gaps, drops, notIndexed } });
   } catch (e) { md('Search Console could not be read: ' + e.message); }
 }
@@ -148,7 +156,7 @@ for (const e of EXAMS) {
 }
 saveJson('notices.json', notices);
 md(fresh.length ? '**New on the official sites** (check whether upload limits changed, then update `site/content/exams.mjs`):\n\n' + fresh.slice(0, 25).map((f) => '- ' + f.exam + ': [' + f.text.slice(0, 120).replace(/[[\]]/g, '') + '](' + f.href + ')').join('\n') : 'Nothing new since the last check.');
-if (unreachable.length) md('Could not reach today: ' + [...new Set(unreachable)].join(', ') + ' (government sites are often slow; it is checked again tomorrow).');
+if (unreachable.length) md('Could not reach today: ' + [...new Set(unreachable)].join(', ') + ' (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).');
 if (fresh.length) alerts.push('New links on official exam sites: ' + [...new Set(fresh.map((f) => f.exam))].join(', ') + '. Check the limits on their guides.');
 findings.notices = fresh;
 
