@@ -196,8 +196,9 @@ Every new version must pass a live test in your own Chrome before it is publishe
 - The test copy, **Uplozo DEV**, lives in `~/uplozo/dev-build`. Load it once: `chrome://extensions` → Developer mode → **Load unpacked** → choose that folder.
 - The checklist is in `~/uplozo/live-test` (the source is `tests/live/` in this repo).
 
-**How the gate works:**
+**How the gate works** (on PASS the task labels the release issue `live-test-passed` through the GitHub connector, and the **Live test passed** workflow starts Publish; enable the GitHub connector in the task's Connectors tab):
 1. Release creates a pre-release with `uplozo-dev.zip` and an issue labeled `live-test-pending`.
+   It also redeploys the site, which puts that test build at a private address (`/live-test/<key in .github/live-test-key>/`, with `pending.json`; not linked, not indexed, never cached). The task on your Mac downloads it from there, so it needs no GitHub login.
 2. At ~4:15 PM and ~11:15 PM India time, the scheduled task on your Mac does four things:
    - Copies that version into `~/uplozo/dev-build`.
    - Reloads it through the DEV copy's test hook.

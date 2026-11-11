@@ -1,0 +1,26 @@
+# The scheduled live test on the owner's Mac can't log in to GitHub. When Uplozo DEV passes every check in Chrome, it
+# adds the label "live-test-passed" to the release's "[release] vX.Y.Z: waiting for live Chrome test" issue (through
+# the GitHub connector), and this starts the Publish workflow for that version. Only people and apps with access to
+# the repo can label issues. "live-test-failed" does nothing here: the task opens an auto-fix issue instead.
+name: Live test passed
+on:
+  issues:
+    types: [labeled]
+jobs:
+  publish:
+    if: github.event.label.name == 'live-test-passed' && contains(github.event.issue.labels.*.name, 'live-test-pending') && github.event.issue.state == 'open'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { actions: write, issues: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: ${{ github.event.issue.title }}
+      N: ${{ github.event.issue.number }}
+      WHO: ${{ github.actor }}
+    steps:
+      - name: Start Publish for this version
+        run: |
+          TAG=$(printf '%s' "$TITLE" | grep -o 'v[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)
+          [ -n "$TAG" ] || { echo "::error::No version in the issue title."; exit 1; }
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" -f tag="$TAG" -f live_test="PASS in the owner's Chrome ($(date -u +%F), labeled by $WHO)"
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "Live test passed: Publish started for $TAG ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/publish.yml)."

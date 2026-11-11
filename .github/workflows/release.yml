@@ -15,7 +15,7 @@ jobs:
   release:
     runs-on: ubuntu-24.04  # pinned: a new runner image must not change test results without a code change
     timeout-minutes: 30
-    permissions: { contents: write, issues: write }
+    permissions: { contents: write, issues: write, actions: write }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -77,4 +77,6 @@ jobs:
           gh release create "v$V" uplozo-extension.zip uplozo-extension-ask-per-site.zip uplozo-dev.zip --prerelease \
             --title "Uplozo $V (waiting for live test)" --notes-file notes.md
           gh issue create --label live-test-pending --title "[release] v$V: waiting for live Chrome test" \
-            --body "The scheduled live test will load \`uplozo-dev.zip\` from this release into the owner's Chrome, run tests/live/CHECKLIST.md, and start the Publish workflow if everything passes. To skip the test, run the Publish workflow by hand with tag v$V."
+            --body "The scheduled live test on the owner's Mac loads \`uplozo-dev.zip\` from this release (it gets it from the site's private live-test address, which the next step updates), runs tests/live/CHECKLIST.md in Chrome and, if everything passes, labels this issue \`live-test-passed\`, which starts the Publish workflow. To skip the test, run the Publish workflow by hand with tag v$V."
+          gh label create live-test-passed --color 2BB673 --force
+          gh workflow run deploy-site.yml || echo "::warning::Could not start Deploy site: the live test won't see v$V until the site deploys again."

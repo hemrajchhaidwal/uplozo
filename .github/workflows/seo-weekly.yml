@@ -212,7 +212,6 @@ jobs:
           key: kokoro-v1.0-int8
       - name: Shorts for the week (videos)
         if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
-        continue-on-error: true   # a video or release problem must never stop this week's SEO pull request
         env:
           KOKORO_MODEL: .kokoro/kokoro-v1.0.int8.onnx
           KOKORO_VOICES: .kokoro/voices-v1.0.bin
@@ -236,14 +235,7 @@ jobs:
           grep -q "FLAGGED" out-shorts/report.txt && echo "::warning::A caption reads machine-written (see report.txt)."
           TAG="shorts-$(date -u +%F)"; WEEK="$(date -u +%-d\ %B\ %Y)"
           { echo "This week's Shorts / Reels: download the .mp4, post it with the matching .txt (title, description, hashtags)."; for f in out-shorts/short-*.txt; do echo; echo "**$(basename "$f" .txt)**"; echo; cat "$f"; done; } > notes.md
-          FILES="out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt out-shorts/manifest.json $(ls out-shorts/carousel-*.png out-shorts/story-*.png 2>/dev/null || true)"   # ls fails when there is no carousel; that must not stop the step
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            # a re-run on the same day: replace the files and notes of today's release instead of failing
-            gh release upload "$TAG" $FILES --clobber
-            gh release edit "$TAG" --title "Shorts $WEEK" --notes-file notes.md
-          else
-            gh release create "$TAG" $FILES --title "Shorts $WEEK" --notes-file notes.md --latest=false
-          fi
+          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt out-shorts/manifest.json $(ls out-shorts/carousel-*.png out-shorts/story-*.png 2>/dev/null) --title "Shorts $WEEK" --notes-file notes.md --latest=false
           gh workflow run deploy-site.yml || echo "::warning::Could not start Deploy site (the release also starts it)."   # puts the videos at uplozo.globlly.com/shorts/latest/ for the posting task
           URL="$(gh release view "$TAG" --json url -q .url)"
           gh label create seo-shorts --color 7F56D9 --force >/dev/null
