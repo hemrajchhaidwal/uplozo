@@ -9,6 +9,7 @@
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, copyFileSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { versionAssets } from './version-assets.mjs';
 import { TOOLS } from '../site/content/tools.mjs';
 import { EXAMS } from '../site/content/exams.mjs';
 import { SEASONS } from '../site/content/seasons.mjs';
@@ -236,4 +237,7 @@ if (OG_OK) {
   console.log('share images: ' + Object.keys(ogFor).length);
 }
 if (ogBrowser) await ogBrowser.close();
+// every page links its CSS and JS by content (?v=<hash>), so a deploy never pairs new pages with a stylesheet the
+// browser or Cloudflare cached from the previous one (they are cached for a day)
+console.log('versioned ' + versionAssets(OUT) + ' CSS/JS links');
 console.log('built ' + OUT + '/: ' + urls.length + ' pages in the sitemap');
