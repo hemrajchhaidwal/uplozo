@@ -13,7 +13,6 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Queue (top = next)
 
-- [ ] SSC (ssc.gov.in): photo, signature
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
 - [ ] IBPS (ibpsonline.ibps.in): photo, signature, left thumb impression, handwritten declaration
 - [ ] NTA NEET UG (neet.nta.nic.in / exams.nta.ac.in): passport photo, postcard photo, signature, left thumb impression, category certificate
@@ -40,8 +39,8 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
-(The run moves items here with the date and the source link.)
+- 2026-11-11 SSC signature: JPEG 10–20 KB, about 6.0 × 2.0 cm (no resolution stated, so no pixels). Source: https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf
 
 ## Notes
 
-(What couldn't be confirmed, and why.)
+- SSC photo: the 2026 notice (para 9.4) says the photo is captured live by the application, not uploaded, so no photo rule was added. Older notices mention 20–50 KB, about 3.5 × 4.5 cm; not confirmed for current forms.
