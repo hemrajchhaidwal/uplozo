@@ -1,21 +1,42 @@
 {
- "date": "2026-11-10",
+ "date": "2026-11-11",
+ "season": [
+  {
+   "id": "jee-main-1",
+   "name": "JEE Main (Session 1)",
+   "guide": "jee-main",
+   "hasGuide": true,
+   "checked": "2026-11-10",
+   "official": "https://jeemain.nta.nic.in/",
+   "from": "2026-10-31",
+   "to": "2026-11-27",
+   "confirmed": false,
+   "source": "",
+   "days": -11,
+   "state": "open",
+   "stale": false
+  }
+ ],
  "health": {
   "problems": [],
   "psi": [
    {
     "page": "/",
-    "error": "HTTP 400"
+    "error": "HTTP 400: API key not valid. Please pass a valid API key."
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "error": "HTTP 400"
+    "error": "HTTP 400: API key not valid. Please pass a valid API key."
    },
    {
     "page": "/exams/ibps-po/",
-    "error": "HTTP 400"
+    "error": "HTTP 400: API key not valid. Please pass a valid API key."
    }
-  ]
+  ],
+  "brokenLinks": [],
+  "goneLinks": [],
+  "badImages": [],
+  "noAlt": []
  },
  "gsc": {
   "site": "sc-domain:uplozo.globlly.com",
@@ -145,7 +166,12 @@
     "page": "/hi/",
     "state": "URL is unknown to Google"
    }
-  ]
+  ],
+  "images": {
+   "clicks": 0,
+   "impressions": 0,
+   "top": []
+  }
  },
  "notices": [],
  "alerts": [],
