@@ -7,7 +7,8 @@ Music and sound effects are synthesised here, so there is nothing to license.
 
 spec.json:
   { "states": "<capture.mjs dir>", "raw": "<before photo>", "bg": "<background photo>", "url": "uplozo.globlly.com/...",
-    "pov": "optional tag", "speaker": "rehan_hi_social", "beats": [ { "say": "spoken line", "scene": "clock|error|text|
+    "pov": "optional tag", "speaker": "rehan_hi_social", "beats": [ { "say": "on-screen Hinglish", "voice": "what the voice
+    reads: Hindi words in Hindi script, JEE/KB/PDF in English letters", "scene": "clock|error|text|
     list|phone-file|phone-preset|phone-fix|counter|compare|end", ...scene fields } ] }
 Needs SARVAM_API_KEY (or a .env next to the spec), ffmpeg, node with Playwright, numpy, soundfile.
 """
@@ -17,6 +18,20 @@ import numpy as np
 import soundfile as sf
 
 SR = 44100
+# how long a scene stays on screen at least, whatever the voice: the how-to steps and the call to action need time
+MIN_SECONDS = {'phone-file': 2.2, 'phone-preset': 2.2, 'phone-fix': 2.6, 'counter': 2.0, 'end': 3.2}
+# acronyms the voice must say as English letters: written out in Hindi script they come out wrong ("जे ई ई" -> "jae")
+LATIN = {'जे ई ई': 'JEE', 'जेईई': 'JEE', 'नीट': 'NEET', 'यू पी एस सी': 'UPSC', 'एस एस सी': 'SSC', 'आई बी पी एस': 'IBPS', 'एस बी आई': 'SBI',
+         'के बी': 'KB', 'केबी': 'KB', 'एम बी': 'MB', 'एमबी': 'MB', 'जे पी जी': 'JPG', 'पी डी एफ': 'PDF', 'पीडीएफ': 'PDF'}
+
+
+def voice_text(b):
+    """What Sarvam reads for a beat: its "voice" line (Hindi words in Hindi script, acronyms like JEE, KB, PDF in
+    English letters, which is what this voice pronounces right), else the on-screen Hinglish "say"."""
+    t = b.get('voice') or b['say']
+    for k, v in LATIN.items():
+        t = t.replace(k, v)
+    return t
 LEAD, GAP = 0.12, 0.12
 PACE = float(os.environ.get('REEL_PACE', '1.2'))
 HERE = Path(__file__).resolve().parent
@@ -139,14 +154,15 @@ def main(spec_path, out):
     clips, t = [], LEAD
     beats = []
     for b in S['beats']:
-        a = tts(b['say'], speaker, model, cache, b.get('hi')); d = len(a) / SR
-        beat = dict(b); beat['from'] = round(t - (LEAD if not beats else GAP / 2), 3); beat['to'] = round(t + d + GAP / 2, 3)
+        a = tts(voice_text(b), speaker, model, cache, b.get('hi')); d = len(a) / SR
+        hold = max(0.0, MIN_SECONDS.get(b['scene'], 0) - d)   # silence after the voice so the step or CTA can be read
+        beat = dict(b); beat['from'] = round(t - (LEAD if not beats else GAP / 2), 3); beat['to'] = round(t + d + hold + GAP / 2, 3)
         beat['words'] = words_for(b.get('caption', b['say']), t, d)
-        beats.append(beat); clips.append((t, a)); t += d + GAP
+        beats.append(beat); clips.append((t, a)); t += d + hold + GAP
     beats[0]['from'] = 0.0
     D = round(t + 0.25, 3); beats[-1]['to'] = D
     # timeline for the renderer
-    T = {k: S[k] for k in ('states', 'raw', 'bg', 'url', 'pov') if k in S}
+    T = {k: S[k] for k in ('states', 'raw', 'bg', 'url', 'pov', 'cta', 'ctaSub') if k in S}
     T.update(duration=D, beats=beats, cover=str(Path(out).with_suffix('.jpg')), coverAt=S.get('coverAt', 0.5))
     tl = Path(out).with_suffix('.timeline.json'); tl.write_text(json.dumps(T, ensure_ascii=False))
     video = Path(out).with_suffix('.video.mp4')

@@ -20,7 +20,7 @@ jobs:
   propose:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    permissions: { contents: write, pull-requests: write, issues: write, checks: read, statuses: read, id-token: write }
+    permissions: { contents: write, pull-requests: write, issues: write, checks: read, statuses: read, actions: read, id-token: write }
     env:
       # Pull requests opened with GitHub's built-in token never start CI (see AUTOMATION.md, step 2).
       GH_TOKEN: ${{ secrets.AUTOMATION_PAT }}
@@ -109,6 +109,8 @@ jobs:
             ig-repurpose, ig-reel, ig-caption, ig-human, ig-carousel, ig-story; read each SKILL.md and use their scripts). Where a skill says
             ~/.claude/instagram/<file>, use social/<file> in this repo; the swipe file is seo-data/social/swipe.md if it
             exists. Read social/voice.md first and follow it (Uplozo's own voice; never invent numbers, users or results).
+            The Uplozo Android app is NOT released yet: only ever say it is "coming soon", never that it works or can be
+            downloaded now. The Chrome extension and the website tools work today.
             Nothing is shown to a person, so where a skill says "ask the user" or "reply yes", decide yourself from the
             findings, voice.md and our pages, and never leave a {{placeholder}}.
               0. /ig-audit: social-audit.md is last week's audit of our real posts (views, saves, shares, follows per
@@ -130,15 +132,28 @@ jobs:
                  `python3 .claude/skills/ig-reel/hookscore.py` (use the best; it must score 80+, else write better ones;
                  the scorer reads English stake words, so a hook in English-heavy Hinglish is fine), then 7–11 short
                  spoken lines (one beat each, under 4 seconds, the hook under 3) timed with
-                 `python3 .claude/skills/ig-reel/beats.py <file> --target 25 --wpm 175` until it has no flags, and
+                 `python3 .claude/skills/ig-reel/beats.py <file> --target 20 --wpm 175` (15–22 seconds in all) until it has no flags, and
                  `python3 .claude/skills/ig-human/humanize.py` on every line. Formats that work for us (rotate them, one
                  per Reel): a deadline story ("POV" tag, 11:58 PM clock, the form refuses the photo, fixed on the phone),
                  mistakes / myth vs fact (numbered list cards), cyber cafe vs phone (compare cards), satisfying
                  before/after (the counter). Last line echoes a word from the hook so the replay loops.
-              c. Each Reel's Instagram caption with /ig-caption (Job A): no link (say "link in bio"), one ask (save it or
-                 send it to someone filling the form; never "comment a keyword"), up to 5 specific hashtags, linted with
+                 The FIRST beat is the stakes, shown and said at once: the error, the 11:58 clock, or the mistake with its
+                 number (never a title card or "Read this"). The how-to is always the three phone beats in this order,
+                 said as steps: phone-file ("Pehle, apni photo chuno"), phone-preset ("Phir form ki limit tap karo"),
+                 phone-fix ("Aur Fix file dabao"); the video labels them "Step 1/2/3 of 3" itself. The LAST beat is the
+                 end scene: say the ask plainly ("Free hai, link bio mein"); the video adds the "Free · Link in bio"
+                 button and the site's address.
+              c. Each Reel's Instagram caption with /ig-caption (Job A), in Hinglish (Roman letters, like the voice), with
+                 one plain-English sentence that holds the search terms (e.g. "JEE Main photo size in KB"). Line 1 carries
+                 the number or the mistake itself, never a warm-up like "Read this" or "Filling the form soon?" (e.g.
+                 "JEE Main ki photo 200 KB tak chalti hai. Log 50 pe shrink kar dete hain."). One ask: "Share this with
+                 someone filling the form" for deadline and story Reels (sends count most), "Save this" for lists and
+                 myths (in English: caption.py counts "share this" / "save this"; write "link bio mein", not "link in bio"); never "comment a keyword". No link (say "link bio mein"). 3 to 5 hashtags led by the exam and the
+                 year (#JEEMain2027 #JEEMainForm), never generic ones like #ExamForm alone. The YouTube title starts with
+                 the exam and the year too ("JEE Main 2027 photo size: 200 KB, not 50"). linted with
                  `python3 .claude/skills/ig-caption/caption.py <file> --keywords "<2 search terms>"` until no FAIL,
-                 then scored with `python3 .claude/skills/ig-human/detect.py <file>` until its verdict is PASS (vary
+                 then scored with `python3 .claude/skills/ig-human/detect.py <file>` until its human score is 60+ and it is
+                 not FLAGGED (the detector reads English, so a good Hinglish caption often stays at REVIEW; vary
                  sentence length: some of 3 to 6 words, some long; use contractions like "don't", "it's"; talk to one
                  person). Re-run caption.py after each rewrite.
               d. The carousel with /ig-carousel and its caption (Job B), same rules (caption.py and detect.py), 6–10 slides.
@@ -153,7 +168,10 @@ jobs:
             Write shorts.json (not committed), a JSON array of 4 in posting order, rendered by scripts/seo/reels_week.py:
               {"title": "<YouTube title, under 70 characters>", "page": "/exams/<slug>/ or /tools/<slug>/",
                "preset": "<the page's photo or signature doc/preset id, e.g. photo or sign>", "pov": "<optional tag>",
-               "beats": [{"say": "<spoken line, Hinglish in Latin letters>", "hi": "<the same words in Hindi script>",
+               "beats": [{"say": "<the line as shown on screen, Hinglish in Latin letters>",
+                          "voice": "<the same line for the voice: Hindi words in Hindi script, English acronyms and
+                                    brand names in English letters, e.g. 'पहले अपनी JEE Main फ़ोटो चुनो, फिर limit पर टैप करो।'>",
+                          "hi": "<the same words all in Hindi script>",
                           "scene": "<scene>", ...scene fields}, 7–11 of them],
                "description": "<2 sentences for YouTube and LinkedIn>", "caption": "<the Instagram caption>",
                "hashtags": ["#...", up to 5], "formula": "<hook formula id and name>"}
@@ -169,8 +187,12 @@ jobs:
             The Reel does the fix on our own page with a sample phone photo or signature, so write about a photo or
             signature on that page and include phone-file, phone-preset, phone-fix and counter. Never type result numbers:
             write {before}, {after}, {px} (pixels) and {limit} (the page's KB limit) in say, cards, chips, title, caption
-            and description; they are filled in from the real fix. The voice (Sarvam, natural Hinglish) reads "say"; write
-            numbers it can say (spell out ones like 1687 as "solah sau sattasi" in say and put the digits in "caption").
+            and description; they are filled in from the real fix. The voice (Sarvam) reads "voice", and it mispronounces
+            Hindi written in Latin letters ("live" -> "liv", "dabao" -> "dabaav") and reads JEE, KB, PDF wrongly when they
+            are written in Hindi script, so in "voice": every Hindi word and everyday loanword in Hindi script (फ़ोटो,
+            फ़ॉर्म, लाइव, स्टेप, नोटिस, लिमिट, फ़ाइल, फ़्री, टैप, दबाओ), acronyms and brand names in English letters (JEE Main,
+            NEET, UPSC, SSC, IBPS, KB, MB, JPG, PDF, Uplozo, Fix file), numbers as Hindi words (पचास, दो सौ), no
+            English sentences. "say" (shown on screen) stays in Roman Hinglish and may use digits.
             "hi" is only used by the free fallback voice: the same words in Devanagari, exam short forms letter by letter
             (जे ई ई), "KB" and {placeholders} as they are. No invented users, results or social proof; a story is tagged "POV".
             and carousel.json (not committed), a JSON array of 1: {"page": "...", "slides": [{"head": "...", "body": "..."}],
@@ -290,16 +312,14 @@ jobs:
           [ "$TESTS" = ok ] || close "The site tests failed."
           [ "$FIGURES" = true ] || node scripts/seo/guard.mjs origin/main | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const g=JSON.parse(d);if(!g.ok){console.log(g.problems.join('\n'));process.exit(1)}})" || close "The safety check failed."
           # Wait for the full CI run on the pull request, then merge (which deploys the site).
-          # (read with the workflow's own token: the automation token can't read check results, which made
-          #  `gh pr checks` fail at once and closed a green pull request)
-          sleep 45; CI=pending
-          for i in $(seq 1 50); do
-            CI=$(GH_TOKEN="${{ github.token }}" gh pr view "$PR" --json statusCheckRollup -q '
-              [.statusCheckRollup[] | (if .__typename == "StatusContext" then .state else (if .status == "COMPLETED" then .conclusion else "PENDING" end) end)] as $s
-              | if ($s | length) == 0 then "pending"
-                elif any($s[]; . == "FAILURE" or . == "ERROR" or . == "CANCELLED" or . == "TIMED_OUT" or . == "ACTION_REQUIRED" or . == "STARTUP_FAILURE") then "failed"
-                elif all($s[]; . == "SUCCESS" or . == "NEUTRAL" or . == "SKIPPED") then "passed" else "pending" end' || echo pending)
-            echo "CI: $CI"; [ "$CI" = pending ] || break; sleep 30
+          # Watch the CI workflow run for this exact commit (the combined status of the pull request never reported
+          # "done" here, which closed two green pull requests). The workflow's own token can read Actions runs.
+          SHA=$(git rev-parse HEAD); CI=pending; sleep 30
+          for i in $(seq 1 60); do
+            R=$(GH_TOKEN="${{ github.token }}" gh run list --workflow ci.yml --commit "$SHA" --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"' 2>&1 || true)
+            echo "CI run: ${R:-not started yet}"
+            case "$R" in "completed success") CI=passed; break;; completed*) CI=failed; break;; esac
+            sleep 30
           done
-          [ "$CI" = passed ] || close "CI $([ "$CI" = failed ] && echo failed || echo 'did not finish in 25 minutes')."
+          [ "$CI" = passed ] || close "CI $([ "$CI" = failed ] && echo failed || echo 'did not finish in 30 minutes')."
           gh pr merge "$PR" --squash --delete-branch && gh pr comment "$PR" --body "Merged automatically: site tests, CI and the safety check passed$( [ "$VERIFIED" = true ] && echo ', and every changed exam figure was confirmed on the official site')."
