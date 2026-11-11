@@ -46,6 +46,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           (cd backend && npm ci)
+          command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }   # to read official notice PDFs
           git config user.name "uplozo-maintainer[bot]"; git config user.email "uplozo@globlly.com"
           git checkout -b "${{ steps.ctx.outputs.branch }}"
           mkdir -p maint-out
@@ -101,7 +102,11 @@ jobs:
               2. One verified portal rule: take the first unchecked item in docs/portal-research.md. Using web search and
                  fetch, read ONLY official sources (the portal itself or the conducting body's notice or PDF; never blogs or
                  coaching sites) and find the current upload requirements per field: file types, KB min/max, pixel or cm
-                 dimensions, pages. Update src/rules/portals.json with one entry per field: host, match.labelIncludes
+                 dimensions, pages. Notices are usually PDFs: read one with
+                 `node scripts/maint/pdf-text.mjs <https link to the PDF on the official site>` (prints its text; only
+                 official domains such as gov.in, nic.in, ac.in, ibps.in). If an item still can't be confirmed (site down,
+                 no current notice), write why under its line in docs/portal-research.md and take the NEXT unchecked item
+                 instead, so one blocked portal doesn't stall the queue (one rule per run). Update src/rules/portals.json with one entry per field: host, match.labelIncludes
                  (lowercase label word), rule {types, sizeKB {min,max}, pixels {width,height,mode}, pages, kind},
                  verified: true, sourceUrl (the exact official URL), verifiedAt (today). Convert cm to pixels only if the
                  source states a resolution. Replace that host's placeholder entries; keep verified: false for anything

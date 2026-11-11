@@ -20,7 +20,7 @@ jobs:
   propose:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    permissions: { contents: write, pull-requests: write, issues: write, id-token: write }
+    permissions: { contents: write, pull-requests: write, issues: write, checks: read, statuses: read, id-token: write }
     env:
       # Pull requests opened with GitHub's built-in token never start CI (see AUTOMATION.md, step 2).
       GH_TOKEN: ${{ secrets.AUTOMATION_PAT }}
@@ -260,6 +260,16 @@ jobs:
           [ "$TESTS" = ok ] || close "The site tests failed."
           [ "$FIGURES" = true ] || node scripts/seo/guard.mjs origin/main | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const g=JSON.parse(d);if(!g.ok){console.log(g.problems.join('\n'));process.exit(1)}})" || close "The safety check failed."
           # Wait for the full CI run on the pull request, then merge (which deploys the site).
-          sleep 45
-          gh pr checks "$PR" --watch --fail-fast --interval 30 || close "CI failed."
+          # (read with the workflow's own token: the automation token can't read check results, which made
+          #  `gh pr checks` fail at once and closed a green pull request)
+          sleep 45; CI=pending
+          for i in $(seq 1 50); do
+            CI=$(GH_TOKEN="${{ github.token }}" gh pr view "$PR" --json statusCheckRollup -q '
+              [.statusCheckRollup[] | (if .__typename == "StatusContext" then .state else (if .status == "COMPLETED" then .conclusion else "PENDING" end) end)] as $s
+              | if ($s | length) == 0 then "pending"
+                elif any($s[]; . == "FAILURE" or . == "ERROR" or . == "CANCELLED" or . == "TIMED_OUT" or . == "ACTION_REQUIRED" or . == "STARTUP_FAILURE") then "failed"
+                elif all($s[]; . == "SUCCESS" or . == "NEUTRAL" or . == "SKIPPED") then "passed" else "pending" end' || echo pending)
+            echo "CI: $CI"; [ "$CI" = pending ] || break; sleep 30
+          done
+          [ "$CI" = passed ] || close "CI $([ "$CI" = failed ] && echo failed || echo 'did not finish in 25 minutes')."
           gh pr merge "$PR" --squash --delete-branch && gh pr comment "$PR" --body "Merged automatically: site tests, CI and the safety check passed$( [ "$VERIFIED" = true ] && echo ', and every changed exam figure was confirmed on the official site')."
