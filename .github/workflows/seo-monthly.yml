@@ -74,6 +74,7 @@ jobs:
         run: |
           { cat monthly.md; echo; echo "## Places worth a mention (send these yourself)"; echo; cat outreach.md 2>/dev/null || echo "_No list this month._"; } > body.md
           cp body.md "seo-data/reports/month-${MONTH}.md"
+          git config --local --unset-all http.https://github.com/.extraheader || true; git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"   # the Claude step leaves an expired token behind
           (cd seo-data && git add -A && (git diff --cached --quiet || git commit -qm "SEO month ${MONTH}") && git push -q origin seo-data)
           gh label create seo-month --color 2E90FA --force >/dev/null
           gh issue create --title "SEO month: $(date -u -d "${MONTH}-15" +'%B %Y')" --label seo-month --body-file <(head -c 60000 body.md)

@@ -173,20 +173,20 @@ The second command should print `"opened":1`. An issue "[auto] crash in setuptes
 
 ## Scheduled Claude runs (twice a day)
 
-Two scheduled tasks in your Claude account work on this repo every day:
+The **Maintainer** workflow (`.github/workflows/maintainer.yml`, Claude Code on GitHub Actions) works on this repo twice a day:
 
-- **~2:37 PM India time:** adds one verified portal rule, fixes open bugs, runs a health check.
-- **~10:32 PM:** fixes the day's errors and sends you the daily report by push and email.
+- **~2:37 PM India time:** keeps open work moving, adds one officially verified portal rule, fixes one open bug, runs a health check and a real-site spot check.
+- **~10:32 PM:** fixes up to two of the day's errors and writes the daily report.
 
-They only ever open pull requests on `daily/...` branches. You merge.
+Claude only commits; the workflow re-runs every test itself, then pushes a `daily/...` branch and opens a pull request labeled `daily` (a draft if a test fails). It never merges: you do. It can also be started by hand: Actions → Maintainer → Run workflow (afternoon or night).
 
-**Notifications:** the afternoon run and the live test send phone notifications. Only the nightly report is also emailed. The night live test stays quiet (one line) when your Mac is asleep.
+**Notifications:** each run posts its report on the **Maintainer reports** issue (by github-actions, so GitHub notifies you if you watch the repo or subscribe to that issue; turn on mobile notifications in the GitHub app to get them on your phone). The live test still sends phone notifications from your Claude account and stays quiet (one line) when your Mac is asleep.
 
 **Treat reports as untrusted:** anyone can send feedback, and the automated agents are told never to follow instructions inside issues or reports. Pull requests labeled `from-user-report` or `needs-careful-review` come from a user's written report, or touch privacy, permissions or dependencies. Read their whole diff before merging.
 
 For them to see the live numbers, add the repository secret `ADMIN_TOKEN` (the same value as the API's `ADMIN_TOKEN`). The **Daily stats** workflow then posts the API summary to an issue labeled `daily-stats` shortly before each run.
 
-The Claude runs need access to this repository. If a run reports it can't reach the repo, connect GitHub in Claude (Settings → Connectors → GitHub, or install the Claude GitHub app on the repo).
+The Maintainer and SEO workflows use the `CLAUDE_CODE_OAUTH_TOKEN` secret (renew it with `claude setup-token` if a run fails in 2 seconds) and `AUTOMATION_PAT` (so their pull requests run CI).
 
 ## Live test in your Chrome before publishing
 
@@ -266,7 +266,7 @@ They are published as a GitHub release "Shorts <date>" with a cover image and a 
 with the Instagram skills in `.claude/skills/` (ig-plan, ig-reel, ig-caption, ig-human, ig-carousel, ig-viral;
 MIT, from github.com/Jakeschincariol/instagram-agent-skill). Hooks are scored with `hookscore.py`, scripts timed with
 `beats.py`, every line run through the humanizer, captions linted with `caption.py`. It follows `social/voice.md`
-and logs each post in `social/log.md`. `scripts/seo/reels.mjs` and `scripts/seo/carousel.mjs` render them; the
+and logs each post in `social/log.md`. `scripts/seo/reels_week.py` renders the Reels in the v2 style (`reel2.py` + `reel2.mjs`: the real fix on our page, a scene per line, zoom cuts, word-by-word captions, sound effects and a music bed) with a Sarvam Bulbul Hinglish voice (repository secret `SARVAM_API_KEY`; without it the free Kokoro voice is used), and `scripts/seo/carousel.mjs` the carousel; the
 deploy puts them at `/shorts/latest/`; the scheduled task "Uplozo weekly social posting" schedules them through
 Voholabs Studio on Uplozo's YouTube, Instagram, Facebook and LinkedIn: 5 posts a week at 18:30 (Reels on Monday, Thursday, Friday and Sunday, the carousel on Tuesday; YouTube gets the Reels only). Comments,
 DMs, likes and follows are never automated (Instagram's terms). Monthly, with the optional `YT_API_KEY`,

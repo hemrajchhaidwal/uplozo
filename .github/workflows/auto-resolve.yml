@@ -103,6 +103,7 @@ jobs:
           (cd backend && npm test) > test-backend.log 2>&1; B=$?
           set -e
           RESULT="unit: $([ $U = 0 ] && echo pass || echo FAIL) · browser: $(tail -1 test-e2e.log) · portals: $(tail -1 test-portals.log) · ask build: $(tail -1 test-ask.log) · DEV copy: $(tail -1 test-dev.log) · backend: $(tail -1 test-backend.log)"
+          git config --local --unset-all http.https://github.com/.extraheader || true; git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"   # the Claude step leaves an expired token behind
           git push -u origin "autofix/issue-$ISSUE"
           DRAFT=""; if [ $U != 0 ] || [ $E != 0 ] || [ $P != 0 ] || [ $A != 0 ] || [ $D != 0 ] || [ $B != 0 ]; then DRAFT="--draft"; fi
           # Changes that touch privacy, permissions or the network get an extra warning in the PR.

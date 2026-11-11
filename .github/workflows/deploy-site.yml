@@ -7,12 +7,14 @@ on:
     branches: [main]
     paths: [site/**, src/lib/**, src/android/engine.js, src/web/**, scripts/build-site.mjs, scripts/site-art.mjs, tests/e2e/site.mjs, package-lock.json, .github/workflows/deploy-site.yml]
   workflow_dispatch:
+  release:
+    types: [published]   # a new "Shorts <date>" release from SEO weekly puts its videos online
 concurrency:
   group: deploy-site
   cancel-in-progress: false
 jobs:
   deploy:
-    if: ${{ vars.API_ENABLED == 'true' }}
+    if: ${{ vars.API_ENABLED == 'true' && (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'shorts-')) }}
     permissions: { contents: read }
     runs-on: ubuntu-24.04  # pinned: a new runner image must not change test results without a code change
     timeout-minutes: 15
