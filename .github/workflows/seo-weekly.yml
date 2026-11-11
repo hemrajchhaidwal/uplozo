@@ -180,7 +180,7 @@ jobs:
             Append one line per post to social/log.md (date · type · formula · first line · page) and commit social/
             with your other changes.
           claude_args: >-
-            --max-turns 100
+            --max-turns 250
             --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(python3 .claude/skills/*),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
       - name: Free offline voice (Kokoro, used when ElevenLabs is not set up or out of credits)
         if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
