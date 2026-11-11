@@ -12,6 +12,8 @@ What it holds:
 - 3 quotable lines: "Photo 200 KB tak chalti hai", "Minimum bhi hota hai", "Live photo is mandatory"
 Built from it: the Tue carousel (list, 8 slides) and the Mon Reel (mistake, photo). The Thu Reel uses the signature tool for the JEE Main signature limit (10–100 KB).
 
+Re-run 2026-11-11: plan kept as written; scripts, captions and stories rebuilt (all four hooks scored 80+).
+
 ## The week (Mon Reel, Tue carousel, Thu Reel, Fri Reel, Sun Reel)
 | Day | Format | Type | Angle | Page | Hook formula |
 |---|---|---|---|---|---|
