@@ -16,7 +16,7 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
 | / | 100 | 100 | 100 | 0.9 s | 0.033 | not enough visits yet |
-| /tools/resize-photo-in-kb/ | 95 | 100 | 100 | 2.6 s | 0 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 97 | 100 | 100 | 2.6 s | 0.05 | not enough visits yet |
 | /exams/ibps-po/ | 95 | 100 | 100 | 2.6 s | 0.084 | not enough visits yet |
 
 ## 2. Google Search

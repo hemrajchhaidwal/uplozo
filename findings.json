@@ -27,15 +27,15 @@
     "accessibility": 100,
     "lcp": "0.9 s",
     "cls": "0.033",
-    "tbt": "0 ms"
+    "tbt": "10 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 95,
+    "performance": 97,
     "seo": 100,
     "accessibility": 100,
     "lcp": "2.6 s",
-    "cls": "0",
+    "cls": "0.05",
     "tbt": "0 ms"
    },
    {
