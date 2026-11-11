@@ -37,6 +37,10 @@ jobs:
           if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
           echo "branch=$BR" >> "$GITHUB_OUTPUT"
           echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          # last week's Instagram audit (posted by the Monday-morning audit task, /ig-audit on the real numbers)
+          A=$(gh issue list --label ig-audit --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$A" ]; then gh issue view "$A" --json comments -q '.comments[-1].body // ""' > social-audit.md 2>/dev/null || true; fi
+          [ -s social-audit.md ] || echo "No audit yet: there are no published posts with numbers to learn from." > social-audit.md
       - if: steps.data.outputs.skip != '1'
         uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
@@ -101,12 +105,19 @@ jobs:
             numbers from the findings), the official source for every limit or date you changed, anything you saw but
             did not change. If there is nothing worth changing this week, make no commit and write that in pr-body.md.
 
-            Finally, this week's social posts, written with the Instagram skills in .claude/skills/ (ig-plan, ig-reel,
-            ig-caption, ig-human, ig-carousel; read each SKILL.md and use their scripts). Where a skill says
+            Finally, this week's social posts, written with the Instagram skills in .claude/skills/ (ig-audit, ig-plan,
+            ig-repurpose, ig-reel, ig-caption, ig-human, ig-carousel, ig-story; read each SKILL.md and use their scripts). Where a skill says
             ~/.claude/instagram/<file>, use social/<file> in this repo; the swipe file is seo-data/social/swipe.md if it
             exists. Read social/voice.md first and follow it (Uplozo's own voice; never invent numbers, users or results).
             Nothing is shown to a person, so where a skill says "ask the user" or "reply yes", decide yourself from the
             findings, voice.md and our pages, and never leave a {{placeholder}}.
+              0. /ig-audit: social-audit.md is last week's audit of our real posts (views, saves, shares, follows per
+                 post). Its STOP and DO MORE lines override the defaults below; if it says there is too little data yet,
+                 say so in social/plan.md and use the defaults. Never invent numbers it does not have.
+              0b. /ig-repurpose: take ONE of our guide pages as this week's long asset (the exam in season first, else the
+                 page behind the top search): read its entry in site/content/exams.mjs or tools.mjs, list what it holds
+                 (claims, numbers, mistakes, mechanisms, quotable lines, with counts) in social/plan.md, and build at
+                 least the carousel and one Reel from it (mechanism or list = carousel, claim or mistake = Reel).
               a. /ig-plan, as the skill recommends: 5 posts for the week, 4 Reels and 1 carousel, for the exams in season
                  first (findings.season), then the top searches. Use its mix: 1 Proof (only with our own real numbers
                  from the findings; otherwise another Teach), 1 to 2 Teach, 1 Opinion, a Story or an Offer (the
@@ -126,8 +137,19 @@ jobs:
                  before/after (the counter). Last line echoes a word from the hook so the replay loops.
               c. Each Reel's Instagram caption with /ig-caption (Job A): no link (say "link in bio"), one ask (save it or
                  send it to someone filling the form; never "comment a keyword"), up to 5 specific hashtags, linted with
-                 `python3 .claude/skills/ig-caption/caption.py <file> --keywords "<2 search terms>"` until no FAIL.
-              d. The carousel with /ig-carousel and its caption (Job B), same rules, 6–10 slides.
+                 `python3 .claude/skills/ig-caption/caption.py <file> --keywords "<2 search terms>"` until no FAIL,
+                 then scored with `python3 .claude/skills/ig-human/detect.py <file>` until its verdict is PASS (vary
+                 sentence length: some of 3 to 6 words, some long; use contractions like "don't", "it's"; talk to one
+                 person). Re-run caption.py after each rewrite.
+              d. The carousel with /ig-carousel and its caption (Job B), same rules (caption.py and detect.py), 6–10 slides.
+              e. /ig-story: one Story set per Reel, posted on the Reel's day after it. Write stories.json (not committed):
+                 [{"reel": <1-4>, "frames": [{"kind": "open|middle|quiz|answer|close", "text": "...", "sub": "...",
+                 "options": ["...", "..."]}]}], 3 to 5 frames: the open (what's happening today, tied to the Reel's
+                 topic; never just "new Reel out"), the middle, a quiz with 2 or 3 options (stickers can't be added
+                 automatically, so the answer is the next frame, kind "answer"), and a close that points to the link in
+                 bio. One idea per frame, 14 words or fewer, "you" singular, Hinglish in Latin letters like the Reels,
+                 *yellow* and _red_ highlights, no links. Only figures from our pages (never {placeholders}). Check with
+                 `node -e "import('./scripts/seo/stories.mjs').then(m=>{const p=m.checkStories(JSON.parse(require('fs').readFileSync('stories.json','utf8')));console.log(p.join('; ')||'ok')})"`.
             Write shorts.json (not committed), a JSON array of 4 in posting order, rendered by scripts/seo/reels_week.py:
               {"title": "<YouTube title, under 70 characters>", "page": "/exams/<slug>/ or /tools/<slug>/",
                "preset": "<the page's photo or signature doc/preset id, e.g. photo or sign>", "pov": "<optional tag>",
@@ -181,9 +203,17 @@ jobs:
           [ -n "$SARVAM_API_KEY" ] || echo "::warning::No SARVAM_API_KEY secret: this week's Reels use the free Kokoro voice."
           python3 scripts/seo/reels_week.py shorts.json out-shorts dist-site || { echo "No video could be made this week."; exit 0; }
           [ -s carousel.json ] && { node scripts/seo/carousel.mjs carousel.json out-shorts || echo "No carousel this week."; }
+          [ -s stories.json ] && { node scripts/seo/stories.mjs stories.json out-shorts || echo "No Stories this week."; }
+          # how human each caption reads (/ig-human's detector), for the report; Claude already rewrote until PASS
+          python3 -c "import json,subprocess as S
+          m=json.load(open('out-shorts/manifest.json'))
+          for k,x in [('short-%d'%(i+1),s) for i,s in enumerate(m['shorts'])]+[('carousel-%d'%(i+1),c) for i,c in enumerate(m.get('carousels',[]))]:
+              r=json.loads(S.run(['python3','.claude/skills/ig-human/detect.py','--json','-'],input=x.get('caption',''),capture_output=True,text=True).stdout or '{}')
+              print('%s caption: human score %s, %s'%(k,r.get('human_score','?'),r.get('verdict','?')))" >> out-shorts/report.txt || true
+          grep -q "FLAGGED" out-shorts/report.txt && echo "::warning::A caption reads machine-written (see report.txt)."
           TAG="shorts-$(date -u +%F)"; WEEK="$(date -u +%-d\ %B\ %Y)"
           { echo "This week's Shorts / Reels: download the .mp4, post it with the matching .txt (title, description, hashtags)."; for f in out-shorts/short-*.txt; do echo; echo "**$(basename "$f" .txt)**"; echo; cat "$f"; done; } > notes.md
-          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt out-shorts/manifest.json $(ls out-shorts/carousel-*.png 2>/dev/null) --title "Shorts $WEEK" --notes-file notes.md --latest=false
+          gh release create "$TAG" out-shorts/*.mp4 out-shorts/*.jpg out-shorts/*.txt out-shorts/manifest.json $(ls out-shorts/carousel-*.png out-shorts/story-*.png 2>/dev/null) --title "Shorts $WEEK" --notes-file notes.md --latest=false
           gh workflow run deploy-site.yml || echo "::warning::Could not start Deploy site (the release also starts it)."   # puts the videos at uplozo.globlly.com/shorts/latest/ for the posting task
           URL="$(gh release view "$TAG" --json url -q .url)"
           gh label create seo-shorts --color 7F56D9 --force >/dev/null

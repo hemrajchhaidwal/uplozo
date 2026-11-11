@@ -262,13 +262,23 @@ one scene per line (`scripts/seo/reel-demo.mjs`). Scripts about PDFs get the voi
 They are published as a GitHub release "Shorts <date>" with a cover image and a text file
 (title, description, hashtags) for each, and linked in the **Shorts** issue.
 
-**Social (Instagram, YouTube, Facebook)**: the Monday run plans and writes the week's 5 posts (4 Reels/Shorts and 1 carousel, as /ig-plan recommends)
-with the Instagram skills in `.claude/skills/` (ig-plan, ig-reel, ig-caption, ig-human, ig-carousel, ig-viral;
-MIT, from github.com/Jakeschincariol/instagram-agent-skill). Hooks are scored with `hookscore.py`, scripts timed with
+**Social (Instagram, YouTube, Facebook, LinkedIn)**: the Monday run plans and writes the week's posts (4 Reels/Shorts, 1 carousel and
+a 3–5 frame Story set for each Reel) with the 13 Instagram skills in `.claude/skills/` (MIT, from
+github.com/Jakeschincariol/instagram-agent-skill):
+- **ig-audit**: the scheduled task "Uplozo Instagram audit" (Mondays ~8:17 India time) reads each post's real numbers from
+  Voholabs and posts an audit on the **Instagram audit** issue; the Monday run reads its STOP and DO MORE lines first.
+- **ig-repurpose**: one guide page per week (the exam in season first) is the source of the carousel and at least one Reel.
+- **ig-plan, ig-reel, ig-caption, ig-carousel, ig-human, ig-story**: plan, hooks, scripts, captions, carousel and Stories;
+  every caption must pass both `caption.py` and the AI-text detector `detect.py`, and the scores go in the Shorts report.
+  Stories can't carry stickers through the API, so the ask is a quiz frame answered on the next frame.
+- **ig-profile, ig-reply, ig-comment, ig-dm** are not automated on purpose: the profile is a one-off rewrite, and replies,
+  comments on other accounts and DMs stay human (automating them breaks Instagram's terms). Ask Claude to draft them.
+
+Hooks are scored with `hookscore.py`, scripts timed with
 `beats.py`, every line run through the humanizer, captions linted with `caption.py`. It follows `social/voice.md`
 and logs each post in `social/log.md`. `scripts/seo/reels_week.py` renders the Reels in the v2 style (`reel2.py` + `reel2.mjs`: the real fix on our page, a scene per line, zoom cuts, word-by-word captions, sound effects and a music bed) with a Sarvam Bulbul Hinglish voice (repository secret `SARVAM_API_KEY`; without it the free Kokoro voice is used), and `scripts/seo/carousel.mjs` the carousel; the
 deploy puts them at `/shorts/latest/`; the scheduled task "Uplozo weekly social posting" schedules them through
-Voholabs Studio on Uplozo's YouTube, Instagram, Facebook and LinkedIn: 5 posts a week at 18:30 (Reels on Monday, Thursday, Friday and Sunday, the carousel on Tuesday; YouTube gets the Reels only). Comments,
+Voholabs Studio on Uplozo's YouTube, Instagram, Facebook and LinkedIn: 5 posts a week at 18:30 (Reels on Monday, Thursday, Friday and Sunday, the carousel on Tuesday; YouTube gets the Reels only), and each Reel's Story set on Instagram from 19:00. Comments,
 DMs, likes and follows are never automated (Instagram's terms). Monthly, with the optional `YT_API_KEY`,
 `scripts/seo/swipe-youtube.mjs` ranks public Shorts on our topics by how far each beat its own channel
 (`/ig-viral`'s outlier method) into `social/swipe.md` on the `seo-data` branch, which the hooks are written from.
