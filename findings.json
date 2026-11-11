@@ -22,15 +22,30 @@
   "psi": [
    {
     "page": "/",
-    "error": "HTTP 400: API key not valid. Please pass a valid API key."
+    "performance": 100,
+    "seo": 100,
+    "accessibility": 100,
+    "lcp": "0.9 s",
+    "cls": "0.033",
+    "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "error": "HTTP 400: API key not valid. Please pass a valid API key."
+    "performance": 95,
+    "seo": 100,
+    "accessibility": 100,
+    "lcp": "2.6 s",
+    "cls": "0",
+    "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
-    "error": "HTTP 400: API key not valid. Please pass a valid API key."
+    "performance": 95,
+    "seo": 100,
+    "accessibility": 100,
+    "lcp": "2.6 s",
+    "cls": "0.084",
+    "tbt": "0 ms"
    }
   ],
   "brokenLinks": [],

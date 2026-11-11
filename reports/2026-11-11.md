@@ -15,9 +15,9 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
-| / | HTTP 400: API key not valid. Please pass a valid API key. | | | | | |
-| /tools/resize-photo-in-kb/ | HTTP 400: API key not valid. Please pass a valid API key. | | | | | |
-| /exams/ibps-po/ | HTTP 400: API key not valid. Please pass a valid API key. | | | | | |
+| / | 100 | 100 | 100 | 0.9 s | 0.033 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 95 | 100 | 100 | 2.6 s | 0 | not enough visits yet |
+| /exams/ibps-po/ | 95 | 100 | 100 | 2.6 s | 0.084 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
@@ -53,7 +53,7 @@ Nothing new since the last check.
 Could not reach today: IBPS PO, SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
-Sent 28 changed page(s) to Bing, Yandex and other IndexNow engines.
+No changed pages to send.
 
 ## 5. This week, by hand
 - One YouTube Short or Instagram Reel answering a search above (Hindi or English).
