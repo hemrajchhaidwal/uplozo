@@ -1,4 +1,4 @@
-# SEO report 2026-11-11
+# SEO report 2026-11-12
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
@@ -9,13 +9,13 @@
 28 pages in the sitemap checked: all fine.
 Images: 39 photos, screenshots and share images checked, all load and have alt text.
 Links: 0 other internal and 20 outside links checked, all fine.
-Did not answer GitHub’s servers today (often normal for government sites): www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
+Did not answer GitHub’s servers today (often normal for government sites): www.ibps.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
-| / | 100 | 100 | 100 | 0.9 s | 0.033 | not enough visits yet |
+| / | 100 | 100 | 100 | 0.8 s | 0.033 | not enough visits yet |
 | /tools/resize-photo-in-kb/ | 97 | 100 | 100 | 2.6 s | 0.05 | not enough visits yet |
 | /exams/ibps-po/ | 95 | 100 | 100 | 2.6 s | 0.084 | not enough visits yet |
 
@@ -50,7 +50,7 @@ Google has not found these yet: in Search Console, submit `sitemap.xml` and use 
 
 ## 3. Official exam notices
 Nothing new since the last check.
-Could not reach today: IBPS PO, SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
+Could not reach today: IBPS PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
 No changed pages to send.

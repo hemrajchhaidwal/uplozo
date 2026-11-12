@@ -1,5 +1,5 @@
 {
- "date": "2026-11-11",
+ "date": "2026-11-12",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -11,
+   "days": -12,
    "state": "open",
    "stale": false
   }
@@ -25,9 +25,9 @@
     "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.9 s",
+    "lcp": "0.8 s",
     "cls": "0.033",
-    "tbt": "10 ms"
+    "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
