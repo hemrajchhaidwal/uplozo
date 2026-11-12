@@ -48,17 +48,20 @@ jobs:
           L=$(ls -d dist-site/shorts/shorts-* 2>/dev/null | sort -r | head -1)
           if [ -n "$L" ]; then cp -r "$L" dist-site/shorts/latest; ls -la dist-site/shorts/latest; else echo 'No Shorts yet.'; fi
       - name: The release waiting for the live Chrome test, at a private address for the Mac task
+        continue-on-error: true   # never let this stop the site going live
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          set -x
           # The scheduled live test on the owner's Mac can't log in to GitHub, so it downloads the test build from here:
           # /live-test/<key from .github/live-test-key>/pending.json (+ uplozo-dev.zip and that version's tests/live
           # files). Not linked anywhere, not indexed, never cached (site/_headers). pending.json says "tag": null when
           # nothing is waiting.
           KEY=$(tr -cd 'a-f0-9' < .github/live-test-key); D="dist-site/live-test/$KEY"; mkdir -p "$D"
+          echo '{"tag": null, "note": "not filled in yet"}' > "$D/pending.json"
           N=$(gh issue list --label live-test-pending --state open --json number -q 'map(.number) | max // empty')
           TAG=""; [ -n "$N" ] && TAG=$(gh issue view "$N" --json title -q .title | grep -o 'v[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)
           if [ -n "$TAG" ] && gh release download "$TAG" -p uplozo-dev.zip -D "$D"; then
-            git fetch -q --depth 1 origin tag "$TAG" && for f in $(git ls-tree --name-only "$TAG" tests/live/); do git show "$TAG:$f" > "$D/$(basename "$f")"; done
+            git fetch -q --depth 1 origin tag "$TAG" && for f in $(git ls-tree --name-only "$TAG" tests/live/); do git show "$TAG:$f" > "$D/$(basename "$f")"; done || cp tests/live/* "$D/"
             jq -n --arg tag "$TAG" --argjson issue "$N" --arg sha "$(sha256sum "$D/uplozo-dev.zip" | cut -c1-64)" \
               --argjson files "$(cd "$D" && ls | grep -v pending.json | jq -R . | jq -s .)" \
               '{tag: $tag, version: ($tag | ltrimstr("v")), issue: $issue, zip: "uplozo-dev.zip", sha256: $sha, files: $files}' > "$D/pending.json"
