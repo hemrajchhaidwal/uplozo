@@ -3,12 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS } from '../../site/content/tools.mjs';
-import { EXAMS } from '../../site/content/exams.mjs';
+import { EXAMS, EXAMS_HI } from '../../site/content/exams.mjs';
 
 const fit = (t) => ((t + ' | Uplozo').length <= 60 ? t + ' | Uplozo' : t);
 const pages = [
   ...TOOLS.flatMap((x) => ['en', 'hi'].map((l) => ({ at: l + ' tool ' + x.slug, title: x[l].title, description: x[l].description }))),
   ...EXAMS.map((e) => ({ at: 'exam ' + e.slug, title: e.title, description: e.description })),
+  ...Object.entries(EXAMS_HI).map(([slug, h]) => ({ at: 'hi exam ' + slug, title: h.title, description: h.description })),
 ];
 
 test('every tool and exam page title fits in 60 characters', () => {

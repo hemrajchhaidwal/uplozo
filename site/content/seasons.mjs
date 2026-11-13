@@ -11,6 +11,8 @@
 //   confirmed optional, ONLY from the official notice: { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', source: '<official URL>' }
 //             Overrides `usual` while it is in the future or open. Leave it in place afterwards; it is ignored once past.
 export const SEASONS = [
+  { id: 'ctet-sep', short: 'September session', name: 'CTET (September session)', guide: 'ctet', usual: { from: '05-11', to: '06-10' }, official: 'https://ctet.nic.in/',
+    basis: '2026: 11 May – 10 Jun 2026 (CBSE information bulletin, CTET September 2026).' },
   { id: 'jee-main-1', short: 'Session 1', name: 'JEE Main (Session 1)', guide: 'jee-main', usual: { from: '10-31', to: '11-27' }, official: 'https://jeemain.nta.nic.in/',
     basis: '2026 cycle: 31 Oct – 27 Nov 2025; 2025 cycle: 28 Oct – 22 Nov 2024.' },
   { id: 'cuet-ug', name: 'CUET UG', guide: null, usual: { from: '01-03', to: '01-30' }, official: 'https://cuet.nta.nic.in/',
