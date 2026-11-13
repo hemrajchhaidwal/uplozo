@@ -212,3 +212,13 @@ html, body { overflow-x: clip; }
 .auto-art { height: auto; min-height: 220px; }
 .aa-win { inset: 0 70px 60px 0; }
 .aa-shot { position: absolute; right: 0; bottom: 0; width: 210px; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); }
+
+/* Tool and exam pages on phones: the tool (or the limits) comes right after the intro, the photo after it. */
+@media (max-width: 820px) {
+  .hero-tool { display: flex; flex-direction: column; position: relative; }
+  .hero-tool > .phero { display: contents; }
+  .hero-tool .ph-t { order: 0; padding-top: 12px; }
+  .hero-tool > section:not(.phero) { order: 1; }
+  .hero-tool .ph-vis { order: 2; margin: 24px 0 8px; }
+}
+.quick-h.first { margin-top: 0; }

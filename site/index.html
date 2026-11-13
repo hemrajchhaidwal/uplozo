@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="hi" href="https://uplozo.globlly.com/hi/">
 <link rel="alternate" hreflang="x-default" href="https://uplozo.globlly.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://uplozo.globlly.com/#org","name":"Globlly","url":"https://uplozo.globlly.com/","logo":"https://uplozo.globlly.com/icon.png","email":"uplozo@globlly.com"},
+{"@type":"Organization","@id":"https://uplozo.globlly.com/#org","name":"Globlly","url":"https://uplozo.globlly.com/","logo":"https://uplozo.globlly.com/icon.png","email":"uplozo@globlly.com","sameAs":["https://www.instagram.com/uplozo/","https://www.youtube.com/@Uplozo","https://www.facebook.com/uplozo","https://www.linkedin.com/company/uplozo"]},
 {"@type":"WebSite","@id":"https://uplozo.globlly.com/#site","name":"Uplozo","url":"https://uplozo.globlly.com/","inLanguage":["en","hi"],"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
 {"@type":"SoftwareApplication","name":"Uplozo for Chrome","applicationCategory":"BrowserApplication","operatingSystem":"Chrome (Windows, Mac, Linux, ChromeOS)","description":"Fixes any file to what an online form's upload field asks for: size in KB, pixels, format, pages, locked PDFs. Runs on your computer.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
 {"@type":"SoftwareApplication","name":"Uplozo for Android","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 7.0 and later","description":"Fixes photos, signatures and PDFs for online forms, from any form's file picker or in its built-in browser. Files stay on the phone.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
@@ -137,8 +137,8 @@ nav.links a:hover { background: var(--mist); }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .sizebar { display: grid; gap: 5px; min-width: 150px; }
 .sizebar .t { height: 6px; border-radius: 3px; background: var(--mist); position: relative; overflow: hidden; }
-.sizebar .t::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--red); border-radius: 3px; animation: shrink 6s ease-in-out infinite; }
-@keyframes shrink { 0%, 25% { width: 100%; background: var(--red); } 55%, 100% { width: 18%; background: var(--ok); } }
+.sizebar .t::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--red); border-radius: 3px; transform-origin: left; animation: shrink 6s ease-in-out infinite; }
+@keyframes shrink { 0%, 25% { transform: scaleX(1); background: var(--red); } 55%, 100% { transform: scaleX(.18); background: var(--ok); } }
 @media (max-width: 1240px) { .f1, .f3 { left: -16px; } .f2 { right: -16px; } }
 @media (max-width: 820px) { .float { display: none; } .sound { right: 16px; bottom: 16px; font-size: 13px; padding: 8px 12px 8px 8px; } .sound i { width: 24px; height: 24px; } }
 
