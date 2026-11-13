@@ -1,4 +1,4 @@
-# SEO report 2026-11-12
+# SEO report 2026-11-13
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
@@ -6,22 +6,22 @@
   - Share the [guide](https://uplozo.globlly.com/exams/jee-main/) where applicants ask (Telegram groups, Quora), and post a Short: "JEE Main (Session 1) photo and signature size".
 
 ## 1. Site health
-28 pages in the sitemap checked: all fine.
-Images: 39 photos, screenshots and share images checked, all load and have alt text.
-Links: 0 other internal and 20 outside links checked, all fine.
-Did not answer GitHub’s servers today (often normal for government sites): www.ibps.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
+37 pages in the sitemap checked: all fine.
+Images: 47 photos, screenshots and share images checked, all load and have alt text.
+Links: 0 other internal and 21 outside links checked, all fine.
+Did not answer GitHub’s servers today (often normal for government sites): www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
 | / | 100 | 100 | 100 | 0.8 s | 0.033 | not enough visits yet |
-| /tools/resize-photo-in-kb/ | 97 | 100 | 100 | 2.6 s | 0.05 | not enough visits yet |
-| /exams/ibps-po/ | 95 | 100 | 100 | 2.6 s | 0.084 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 99 | 100 | 100 | 0.8 s | 0.065 | not enough visits yet |
+| /exams/ibps-po/ | 100 | 100 | 100 | 0.8 s | 0.003 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
-Sitemap: Google last read it 2026-11-11, no errors.
+Sitemap re-submitted (pages changed since Google last read it).
 Last 7 days: **0 clicks**, 0 times shown (week before: 0 clicks, 0 shown).
 
 **Top searches (30 days)**
@@ -42,18 +42,18 @@ _none yet_
 
 _none yet_
 
-**Not in Google yet**: 28 of 28 pages
+**Not in Google yet**: 35 of 37 pages
 
-- **URL is unknown to Google** (28): /, /privacy/, /try/, /tools/resize-photo-in-kb/, /hi/tools/resize-photo-in-kb/, /tools/signature-resize/, /hi/tools/signature-resize/, /tools/compress-pdf/ and 20 more
+- **URL is unknown to Google** (35): /, /try/, /tools/resize-photo-in-kb/, /hi/tools/resize-photo-in-kb/, /tools/signature-resize/, /hi/tools/signature-resize/, /tools/compress-pdf/, /hi/tools/compress-pdf/ and 27 more
 
 Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
 ## 3. Official exam notices
 Nothing new since the last check.
-Could not reach today: IBPS PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
+Could not reach today: IBPS PO, SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
-No changed pages to send.
+Sent 37 changed page(s) to Bing, Yandex and other IndexNow engines.
 
 ## 5. This week, by hand
 - One YouTube Short or Instagram Reel answering a search above (Hindi or English).
