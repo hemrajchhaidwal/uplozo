@@ -15,7 +15,6 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 - [ ] SSC (ssc.gov.in): photo, signature
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
-- [ ] IBPS (ibpsonline.ibps.in): photo, signature, left thumb impression, handwritten declaration
 - [ ] NTA NEET UG (neet.nta.nic.in / exams.nta.ac.in): passport photo, postcard photo, signature, left thumb impression, category certificate
 - [ ] NTA JEE Main (jeemain.nta.ac.in): photo, signature, category certificate
 - [ ] NTA CUET (cuet.nta.nic.in): photo, signature
@@ -40,8 +39,10 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
-(The run moves items here with the date and the source link.)
+- IBPS (2026-11-13): photo, signature, left thumb impression, handwritten declaration. Source: https://www.ibps.in/wp-content/uploads/CRP-RRBs-XV-notification.pdf (dimensions are marked "preferred" in the notice).
 
 ## Notes
 
-(What couldn't be confirmed, and why.)
+- UPSC (2026-11-13): not confirmed. The exam notices (e.g. CAPF 2026) only point to the upsconline.nic.in instruction page; the instruction PDF returns 404, and the OTRP FAQ (upsconline.gov.in) says 20–300 KB and 350–1000 px, which may be older than the 200 KB photo / 100 KB signature figures seen elsewhere. Needs a current official source.
+- SSC: see the open SSC pull request (#20); its item is still unchecked here until that merges.
+- IBPS: the guidelines PDF on ibpsreg.ibps.in fails TLS verification from the runner; the figures were read from the ibps.in notice instead. The photo capture (live webcam) has no upload rule.
