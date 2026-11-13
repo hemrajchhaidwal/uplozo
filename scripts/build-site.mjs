@@ -60,15 +60,21 @@ const fmtDate = (d, lang) => new Date(d + 'T00:00:00Z').toLocaleDateString(lang 
 
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="' + FONTS_URL + '" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="' + FONTS_URL + '"></noscript>';
-const FONTS_HI = FONTS.split(FONTS_URL).join(FONTS_URL.replace('&display', '&family=Noto+Sans+Devanagari:wght@400;600;700;800&display'));
+// Hindi pages: the Devanagari font (about 120 KB) arrived late on slow phones and moved the text (CLS 0.19).
+// display=optional uses it only when it is ready for the first paint (always, once cached), so nothing moves.
+const FONTS_HI = FONTS.split(FONTS_URL).join(FONTS_URL.replace('&display=swap', '&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=optional'));
 const accent = (s) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
 const OG_DEFAULT = '/media/og.png';
 const SHOT_SIZE = { 'card-photo': [680, 682], 'card-signature': [680, 754], 'card-pdf': [680, 584], 'card-aadhaar': [680, 652], 'card-word': [680, 748], 'card-retry': [680, 682] };
 // A page photo (site/content/photos.mjs). The first one on a page loads at once (it is the largest thing in view).
 const photoImg = (id, lang, eager) => id && PHOTOS[id] ? '<img class="ph-photo" src="/media/photos/' + id + '.webp" width="760" height="950" alt="' + esc(PHOTOS[id][lang]) + '"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">' : '';
 const ogFor = {}; // path → { file, lang, title, sub, art | badge }: share images, drawn at the end
+// Search results show about 60 characters of a title and 155 of a description: past that, Google cuts the text.
+// The " | Uplozo" ending is added only when it still fits; tests/unit/seo-lengths.test.mjs keeps the content short.
+const fitTitle = (title) => (title.endsWith(' | Uplozo') && title.length > 60 ? title.slice(0, -9) : title);
 function page({ lang, path, title, description, alt, body, ld = [], crumbs = [] }) {
   const t = L[lang];
+  title = fitTitle(title);
   const url = ORIGIN + path;
   const alts = alt ? Object.entries(alt).map(([l, p]) => '<link rel="alternate" hreflang="' + l + '" href="' + ORIGIN + p + '">').join('') + '<link rel="alternate" hreflang="x-default" href="' + ORIGIN + (alt.en || path) + '">' : '';
   const bc = crumbs.length ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p })) } : null;
@@ -107,6 +113,7 @@ const seasonText = (slug, lang = 'en', compact = false) => { const ss = SEASONS.
   return ss.map((x) => { const span = m(x.usual.from) === m(x.usual.to) ? m(x.usual.from) : m(x.usual.from) + ' – ' + m(x.usual.to); return (ss.length > 1 ? (x.short || x.name) + ': ' : '') + span; }).join(' · '); };
 const examCards = (except) => '<ul class="cards exams">' + EXAMS.filter((x) => x.slug !== except).map((e) => { const se = seasonText(e.slug, 'en', true);
   return '<li><a href="/exams/' + e.slug + '/">' + examBadge(e, 48) + '<span class="c-t"><b>' + esc(e.name) + '</b><span class="c-docs">' + e.docs.map((d) => '<i>' + icon(docIcon(d), 16) + '</i>').join('') + '<small>' + e.docs.length + ' ' + L.en.uploads + ': ' + esc(e.docs.map((d) => d.name.replace(/ \(.*\)/, '')).join(', ')) + '</small></span>' + (se ? '<span class="c-season">' + icon('calendar', 14) + 'Forms: ' + esc(se) + '</span>' : '') + '</span></a></li>'; }).join('') + '</ul>';
+const faqLd = (lang, faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const app = (lang, name, url, description) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, url, description, inLanguage: lang, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@type': 'Organization', name: 'Globlly', url: ORIGIN } });
 
 const pages = []; // [path, html, lastmod, alternates]
@@ -123,7 +130,7 @@ for (const tool of TOOLS) {
     const body = '<section class="phero"><div class="ph-t"><span class="eyebrow">' + icon(art ? art.icon : 'doc', 16) + esc(t.freeTool) + '</span><h1>' + esc(c.h1) + '</h1><p class="lead">' + esc(c.intro) + '</p>' + trustHtml(lang) + '</div><div class="ph-vis">' + photoImg(TOOL_PHOTO[tool.slug], lang, true) + (art ? fixArt(art, lang) : '') + '</div></section>' +
       toolBox(lang, cfg) + stepsHtml(lang) + faqHtml(lang, c.faq) + autoHtml(lang, TOOL_SHOT[tool.slug]) +
       '<section><h2>' + esc(t.related) + '</h2>' + toolCards(lang, tool.slug) + '</section>' + (lang === 'en' ? '<section><h2>' + esc(t.guides) + '</h2>' + examCards() + '</section>' : '');
-    write(path, page({ lang, path, title: c.title + ' | Uplozo', description: c.description, alt, body, ld: [app(lang, c.h1, ORIGIN + path, c.description)], crumbs: [[t.home, lang === 'hi' ? '/hi/' : '/'], [t.tools, lang === 'hi' ? '/hi/tools/' : '/tools/'], [c.h1, path]] }), alt);
+    write(path, page({ lang, path, title: c.title + ' | Uplozo', description: c.description, alt, body, ld: [app(lang, c.h1, ORIGIN + path, c.description), faqLd(lang, c.faq)], crumbs: [[t.home, lang === 'hi' ? '/hi/' : '/'], [t.tools, lang === 'hi' ? '/hi/tools/' : '/tools/'], [c.h1, path]] }), alt);
   }
 }
 for (const lang of ['en', 'hi']) {
@@ -181,12 +188,18 @@ function describe(r) {
 // ---- Hindi home page ------------------------------------------------------------------------------------------------
 {
   const t = L.hi;
+  const HI_FAQ = [['क्या Uplozo मुफ़्त है?', 'हाँ, बिना अकाउंट के मुफ़्त।'], ['क्या मेरी फ़ाइलें कहीं अपलोड होती हैं?', 'नहीं। फ़ाइलें आपके डिवाइस पर ही बदलती हैं और सिर्फ़ उसी फ़ॉर्म में जाती हैं जिसे आप भर रहे हैं।'], ['क्या यह फ़ोन पर चलता है?', 'हाँ: Android ऐप, और इस वेबसाइट के मुफ़्त टूल किसी भी फ़ोन के ब्राउज़र में।'], ['कौन-सी फ़ाइलें ठीक होती हैं?', 'फ़ोटो (JPG, PNG, HEIC), हस्ताक्षर, अंगूठे का निशान, PDF (छोटी करना, पेज चुनना, अनलॉक, जोड़ना), Word और Excel से PDF।']];
   const body = '<section class="phero"><div class="ph-t"><span class="eyebrow">' + icon('bolt', 16) + 'Chrome एक्सटेंशन और Android ऐप</span><h1>हर अपलोड, <em>स्वीकार।</em></h1><p class="lead">फ़ॉर्म ग़लत साइज़, ग़लत फ़ॉर्मेट या ज़्यादा पेज वाली फ़ाइल लौटा देते हैं। Uplozo आपकी किसी भी फ़ाइल को ठीक वैसा बना देता है जैसा फ़ॉर्म माँगता है: KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF भी। फ़ाइल आपके डिवाइस पर ही रहती है।</p>' +
     '<p class="row"><a class="btn" href="/#get">Chrome एक्सटेंशन</a><a class="btn light" href="/#android">Android ऐप</a><a class="btn light" href="/hi/tools/resize-photo-in-kb/">अभी फ़ोटो ठीक करें</a></p>' + trustHtml('hi') + '</div><div class="ph-vis">' + photoImg(HOME_HI_PHOTO, 'hi', true) + fixArt(TOOL_ART['resize-photo-in-kb'], 'hi') + '</div></section>' +
     '<section><h2>' + esc(t.tools) + '</h2>' + toolCards('hi', null, true) + '</section>' + autoHtml('hi') +
     '<section><h2>कैसे काम करता है</h2><ol class="steps"><li><span class="st-ic">' + icon('upload', 22) + '</span><h3>फ़ॉर्म में फ़ाइल चुनें</h3><p>कंप्यूटर पर Chrome एक्सटेंशन, फ़ोन पर Uplozo ऐप।</p></li><li><span class="st-ic">' + icon('bolt', 22) + '</span><h3>Uplozo ठीक करता है</h3><p>फ़ॉर्म की सीमाएँ पढ़कर फ़ाइल को उनके हिसाब से बना देता है।</p></li><li><span class="st-ic">' + icon('check', 22) + '</span><h3>जाँचें और जमा करें</h3><p>प्रीव्यू देखें; मूल फ़ाइल हमेशा वापस ले सकते हैं।</p></li></ol></section>' +
-    faqHtml('hi', [['क्या Uplozo मुफ़्त है?', 'हाँ, बिना अकाउंट के मुफ़्त।'], ['क्या मेरी फ़ाइलें कहीं अपलोड होती हैं?', 'नहीं। फ़ाइलें आपके डिवाइस पर ही बदलती हैं और सिर्फ़ उसी फ़ॉर्म में जाती हैं जिसे आप भर रहे हैं।'], ['क्या यह फ़ोन पर चलता है?', 'हाँ: Android ऐप, और इस वेबसाइट के मुफ़्त टूल किसी भी फ़ोन के ब्राउज़र में।'], ['कौन-सी फ़ाइलें ठीक होती हैं?', 'फ़ोटो (JPG, PNG, HEIC), हस्ताक्षर, अंगूठे का निशान, PDF (छोटी करना, पेज चुनना, अनलॉक, जोड़ना), Word और Excel से PDF।']]);
-  write('/hi/', page({ lang: 'hi', path: '/hi/', title: 'Uplozo: ऑनलाइन फ़ॉर्म के लिए फ़ोटो का साइज़ KB में, हस्ताक्षर और PDF ठीक करें', description: 'मुफ़्त Chrome एक्सटेंशन और Android ऐप: किसी भी फ़ाइल को फ़ॉर्म की माँग के हिसाब से ठीक करें — KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF। फ़ाइल आपके डिवाइस पर ही रहती है।', alt: { en: '/', hi: '/hi/' }, body, ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Uplozo', url: ORIGIN + '/hi/', inLanguage: 'hi' }], crumbs: [] }), { en: '/', hi: '/hi/' });
+    faqHtml('hi', HI_FAQ);
+  write('/hi/', page({ lang: 'hi', path: '/hi/', title: 'Uplozo: फ़ॉर्म के लिए फ़ोटो KB में, हस्ताक्षर, PDF ठीक करें', description: 'मुफ़्त Chrome एक्सटेंशन और Android ऐप: फ़ाइल को फ़ॉर्म के हिसाब से ठीक करें — KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF। फ़ाइल डिवाइस पर रहती है।', alt: { en: '/', hi: '/hi/' }, body, ld: [{ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Globlly', url: ORIGIN + '/', logo: ORIGIN + '/icon.png', email: 'uplozo@globlly.com' },
+    { '@type': 'WebSite', name: 'Uplozo', url: ORIGIN + '/hi/', inLanguage: 'hi', publisher: { '@id': ORIGIN + '/#org' } },
+    { '@type': 'SoftwareApplication', name: 'Uplozo for Chrome', inLanguage: 'hi', applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome (Windows, Mac, Linux, ChromeOS)', description: 'ऑनलाइन फ़ॉर्म की माँग के हिसाब से फ़ाइल ठीक करता है: KB में साइज़, पिक्सेल, फ़ॉर्मेट, पेज, लॉक PDF। आपके कंप्यूटर पर ही चलता है।', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': ORIGIN + '/#org' } },
+    { '@type': 'SoftwareApplication', name: 'Uplozo for Android', inLanguage: 'hi', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Android 7.0 and later', description: 'फ़ोन पर फ़ॉर्म के लिए फ़ोटो, हस्ताक्षर और PDF ठीक करता है। फ़ाइलें फ़ोन पर ही रहती हैं।', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': ORIGIN + '/#org' } },
+  ] }, faqLd('hi', HI_FAQ)], crumbs: [] }), { en: '/', hi: '/hi/' });
 }
 
 // ---- sitemap -----------------------------------------------------------------------------------------------------------
@@ -199,6 +212,12 @@ const urls = [
 ];
 writeFileSync(OUT + '/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
   urls.map((u) => '  <url><loc>' + ORIGIN + u.path + '</loc><lastmod>' + u.mod + '</lastmod>' + (u.alt ? Object.entries(u.alt).map(([l, p]) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + ORIGIN + p + '"/>').join('') + '<xhtml:link rel="alternate" hreflang="x-default" href="' + ORIGIN + u.alt.en + '"/>' : '') + '</url>').join('\n') + '\n</urlset>\n');
+// ---- llms.txt: a short plain-text map of the site for AI assistants (llmstxt.org) -------------------------------------
+writeFileSync(OUT + '/llms.txt', '# Uplozo\n\n> Uplozo fixes photos, signatures and PDFs to the exact size, pixels and format an online form asks for (Indian exam, job and government forms). It is free, made by Globlly in India, and every file is changed on the user\'s own device: nothing is uploaded to Uplozo.\n\n' +
+  'Products: a Chrome extension that fixes a file the moment it is chosen on any form, an Android app, and the free browser tools below. Contact: uplozo@globlly.com\n\n' +
+  '## Free tools\n\n' + TOOLS.map((x) => '- [' + x.en.h1 + '](' + ORIGIN + toolUrl('en', x.slug) + '): ' + x.en.description + ' Hindi: ' + ORIGIN + toolUrl('hi', x.slug)).join('\n') + '\n\n' +
+  '## Exam upload guides\n\n' + EXAMS.map((e) => '- [' + e.title + '](' + ORIGIN + '/exams/' + e.slug + '/): ' + e.description + ' Last checked ' + e.checked + '.').join('\n') + '\n\n' +
+  '## About\n\n- [About Uplozo and how exam limits are checked](' + ORIGIN + '/about/)\n- [Privacy policy](' + ORIGIN + '/privacy/)\n- [Hindi home page](' + ORIGIN + '/hi/)\n');
 // ---- share images: what WhatsApp, Telegram and others show when a page is shared ----------------------------------------
 if (OG_OK) {
   mkdirSync(OUT + '/og', { recursive: true });

@@ -30,7 +30,7 @@ export const TOOLS = [
       ],
     },
     hi: {
-      title: 'ऑनलाइन फ़ॉर्म के लिए फ़ोटो का साइज़ KB में करें (20 KB, 50 KB, 100 KB)',
+      title: 'फ़ॉर्म के लिए फ़ोटो का साइज़ KB में करें (20, 50, 100 KB)',
       h1: 'फ़ोटो को उतने KB का करें जितना फ़ॉर्म माँगता है',
       description: 'मुफ़्त: किसी भी फ़ोटो को 20–50 KB, 100 KB से कम या किसी भी KB में, सही पिक्सेल पर JPG बनाएँ। फ़ोन या कंप्यूटर पर। फ़ोटो कहीं अपलोड नहीं होती।',
       intro: 'फ़ॉर्म कुछ KB ज़्यादा या कम होने पर भी फ़ोटो लौटा देते हैं। अपनी फ़ोटो चुनें, फ़ॉर्म की सीमा चुनें, और सही KB व पिक्सेल वाली JPG डाउनलोड करें।',
@@ -56,7 +56,7 @@ export const TOOLS = [
     en: {
       title: 'Signature resize for online forms: 10–20 KB, 140 × 60 pixels',
       h1: 'Resize your signature for the form',
-      description: 'Free signature resizer: turns a phone photo of your signature into clean dark ink on white, cropped and sized to 10–20 KB and 140 × 60 pixels or any limit. Nothing is uploaded.',
+      description: 'Turn a phone photo of your signature into clean dark ink on white, sized to 10–20 KB and 140 × 60 px or any limit. Free; nothing is uploaded.',
       intro: 'Sign on plain white paper, take a photo, and choose it here. Uplozo makes the ink dark and the paper white, crops close to the signature, and fits it to the form’s KB and pixels without cutting it.',
       faq: [
         ['My signature photo has shadows and grey paper. Will it be accepted?', 'Uplozo cleans it: the paper becomes white and the ink dark, so the signature is clear even at 140 × 60 pixels.'],
@@ -66,7 +66,7 @@ export const TOOLS = [
       ],
     },
     hi: {
-      title: 'ऑनलाइन फ़ॉर्म के लिए हस्ताक्षर का साइज़: 10–20 KB, 140 × 60 पिक्सेल',
+      title: 'फ़ॉर्म के लिए हस्ताक्षर का साइज़: 10–20 KB, 140 × 60 px',
       h1: 'फ़ॉर्म के लिए अपना हस्ताक्षर ठीक करें',
       description: 'मुफ़्त: हस्ताक्षर की फ़ोन फ़ोटो को सफ़ेद पर गहरी स्याही बनाएँ, काटें और 10–20 KB व 140 × 60 पिक्सेल या किसी भी सीमा में लाएँ। कुछ अपलोड नहीं होता।',
       intro: 'सफ़ेद कागज़ पर हस्ताक्षर करें, फ़ोटो लें और यहाँ चुनें। Uplozo स्याही गहरी और कागज़ सफ़ेद करता है, हस्ताक्षर के पास से काटता है और बिना कटे फ़ॉर्म के KB व पिक्सेल में लाता है।',
@@ -91,7 +91,7 @@ export const TOOLS = [
     en: {
       title: 'Compress PDF to 100 KB, 200 KB or 500 KB for online forms',
       h1: 'Compress a PDF under the form’s size limit',
-      description: 'Free PDF compressor for forms: bring a certificate or marksheet PDF under 100 KB, 200 KB, 500 KB or any limit, and keep only the pages you need. Works in your browser; nothing is uploaded.',
+      description: 'Free PDF compressor for forms: get a certificate or marksheet under 100, 200 or 500 KB and keep only the pages you need. Nothing is uploaded.',
       intro: 'Scanned certificates are often several MB. Choose the PDF and the form’s limit: Uplozo first tries lossless ways, then sharpens readable page images until the PDF fits. Too many pages? Keep only the ones the form needs.',
       faq: [
         ['How do I make a PDF smaller than 100 KB?', 'Choose “Under 100 KB” or type your limit. Uplozo keeps text readable; if a long scan can’t fit, it tells you and lets you keep fewer pages.'],
@@ -101,9 +101,9 @@ export const TOOLS = [
       ],
     },
     hi: {
-      title: 'ऑनलाइन फ़ॉर्म के लिए PDF को 100 KB, 200 KB या 500 KB तक छोटा करें',
+      title: 'फ़ॉर्म के लिए PDF को 100, 200 या 500 KB तक छोटा करें',
       h1: 'PDF को फ़ॉर्म की साइज़ सीमा में लाएँ',
-      description: 'मुफ़्त PDF कंप्रेसर: सर्टिफ़िकेट या मार्कशीट की PDF को 100 KB, 200 KB, 500 KB या किसी भी सीमा में लाएँ, और सिर्फ़ ज़रूरी पेज रखें। ब्राउज़र में ही; कुछ अपलोड नहीं होता।',
+      description: 'मुफ़्त PDF कंप्रेसर: सर्टिफ़िकेट या मार्कशीट की PDF को 100, 200, 500 KB या किसी भी सीमा में लाएँ, सिर्फ़ ज़रूरी पेज रखें। कुछ अपलोड नहीं होता।',
       intro: 'स्कैन किए सर्टिफ़िकेट अक्सर कई MB के होते हैं। PDF और फ़ॉर्म की सीमा चुनें: Uplozo पहले बिना क्वालिटी खोए छोटा करने की कोशिश करता है, फिर पढ़ने लायक पेज बनाकर सीमा में लाता है।',
       faq: [
         ['PDF को 100 KB से कम कैसे करें?', '“100 KB से कम” चुनें या अपनी सीमा लिखें। Uplozo लिखावट पढ़ने लायक रखता है; लंबा स्कैन न आए तो बताता है और कम पेज रखने देता है।'],
@@ -124,7 +124,7 @@ export const TOOLS = [
     en: {
       title: 'Remove password from e-Aadhaar PDF for online forms',
       h1: 'Unlock your e-Aadhaar PDF for a form',
-      description: 'Forms can’t open a password-protected e-Aadhaar. Type the password once and download an unlocked PDF, optionally under 200 or 500 KB. The password and the file stay on your device.',
+      description: 'Forms can’t open a password-protected e-Aadhaar. Enter the password once and get an unlocked PDF, under 200 or 500 KB if needed. Stays on your device.',
       intro: 'Every e-Aadhaar downloaded from UIDAI is locked with a password, and most forms reject it or show a blank page. Choose the PDF, type the password, and download an unlocked copy the form can read.',
       faq: [
         ['What is the e-Aadhaar password?', 'The first four letters of your name as on Aadhaar, in CAPITALS, followed by your birth year. For example ASHA1999.'],
@@ -136,7 +136,7 @@ export const TOOLS = [
     hi: {
       title: 'ऑनलाइन फ़ॉर्म के लिए ई-आधार PDF से पासवर्ड हटाएँ',
       h1: 'फ़ॉर्म के लिए अपनी ई-आधार PDF अनलॉक करें',
-      description: 'फ़ॉर्म पासवर्ड वाली ई-आधार नहीं खोल पाते। एक बार पासवर्ड लिखें और बिना लॉक की PDF डाउनलोड करें, चाहें तो 200 या 500 KB से कम। पासवर्ड और फ़ाइल आपके डिवाइस पर ही रहते हैं।',
+      description: 'फ़ॉर्म पासवर्ड वाली ई-आधार नहीं खोल पाते। एक बार पासवर्ड लिखें और बिना लॉक की PDF पाएँ, चाहें तो 200 या 500 KB से कम। फ़ाइल डिवाइस पर रहती है।',
       intro: 'UIDAI से डाउनलोड हर ई-आधार पासवर्ड से लॉक होता है, और ज़्यादातर फ़ॉर्म उसे लौटा देते हैं या खाली पेज दिखाते हैं। PDF चुनें, पासवर्ड लिखें, और फ़ॉर्म के लायक बिना लॉक की कॉपी लें।',
       faq: [
         ['ई-आधार का पासवर्ड क्या होता है?', 'आधार पर लिखे नाम के पहले चार अक्षर CAPITAL में, फिर जन्म का साल। जैसे ASHA1999।'],
@@ -157,7 +157,7 @@ export const TOOLS = [
     en: {
       title: 'Merge PDF and photos into one PDF under the size limit',
       h1: 'Put several files into one PDF',
-      description: 'Free: merge PDFs and photos (10th and 12th marksheets, both sides of an ID) into one PDF under 500 KB, 1 MB or any limit. Locked PDFs are unlocked with your password. Nothing is uploaded.',
+      description: 'Free: merge PDFs and photos (10th and 12th marksheets, both sides of an ID) into one PDF under 500 KB, 1 MB or any limit. Nothing is uploaded.',
       intro: 'Forms often have one upload box for several documents. Choose all the files in the order you want; Uplozo puts them into one PDF that fits the form’s limit.',
       faq: [
         ['Can I mix photos and PDFs?', 'Yes. Photos become A4 pages; PDFs keep their pages.'],
@@ -168,7 +168,7 @@ export const TOOLS = [
     hi: {
       title: 'PDF और फ़ोटो को साइज़ सीमा में एक PDF में जोड़ें',
       h1: 'कई फ़ाइलों को एक PDF में रखें',
-      description: 'मुफ़्त: PDF और फ़ोटो (10वीं-12वीं की मार्कशीट, ID के दोनों तरफ़) को 500 KB, 1 MB या किसी भी सीमा में एक PDF बनाएँ। लॉक PDF आपके पासवर्ड से खुलती हैं। कुछ अपलोड नहीं होता।',
+      description: 'मुफ़्त: PDF और फ़ोटो (10वीं-12वीं की मार्कशीट, ID के दोनों तरफ़) को 500 KB, 1 MB या किसी भी सीमा में एक PDF बनाएँ। कुछ अपलोड नहीं होता।',
       intro: 'फ़ॉर्म में अक्सर कई दस्तावेज़ों के लिए एक ही अपलोड होता है। सारी फ़ाइलें क्रम से चुनें; Uplozo उन्हें फ़ॉर्म की सीमा में एक PDF बना देता है।',
       faq: [
         ['क्या फ़ोटो और PDF साथ में जोड़ सकते हैं?', 'हाँ। फ़ोटो A4 पेज बनती हैं; PDF के पेज वैसे ही रहते हैं।'],
@@ -188,7 +188,7 @@ export const TOOLS = [
     en: {
       title: 'JPG to PDF under 200 KB or 500 KB for online forms',
       h1: 'Turn photos of documents into a PDF',
-      description: 'Free: turn one or more photos (JPG, PNG, HEIC) of a certificate or ID into a single PDF under 200 KB, 500 KB or any limit. Works in your browser; nothing is uploaded.',
+      description: 'Free: turn photos (JPG, PNG, HEIC) of a certificate or ID into one PDF under 200 KB, 500 KB or any limit. Works in your browser; nothing is uploaded.',
       intro: 'When a form wants a PDF but you only have photos of the document, choose them here in order. Each becomes an A4 page in one PDF that fits the limit.',
       faq: [
         ['Can I add several photos?', 'Yes, choose them all at once; each becomes one page, in the order chosen.'],
@@ -217,7 +217,7 @@ export const TOOLS = [
       { id: 'w3', label: { en: 'Under 1 MB', hi: '1 MB से कम' }, rule: { types: PDF, sizeKB: { max: 1024 } } },
     ],
     en: {
-      title: 'Word to PDF for online forms (resume, marksheet) — free, no upload',
+      title: 'Word to PDF for online forms: resume, marksheet, no upload',
       h1: 'Turn a Word or Excel file into a PDF',
       description: 'Free: convert a .docx resume or .xlsx marksheet into a PDF the form accepts, under a size limit if needed. Converted in your browser; nothing is uploaded.',
       intro: 'Forms that say “PDF only” reject Word files. Choose the .docx or .xlsx file; Uplozo lays it out on A4 pages and gives you a PDF.',
@@ -228,7 +228,7 @@ export const TOOLS = [
       ],
     },
     hi: {
-      title: 'ऑनलाइन फ़ॉर्म के लिए Word से PDF (रिज़्यूमे, मार्कशीट) — मुफ़्त, बिना अपलोड',
+      title: 'Word से PDF: रिज़्यूमे और मार्कशीट, फ़ॉर्म के लिए मुफ़्त',
       h1: 'Word या Excel फ़ाइल को PDF बनाएँ',
       description: 'मुफ़्त: .docx रिज़्यूमे या .xlsx मार्कशीट को फ़ॉर्म के लायक PDF बनाएँ, ज़रूरत हो तो साइज़ सीमा में। ब्राउज़र में ही; कुछ अपलोड नहीं होता।',
       intro: '“सिर्फ़ PDF” वाले फ़ॉर्म Word फ़ाइल लौटा देते हैं। .docx या .xlsx फ़ाइल चुनें; Uplozo उसे A4 पेजों पर PDF बना देता है।',

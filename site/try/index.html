@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Check if a form will accept your photo or PDF | Uplozo</title>
-<meta name="description" content="Free check: choose your photo, signature or PDF and see at once whether a typical form would accept it (size in KB, pixels, format, password). Nothing is uploaded.">
+<meta name="description" content="Free check: choose your photo, signature or PDF and see if a typical form would accept it (size in KB, pixels, format, password). Nothing is uploaded.">
 <link rel="canonical" href="https://uplozo.globlly.com/try/">
-<meta property="og:type" content="website"><meta property="og:title" content="Check if a form will accept your photo or PDF | Uplozo"><meta property="og:description" content="Free check: choose your photo, signature or PDF and see at once whether a typical form would accept it (size in KB, pixels, format, password). Nothing is uploaded."><meta property="og:url" content="https://uplozo.globlly.com/try/"><meta property="og:image" content="https://uplozo.globlly.com/media/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Check if a form will accept your photo or PDF | Uplozo"><meta property="og:description" content="Free check: choose your photo, signature or PDF and see if a typical form would accept it (size in KB, pixels, format, password). Nothing is uploaded."><meta property="og:url" content="https://uplozo.globlly.com/try/"><meta property="og:image" content="https://uplozo.globlly.com/media/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.png">
 <style>
 :root{--bg:#F6F8F7;--card:#fff;--ink:#14211F;--muted:#4B5B58;--line:#DDE5E2;--brand:#0B6E63;--ok:#1E7F4F;--okbg:#E6F4EC;--err:#A52020;--errbg:#FDECEC}
@@ -26,6 +26,8 @@ input[type=file]{font:inherit;width:100%}
 .res.bad{background:var(--errbg);color:var(--err)}
 a{color:var(--brand)}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Will the form accept your file?","url":"https://uplozo.globlly.com/try/","description":"Free check: choose your photo, signature or PDF and see if a typical form would accept it (size in KB, pixels, format, password). Nothing is uploaded.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Globlly","url":"https://uplozo.globlly.com/"}}</script>
+<style>.how{margin:24px 0 8px}.how h2{font-size:18px;margin:0 0 6px}.how p,.how li{color:var(--muted)}.how ul{padding-left:20px;margin:6px 0}</style>
 </head>
 <body>
 <main>
@@ -33,6 +35,17 @@ a{color:var(--brand)}
 <p class="sub">Like a real application form, but nothing is uploaded: this page only checks the file you choose against each field's limits, on your device.</p>
 <div id="fields"></div>
 <p class="sub">Rejected? Fix it free: <a href="/tools/resize-photo-in-kb/">resize photo in KB</a> · <a href="/tools/signature-resize/">signature</a> · <a href="/tools/compress-pdf/">compress PDF</a> · <a href="/tools/unlock-aadhaar-pdf/">unlock Aadhaar PDF</a> · <a href="/">Uplozo</a></p>
+<section class="how">
+<h2>Why forms reject files</h2>
+<p>Online application forms (bank, SSC, UPSC, NEET, JEE Main, state jobs) set four limits on each upload. A file that breaks any one of them is refused, often with only a short error:</p>
+<ul>
+<li><b>Size in KB</b>: a minimum and a maximum, for example a photo of 20 to 50 KB. A phone photo is usually 2 to 5 MB, far too big.</li>
+<li><b>Pixels</b>: an exact width and height, for example 200 × 230 for a photo or 140 × 60 for a signature.</li>
+<li><b>Format</b>: JPG only, or PDF only. PNG, HEIC and Word files are rejected.</li>
+<li><b>Password</b>: forms cannot open a locked PDF, such as an e-Aadhaar downloaded from UIDAI.</li>
+</ul>
+<p>The fields above use limits typical of these forms. Choose a file to see which limit it breaks, then fix it with a free tool. Exact limits for each exam are in the <a href="/exams/">exam upload guides</a>.</p>
+</section>
 </main>
 <script>
 const FIELDS = [

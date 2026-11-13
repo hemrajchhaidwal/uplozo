@@ -14,7 +14,7 @@ export const EXAMS = [
   {
     slug: 'ibps-po', name: 'IBPS PO', edition: '2026', checked: '2026-11-10', official: 'https://www.ibps.in/',
     title: 'IBPS PO photo, signature, thumb and declaration size (2026)',
-    description: 'IBPS PO 2026 upload sizes: photo 20–50 KB at 200 × 230 px, signature 10–20 KB at 140 × 60 px, left thumb 20–50 KB, handwritten declaration 50–100 KB at 800 × 400 px. Fix each file here, free.',
+    description: 'IBPS PO 2026 upload sizes: photo 20–50 KB (200 × 230 px), signature 10–20 KB (140 × 60 px), thumb 20–50 KB, declaration 50–100 KB. Fix them free.',
     intro: 'IBPS uses the same four uploads for PO, Clerk and RRB forms. Fix each one below to the exact KB and pixels; your files stay on your device.',
     docs: bankDocs,
     notes: [
@@ -26,7 +26,7 @@ export const EXAMS = [
   {
     slug: 'sbi-po', name: 'SBI PO', edition: '2026', checked: '2026-11-10', official: 'https://sbi.co.in/web/careers',
     title: 'SBI PO photo, signature, thumb and declaration size (2026)',
-    description: 'SBI PO 2026 uploads: photo 20–50 KB at 200 × 230 px, signature 10–20 KB at 140 × 60 px, left thumb 20–50 KB at 240 × 240 px, declaration 50–100 KB at 800 × 400 px, plus a live photo. Fix each file here, free.',
+    description: 'SBI PO 2026 uploads: photo 20–50 KB, signature 10–20 KB, left thumb 20–50 KB, declaration 50–100 KB, plus a live photo. Fix each file here, free.',
     intro: 'SBI asks for four uploads and also takes a live photo during registration. Fix each upload below to the exact KB and pixels.',
     docs: bankDocs,
     notes: [
@@ -38,7 +38,7 @@ export const EXAMS = [
   {
     slug: 'neet-ug', name: 'NEET UG', edition: '2026', checked: '2026-11-10', official: 'https://neet.nta.nic.in/',
     title: 'NEET UG photo and signature size (2026): KB, format, rules',
-    description: 'NEET UG 2026 uploads: passport photo JPG 10–200 KB on a white background with 80% face, signature JPG (sources differ: 4–30 KB or 10–100 KB), left thumb impression. Fix each file here, free.',
+    description: 'NEET UG 2026 uploads: photo JPG 10–200 KB on white with 80% face, signature JPG (sources differ), left thumb impression. Fix each file here, free.',
     intro: 'NTA checks NEET photos closely: white background, face and both ears clearly visible. Fix each upload below; your files stay on your device.',
     docs: [
       { id: 'photo', name: 'Passport-size photograph', spec: 'JPG, 10–200 KB, colour or black-and-white, plain white background, face about 80% of the photo including ears, taken this year. No caps, no editing.', rule: { types: JPG, sizeKB: { min: 10, max: 200 }, kind: 'photo', look: { background: 'white', face: 0.8 } } },
@@ -67,7 +67,7 @@ export const EXAMS = [
   {
     slug: 'upsc-cse', name: 'UPSC Civil Services', edition: '2026', checked: '2026-11-10', official: 'https://upsconline.nic.in/',
     title: 'UPSC photo and triple signature size (Civil Services 2026)',
-    description: 'UPSC CSE 2026 uploads: photo JPG 20–200 KB on white background, triple signature JPG 20–100 KB (350–500 px), plus a live photo that must match. Fix each file here, free.',
+    description: 'UPSC CSE 2026 uploads: photo JPG 20–200 KB on white, triple signature JPG 20–100 KB (350–500 px), plus a matching live photo. Fix each file free.',
     intro: 'UPSC now takes a live photo that must match your uploaded photo, and asks for one image with your signature three times. Fix each upload below.',
     docs: [
       { id: 'photo', name: 'Photograph', spec: 'JPG, 20–200 KB, recent colour photo, plain white background, face about 75% of the photo, both ears visible, no dark glasses or uniform.', rule: { types: JPG, sizeKB: { min: 20, max: 200 }, kind: 'photo', look: { background: 'white', face: 0.75 } } },
@@ -82,7 +82,7 @@ export const EXAMS = [
   {
     slug: 'ssc-cgl', name: 'SSC CGL / CHSL', edition: '2026', checked: '2026-11-10', official: 'https://ssc.gov.in/',
     title: 'SSC CGL and CHSL signature size and live photo rules (2026)',
-    description: 'SSC 2026 forms take the photo live with your webcam or phone; the signature is uploaded as JPG, 10–20 KB, about 140 × 60 px (4 × 2 cm). Fix your signature here, free.',
+    description: 'SSC 2026 forms take your photo live by webcam or phone; the signature is a JPG of 10–20 KB, about 140 × 60 px (4 × 2 cm). Fix it here, free.',
     intro: 'SSC no longer accepts an uploaded photo: it is captured live in the application. The signature is still uploaded, and that is where most forms get stuck.',
     docs: [
       { id: 'sign', name: 'Signature', spec: 'JPG, 10–20 KB, about 140 × 60 pixels (some guides say 4 × 2 cm), black ink on white paper, not in capitals.', rule: { types: JPG, sizeKB: { min: 10, max: 20 }, pixels: { width: 140, height: 60, mode: 'exact' }, kind: 'signature' } },

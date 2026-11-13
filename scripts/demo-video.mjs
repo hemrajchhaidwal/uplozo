@@ -192,6 +192,8 @@ const mix = voiceAt.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${voiceAt.l
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, ...inputs, '-filter_complex', delays + ';' + mix,
   '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out]);
 writeFileSync(join(VOICE_DIR, 'timing.json'), JSON.stringify(voiceAt.map((v) => ({ ...v, at: +v.at.toFixed(2), text: VOICE[v.key] })), null, 1));
+// The page's silent preview plays a copy without the voice track (about half the bytes); "Play with sound" loads the full one.
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-an', '-c:v', 'copy', '-movflags', '+faststart', join(OUT, 'uplozo-demo-silent.mp4')]);
 // Poster: the photo scene's "Done!" moment.
 const posterAt = (voiceAt.find((v) => v.key === 'p4')?.at ?? 13) + 1;
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(posterAt), '-i', out, '-frames:v', '1', '-q:v', '2', join(OUT, 'uplozo-demo.jpg')]);
