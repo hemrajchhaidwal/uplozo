@@ -284,6 +284,14 @@ DMs, likes and follows are never automated (Instagram's terms). Monthly, with th
 `scripts/seo/swipe-youtube.mjs` ranks public Shorts on our topics by how far each beat its own channel
 (`/ig-viral`'s outlier method) into `social/swipe.md` on the `seo-data` branch, which the hooks are written from.
 
+**SEO toolkit (claude-seo, MIT, github.com/AgriciDaniel/claude-seo v2.6.0):** installed in `.claude/skills/seo*` (33 skills)
+and `.claude/agents/seo-*` (20 agents). The Monday run checks its pages with `page_checks.py` and fixes long titles,
+descriptions and structured data; the monthly run does a full `/seo audit` and adds it to the **SEO month** issue. Its
+Python environment is made by `.claude/skills/seo/scripts/claude-seo setup` (cached in Actions, ignored by git). The paid
+extensions (DataForSEO, Ahrefs, SE Ranking, Profound, Moz, Firecrawl, image generation) stay off until you add their keys.
+To use it yourself in Claude Code: `/plugin marketplace add AgriciDaniel/claude-seo` then `/plugin install claude-seo`, or
+open this repo and type `/seo audit https://uplozo.globlly.com`.
+
 **Monthly, on the 1st about 9:47 India time** (`.github/workflows/seo-monthly.yml`): a new **SEO month** issue with
 clicks, top pages and searches, what rose and fell, the changes that went live, and a list of up to 10 places worth a
 mention or link, each with a drafted message. You send those yourself; nothing is posted for you. With the optional
