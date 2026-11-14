@@ -16,7 +16,6 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] SSC (ssc.gov.in): photo, signature
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
 - [ ] IBPS (ibpsonline.ibps.in): photo, signature, left thumb impression, handwritten declaration
-- [ ] NTA NEET UG (neet.nta.nic.in / exams.nta.ac.in): passport photo, postcard photo, signature, left thumb impression, category certificate
 - [ ] NTA JEE Main (jeemain.nta.ac.in): photo, signature, category certificate
 - [ ] NTA CUET (cuet.nta.nic.in): photo, signature
 - [ ] SBI careers (sbi.co.in/web/careers, ibpsonline.ibps.in/sbi*): photo, signature, thumb, declaration
@@ -40,8 +39,9 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
-(The run moves items here with the date and the source link.)
+- NTA NEET UG (2026-11-14): photo JPG 10–200 KB, signature JPG 10–100 KB, category certificate PDF 50–300 KB. Source: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf (Information Bulletin NEET (UG)-2026, linked from neet.nta.nic.in/document/information-bulletin-english/).
 
 ## Notes
 
-(What couldn't be confirmed, and why.)
+- NEET UG thumb impression: the bulletin contradicts itself (10–200 KB in the upload list, 50–300 KB in the later note), so it stays unverified. No pixel sizes are stated, so none added. The postcard photo is a printed photo, not an upload. The photo is also captured live at application time.
+- Entries use host exams.nta.ac.in, path /NEET-UG (the application portal); not tested against the live portal.
