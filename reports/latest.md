@@ -1,4 +1,4 @@
-# SEO report 2026-11-13
+# SEO report 2026-11-14
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
@@ -21,7 +21,7 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
-Sitemap re-submitted (pages changed since Google last read it).
+Sitemap: Google last read it 2026-11-13, no errors.
 Last 7 days: **0 clicks**, 0 times shown (week before: 0 clicks, 0 shown).
 
 **Top searches (30 days)**
@@ -42,9 +42,9 @@ _none yet_
 
 _none yet_
 
-**Not in Google yet**: 35 of 37 pages
+**Not in Google yet**: 16 of 37 pages
 
-- **URL is unknown to Google** (35): /, /try/, /tools/resize-photo-in-kb/, /hi/tools/resize-photo-in-kb/, /tools/signature-resize/, /hi/tools/signature-resize/, /tools/compress-pdf/, /hi/tools/compress-pdf/ and 27 more
+- **URL is unknown to Google** (16): /try/, /tools/compress-pdf/, /hi/tools/compress-pdf/, /tools/unlock-aadhaar-pdf/, /hi/tools/unlock-aadhaar-pdf/, /tools/merge-pdf/, /hi/tools/merge-pdf/, /tools/word-to-pdf/ and 8 more
 
 Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
@@ -53,7 +53,7 @@ Nothing new since the last check.
 Could not reach today: IBPS PO, SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
-Sent 37 changed page(s) to Bing, Yandex and other IndexNow engines.
+No changed pages to send.
 
 ## 5. This week, by hand
 - One YouTube Short or Instagram Reel answering a search above (Hindi or English).

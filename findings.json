@@ -1,5 +1,5 @@
 {
- "date": "2026-11-13",
+ "date": "2026-11-14",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -13,
+   "days": -14,
    "state": "open",
    "stale": false
   }
@@ -70,27 +70,7 @@
   "drops": [],
   "notIndexed": [
    {
-    "page": "/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/try/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/resize-photo-in-kb/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/resize-photo-in-kb/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/signature-resize/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/signature-resize/",
     "state": "URL is unknown to Google"
    },
    {
@@ -118,23 +98,11 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/tools/jpg-to-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/jpg-to-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/tools/word-to-pdf/",
     "state": "URL is unknown to Google"
    },
    {
     "page": "/hi/tools/word-to-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/",
     "state": "URL is unknown to Google"
    },
    {
@@ -146,39 +114,7 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/hi/exams/ibps-po/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/sbi-po/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/hi/exams/sbi-po/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/neet-ug/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/neet-ug/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/jee-main/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/jee-main/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/upsc-cse/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/upsc-cse/",
     "state": "URL is unknown to Google"
    },
    {
@@ -191,18 +127,6 @@
    },
    {
     "page": "/exams/ctet/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/ctet/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/",
     "state": "URL is unknown to Google"
    },
    {
