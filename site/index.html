@@ -18,12 +18,12 @@
 <link rel="alternate" hreflang="x-default" href="https://uplozo.globlly.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://uplozo.globlly.com/#org","name":"Globlly","url":"https://uplozo.globlly.com/","logo":"https://uplozo.globlly.com/icon.png","email":"uplozo@globlly.com","sameAs":["https://www.instagram.com/uplozo/","https://www.youtube.com/@Uplozo","https://www.facebook.com/uplozo","https://www.linkedin.com/company/uplozo"]},
-{"@type":"WebSite","@id":"https://uplozo.globlly.com/#site","name":"Uplozo","url":"https://uplozo.globlly.com/","inLanguage":["en","hi"],"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
+{"@type":"WebSite","@id":"https://uplozo.globlly.com/#site","name":"Uplozo","alternateName":["Uplozo by Globlly","uplozo.globlly.com"],"url":"https://uplozo.globlly.com/","inLanguage":["en","hi"],"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
 {"@type":"SoftwareApplication","name":"Uplozo for Chrome","applicationCategory":"BrowserApplication","operatingSystem":"Chrome (Windows, Mac, Linux, ChromeOS)","description":"Fixes any file to what an online form's upload field asks for: size in KB, pixels, format, pages, locked PDFs. Runs on your computer.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
 {"@type":"SoftwareApplication","name":"Uplozo for Android","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 7.0 and later","description":"Fixes photos, signatures and PDFs for online forms, from any form's file picker or in its built-in browser. Files stay on the phone.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://uplozo.globlly.com/#org"}},
 {"@type":"VideoObject","name":"Uplozo demo: a file fixed for an online form","description":"Choosing files on an online form: Uplozo fixes a photo's size in KB, a signature, a PDF and a locked e-Aadhaar to what each field asks for.","thumbnailUrl":"https://uplozo.globlly.com/media/uplozo-demo.jpg","contentUrl":"https://uplozo.globlly.com/media/uplozo-demo.mp4","uploadDate":"2026-11-09","inLanguage":"en"}
 ]}</script>
-<link rel="icon" href="icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta property="og:site_name" content="Uplozo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -252,6 +252,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: cent
 footer .grow { margin-right: auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 footer a { color: var(--ink-2); text-decoration: none; }
 footer a:hover { color: var(--teal); }
+footer .social { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+footer .social span { font-weight: 600; color: var(--ink-2); margin-right: 4px; }
+footer .social a { border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 14px; }
+footer .social a:hover { border-color: currentColor; }
 .copy { font: 600 12.5px/1 var(--sans); border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 8px; padding: 6px 9px; cursor: pointer; margin-left: 6px; }
 
 
@@ -463,6 +467,7 @@ main > section:not(.hero):not(.strip) { content-visibility: auto; contain-intrin
     <a href="/about/">About</a>
     <a href="privacy/">Privacy policy</a>
     <a href="mailto:uplozo@globlly.com">uplozo@globlly.com</a>
+    <nav class="social" aria-label="Uplozo on social media"><span>Follow Uplozo</span><a href="https://www.instagram.com/uplozo/" rel="me noopener" target="_blank">Instagram</a><a href="https://www.youtube.com/@Uplozo" rel="me noopener" target="_blank">YouTube</a><a href="https://www.facebook.com/uplozo" rel="me noopener" target="_blank">Facebook</a><a href="https://www.linkedin.com/company/uplozo" rel="me noopener" target="_blank">LinkedIn</a></nav>
   </div>
 </footer>
 

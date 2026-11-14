@@ -11,16 +11,23 @@ jobs:
     if: github.event.label.name == 'live-test-passed' && contains(github.event.issue.labels.*.name, 'live-test-pending') && github.event.issue.state == 'open'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions: { actions: write, issues: write }
+    permissions: { actions: write, issues: write, contents: read }
     env:
       GH_TOKEN: ${{ github.token }}
       TITLE: ${{ github.event.issue.title }}
       N: ${{ github.event.issue.number }}
       WHO: ${{ github.actor }}
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github, sparse-checkout-cone-mode: false }
       - name: Start Publish for this version
         run: |
           TAG=$(printf '%s' "$TITLE" | grep -o 'v[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)
           [ -n "$TAG" ] || { echo "::error::No version in the issue title."; exit 1; }
+          # While .github/store-paused exists nothing goes to the Chrome Web Store (a version is in Google's review).
+          if [ -f .github/store-paused ]; then
+            gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "Live test passed for $TAG, but Chrome Web Store updates are paused (.github/store-paused), so it was not published. To publish later: delete that file, then run Publish for the newest release."
+            echo "::notice::Store updates are paused; $TAG not published."; exit 0
+          fi
           gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" -f tag="$TAG" -f live_test="PASS in the owner's Chrome ($(date -u +%F), labeled by $WHO)"
           gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "Live test passed: Publish started for $TAG ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/publish.yml)."

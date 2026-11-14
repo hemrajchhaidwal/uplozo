@@ -1,0 +1,4 @@
+Chrome Web Store updates are paused while a version is in Google's review (paused 14 Nov 2026).
+While this file exists, the Publish workflow uploads nothing and "Live test passed" does not start it.
+Releases, CI and the live Chrome tests carry on as usual.
+To resume: delete this file and push, then run Actions > Publish for the newest release.

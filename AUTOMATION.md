@@ -188,6 +188,10 @@ For them to see the live numbers, add the repository secret `ADMIN_TOKEN` (the s
 
 The Maintainer and SEO workflows use the `CLAUDE_CODE_OAUTH_TOKEN` secret (renew it with `claude setup-token` if a run fails in 2 seconds) and `AUTOMATION_PAT` (so their pull requests run CI).
 
+## Pausing Chrome Web Store updates
+
+While the file `.github/store-paused` exists, nothing is uploaded to the Chrome Web Store: the **Publish** workflow skips the upload (unless you run it by hand with *ignore pause* ticked) and **Live test passed** comments on the release issue instead of starting Publish. Releases, CI and the live Chrome tests carry on, so the newest version is ready when you resume. Use it while Google is reviewing a version, because a new upload would replace that submission. To resume, delete the file and push, then run Actions → Publish for the newest release.
+
 ## Live test in your Chrome before publishing
 
 Every new version must pass a live test in your own Chrome before it is published.

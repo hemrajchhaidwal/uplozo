@@ -7,11 +7,32 @@ on:
     inputs:
       tag: { description: "Release tag, e.g. v0.6.1", required: true }
       live_test: { description: "Live test result (for the record)", required: false, default: "manual" }
+      ignore_pause: { description: "Upload even though store updates are paused (.github/store-paused)", type: boolean, default: false }
 concurrency:
   group: publish
   cancel-in-progress: false
 jobs:
+  # Store updates are paused while the file .github/store-paused exists (for example while Google reviews a version:
+  # a new upload would replace that submission). Releases and live tests carry on; nothing goes to the store.
+  # Delete the file to resume, then run Publish for the newest release.
+  paused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: { contents: read }
+    outputs:
+      paused: ${{ steps.p.outputs.paused }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github, sparse-checkout-cone-mode: false }
+      - id: p
+        run: |
+          if [ -f .github/store-paused ] && [ "${{ inputs.ignore_pause }}" != "true" ]; then
+            echo "paused=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Store updates are paused (.github/store-paused): ${{ inputs.tag }} was not uploaded. Delete that file to resume, then run Publish for the newest release."
+          else echo "paused=false" >> "$GITHUB_OUTPUT"; fi
   publish:
+    needs: paused
+    if: needs.paused.outputs.paused != 'true'
     runs-on: ubuntu-24.04  # pinned: a new runner image must not change test results without a code change
     timeout-minutes: 15
     permissions: { contents: write, issues: write, actions: write }
