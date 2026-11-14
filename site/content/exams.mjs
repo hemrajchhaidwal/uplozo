@@ -12,7 +12,7 @@ const bankDocs = [
 
 export const EXAMS = [
   {
-    slug: 'ibps-po', name: 'IBPS PO', edition: '2026', checked: '2026-11-10', official: 'https://www.ibps.in/',
+    slug: 'ibps-po', name: 'IBPS PO', edition: '2026', published: '2026-11-10', checked: '2026-11-10', official: 'https://www.ibps.in/',
     title: 'IBPS PO photo, signature, thumb and declaration size (2026)',
     description: 'IBPS PO 2026 upload sizes: photo 20–50 KB (200 × 230 px), signature 10–20 KB (140 × 60 px), thumb 20–50 KB, declaration 50–100 KB. Fix them free.',
     intro: 'IBPS uses the same four uploads for PO, Clerk and RRB forms. Fix each one below to the exact KB and pixels; your files stay on your device.',
@@ -24,7 +24,7 @@ export const EXAMS = [
     ],
   },
   {
-    slug: 'sbi-po', name: 'SBI PO', edition: '2026', checked: '2026-11-10', official: 'https://sbi.co.in/web/careers',
+    slug: 'sbi-po', name: 'SBI PO', edition: '2026', published: '2026-11-10', checked: '2026-11-10', official: 'https://sbi.co.in/web/careers',
     title: 'SBI PO photo, signature, thumb and declaration size (2026)',
     description: 'SBI PO 2026 uploads: photo 20–50 KB, signature 10–20 KB, left thumb 20–50 KB, declaration 50–100 KB, plus a live photo. Fix each file here, free.',
     intro: 'SBI asks for four uploads and also takes a live photo during registration. Fix each upload below to the exact KB and pixels.',
@@ -36,7 +36,7 @@ export const EXAMS = [
     ],
   },
   {
-    slug: 'neet-ug', name: 'NEET UG', edition: '2026', checked: '2026-11-10', official: 'https://neet.nta.nic.in/',
+    slug: 'neet-ug', name: 'NEET UG', edition: '2026', published: '2026-11-10', checked: '2026-11-10', official: 'https://neet.nta.nic.in/',
     title: 'NEET UG photo and signature size (2026): KB, format, rules',
     description: 'NEET UG 2026 uploads: photo JPG 10–200 KB on white with 80% face, signature JPG (sources differ), left thumb impression. Fix each file here, free.',
     intro: 'NTA checks NEET photos closely: white background, face and both ears clearly visible. Fix each upload below; your files stay on your device.',
@@ -52,7 +52,7 @@ export const EXAMS = [
     ],
   },
   {
-    slug: 'jee-main', name: 'JEE Main', edition: '2027 Session 1', checked: '2026-11-10', official: 'https://jeemain.nta.nic.in/',
+    slug: 'jee-main', name: 'JEE Main', edition: '2027 Session 1', published: '2026-11-10', checked: '2026-11-10', official: 'https://jeemain.nta.nic.in/',
     title: 'JEE Main photo, signature and Class 10 PDF size (2027)',
     description: 'JEE Main 2027 uploads: photo JPG 10–200 KB, signature JPG 10–100 KB, Class 10 certificate PDF 50–300 KB, plus a live photo. Fix each file here, free.',
     intro: 'NTA takes a live photo during the JEE Main form and also asks for these uploads. Fix each one below to the size the form takes.',
@@ -65,7 +65,7 @@ export const EXAMS = [
     notes: ['A live photo is mandatory: taken with your webcam, or by scanning a QR code with your phone.'],
   },
   {
-    slug: 'upsc-cse', name: 'UPSC Civil Services', edition: '2026', checked: '2026-11-10', official: 'https://upsconline.nic.in/',
+    slug: 'upsc-cse', name: 'UPSC Civil Services', edition: '2026', published: '2026-11-10', checked: '2026-11-10', official: 'https://upsconline.nic.in/',
     title: 'UPSC photo and triple signature size (Civil Services 2026)',
     description: 'UPSC CSE 2026 uploads: photo JPG 20–200 KB on white, triple signature JPG 20–100 KB (350–500 px), plus a matching live photo. Fix each file free.',
     intro: 'UPSC now takes a live photo that must match your uploaded photo, and asks for one image with your signature three times. Fix each upload below.',
@@ -80,7 +80,7 @@ export const EXAMS = [
     ],
   },
   {
-    slug: 'ssc-cgl', name: 'SSC CGL / CHSL', edition: '2026', checked: '2026-11-10', official: 'https://ssc.gov.in/',
+    slug: 'ssc-cgl', name: 'SSC CGL / CHSL', edition: '2026', published: '2026-11-10', checked: '2026-11-10', official: 'https://ssc.gov.in/',
     title: 'SSC CGL and CHSL signature size and live photo rules (2026)',
     description: 'SSC 2026 forms take your photo live by webcam or phone; the signature is a JPG of 10–20 KB, about 140 × 60 px (4 × 2 cm). Fix it here, free.',
     intro: 'SSC no longer accepts an uploaded photo: it is captured live in the application. The signature is still uploaded, and that is where most forms get stuck.',
@@ -94,7 +94,7 @@ export const EXAMS = [
     ],
   },
   {
-    slug: 'ctet', name: 'CTET', edition: '2026', checked: '2026-11-13', official: 'https://ctet.nic.in/',
+    slug: 'ctet', name: 'CTET', edition: '2026', published: '2026-11-13', checked: '2026-11-13', official: 'https://ctet.nic.in/',
     title: 'CTET photo and signature size: 10–100 KB and 3–30 KB (2026)',
     description: 'CTET 2026 uploads from the CBSE bulletin: photo JPG 10–100 KB at 3.5 × 4.5 cm, signature JPG 3–30 KB at 3.5 × 1.5 cm. Fix both here, free.',
     intro: 'CBSE asks for just two uploads in the CTET form, and the photo is matched with you at the exam centre. Fix both below to the sizes in the bulletin.',

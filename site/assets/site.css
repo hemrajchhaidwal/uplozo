@@ -228,3 +228,6 @@ footer .social { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: 
 footer .social span { font-weight: 600; color: var(--ink-2); margin-right: 4px; }
 footer .social a { border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 14px; }
 footer .social a:hover { border-color: currentColor; }
+
+/* exam guides: the limits in one line, above the introduction */
+.answer { font-weight: 600; margin: 0 0 10px; }
