@@ -15,6 +15,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 - [ ] SSC (ssc.gov.in): photo, signature
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
+  - 2026-11-15, not confirmed: the official upsconline.gov.in OTRP FAQ says JPG, 20-300 KB, 350x350 to 1000x1000 px, but search snippets of the 2026 notices (CAPF, IES/ISS) say photo 20-200 KB and signature 20-100 KB. The CAPF notice text has no KB numbers, the IES/ISS and ESE notice PDFs returned HTTP 504, and the instruction PDF returned 404. Needs one readable current notice to settle.
 - [ ] IBPS (ibpsonline.ibps.in): photo, signature, left thumb impression, handwritten declaration
 - [ ] NTA NEET UG (neet.nta.nic.in / exams.nta.ac.in): passport photo, postcard photo, signature, left thumb impression, category certificate
 - [ ] NTA JEE Main (jeemain.nta.ac.in): photo, signature, category certificate
@@ -44,4 +45,5 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Notes
 
+- 2026-11-15: SSC, IBPS and NEET UG are already done in open PRs #20, #21 and #22 (not merged yet, so they still show unchecked here). UPSC and JEE Main were tried and blocked (see the lines above); no rule added today.
 (What couldn't be confirmed, and why.)
