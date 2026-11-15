@@ -23,7 +23,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # uplozo.globlly.com when the API runs on api.uplozo.globlly.com; empty = the free workers.dev address.
       SITE_DOMAIN: ${{ vars.SITE_DOMAIN || (vars.API_DOMAIN && 'uplozo.globlly.com') || '' }}
-      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+      # The store item ID: a repo variable, or else the CWS_EXTENSION_ID secret the Publish workflow uses.
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID || secrets.CWS_EXTENSION_ID }}
       WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +76,7 @@ jobs:
         run: |
           if [ -n "$SITE_DOMAIN" ]; then sed -i "s#^routes = .*#routes = [{ pattern = \"$SITE_DOMAIN\", custom_domain = true }]#" wrangler.toml
           else sed -i '/^routes = /d' wrangler.toml; fi
+          CWS_EXTENSION_ID=$(printf '%s' "$CWS_EXTENSION_ID" | tr -d '[:space:]')
           if [ -n "$CWS_EXTENSION_ID" ]; then
             echo "$CWS_EXTENSION_ID" | grep -Eq '^[a-p]{32}$' || { echo "::error::CWS_EXTENSION_ID should be the 32-letter ID from the store listing."; exit 1; }
             sed -i "s#__CWS_URL__#https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID#" ../dist-site/app.js
