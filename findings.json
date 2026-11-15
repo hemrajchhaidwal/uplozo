@@ -1,5 +1,5 @@
 {
- "date": "2026-11-14",
+ "date": "2026-11-15",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -14,
+   "days": -15,
    "state": "open",
    "stale": false
   }
@@ -26,25 +26,25 @@
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.033",
+    "cls": "0.045",
     "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 84,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
+    "lcp": "2.6 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
-    "performance": 100,
+    "performance": 97,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.003",
+    "lcp": "1.5 s",
+    "cls": "0",
     "tbt": "0 ms"
    }
   ],
@@ -78,19 +78,7 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/hi/tools/compress-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/tools/unlock-aadhaar-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/unlock-aadhaar-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/merge-pdf/",
     "state": "URL is unknown to Google"
    },
    {
@@ -102,19 +90,7 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/hi/tools/word-to-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/exams/ibps-po/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/exams/sbi-po/",
     "state": "URL is unknown to Google"
    },
    {
@@ -122,15 +98,7 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/hi/exams/ssc-cgl/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/exams/ctet/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/",
     "state": "URL is unknown to Google"
    }
   ],
