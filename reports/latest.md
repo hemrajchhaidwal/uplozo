@@ -1,4 +1,6 @@
-# SEO report 2026-11-15
+# SEO report 2026-11-16
+
+> **Needs attention:** New links on official exam sites: SBI PO. Check the limits on their guides.
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
@@ -15,13 +17,13 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
-| / | 100 | 100 | 100 | 0.8 s | 0.045 | not enough visits yet |
-| /tools/resize-photo-in-kb/ | 84 | 100 | 100 | 2.6 s | 0.252 | not enough visits yet |
-| /exams/ibps-po/ | 97 | 100 | 100 | 1.5 s | 0 | not enough visits yet |
+| / | 97 | 100 | 100 | 1.5 s | 0.107 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 87 | 100 | 100 | 2.6 s | 0.202 | not enough visits yet |
+| /exams/ibps-po/ | 100 | 100 | 100 | 0.8 s | 0.002 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
-Sitemap re-submitted (pages changed since Google last read it).
+Sitemap: Google last read it 2026-11-15, no errors.
 Last 7 days: **0 clicks**, 0 times shown (week before: 0 clicks, 0 shown).
 
 **Top searches (30 days)**
@@ -49,11 +51,14 @@ _none yet_
 Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
 ## 3. Official exam notices
-Nothing new since the last check.
-Could not reach today: SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
+**New on the official sites** (check whether upload limits changed, then update `site/content/exams.mjs`):
+
+- SBI PO: [RECRUITMENT RESULTS](https://sbi.bank.in/en/web/careers/recruitment-results)
+- SBI PO: [RECRUITMENT ARCHIVE](https://sbi.bank.in/en/web/careers/recruitment-results-archive)
+Could not reach today: NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
-Sent 37 changed page(s) to Bing, Yandex and other IndexNow engines.
+No changed pages to send.
 
 ## 5. This week, by hand
 - One YouTube Short or Instagram Reel answering a search above (Hindi or English).

@@ -1,5 +1,5 @@
 {
- "date": "2026-11-15",
+ "date": "2026-11-16",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -15,
+   "days": -16,
    "state": "open",
    "stale": false
   }
@@ -22,29 +22,29 @@
   "psi": [
    {
     "page": "/",
-    "performance": 100,
-    "seo": 100,
-    "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.045",
-    "tbt": "0 ms"
-   },
-   {
-    "page": "/tools/resize-photo-in-kb/",
-    "performance": 84,
-    "seo": 100,
-    "accessibility": 100,
-    "lcp": "2.6 s",
-    "cls": "0.252",
-    "tbt": "0 ms"
-   },
-   {
-    "page": "/exams/ibps-po/",
     "performance": 97,
     "seo": 100,
     "accessibility": 100,
     "lcp": "1.5 s",
-    "cls": "0",
+    "cls": "0.107",
+    "tbt": "0 ms"
+   },
+   {
+    "page": "/tools/resize-photo-in-kb/",
+    "performance": 87,
+    "seo": 100,
+    "accessibility": 100,
+    "lcp": "2.6 s",
+    "cls": "0.202",
+    "tbt": "0 ms"
+   },
+   {
+    "page": "/exams/ibps-po/",
+    "performance": 100,
+    "seo": 100,
+    "accessibility": 100,
+    "lcp": "0.8 s",
+    "cls": "0.002",
     "tbt": "0 ms"
    }
   ],
@@ -108,8 +108,23 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "SBI PO",
+   "slug": "sbi-po",
+   "href": "https://sbi.bank.in/en/web/careers/recruitment-results",
+   "text": "RECRUITMENT RESULTS"
+  },
+  {
+   "exam": "SBI PO",
+   "slug": "sbi-po",
+   "href": "https://sbi.bank.in/en/web/careers/recruitment-results-archive",
+   "text": "RECRUITMENT ARCHIVE"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: SBI PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",

@@ -1,7 +1,9 @@
 {
  "sbi-po|https://sbi.co.in/web/careers": [
   "https://sbi.bank.in/web/careers/recruitment-results",
-  "https://sbi.bank.in/web/careers/recruitment-results-archive"
+  "https://sbi.bank.in/web/careers/recruitment-results-archive",
+  "https://sbi.bank.in/en/web/careers/recruitment-results",
+  "https://sbi.bank.in/en/web/careers/recruitment-results-archive"
  ],
  "upsc-cse|https://upsconline.nic.in/": [],
  "ssc-cgl|https://ssc.gov.in/": [],
@@ -30,9 +32,6 @@
   "https://ibpsreg.ibps.in/jkbvpocto26/",
   "https://ibpsreg.ibps.in/sbirscooct26/",
   "https://ibpsreg.ibps.in/sbiameoct26/",
-  "https://ibpsreg.ibps.in/rsblrsep26/",
-  "https://ibpsreg.ibps.in/cwcaug26/",
-  "https://ibpsreg.ibps.in/nitrjul26/",
   "https://www.ibps.in/index.php/home",
   "https://www.ibps.in/index.php/regional-rural-bank"
  ]
