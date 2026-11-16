@@ -27,3 +27,5 @@ No type back to back; JEE Main guide twice (the limit); last 14 days of social/l
 
 ## Engagement
 Answer one real question in a JEE Main Telegram group or on Quora with the guide link (by hand).
+
+Re-run 2026-11-16: plan and log kept as written (no audit data yet, still no search data: 0 clicks, 0 shown). Scripts (shorts.json), carousel.json and stories.json rebuilt; all four hooks score 80+, captions linted. JEE Main season still unconfirmed on the official site (jeemain.nta.nic.in did not answer our server), so no figure beyond what the guide already holds is used.
