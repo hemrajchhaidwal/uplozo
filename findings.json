@@ -1,5 +1,5 @@
 {
- "date": "2026-11-16",
+ "date": "2026-11-17",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -16,
+   "days": -17,
    "state": "open",
    "stale": false
   }
@@ -22,30 +22,15 @@
   "psi": [
    {
     "page": "/",
-    "performance": 97,
-    "seo": 100,
-    "accessibility": 100,
-    "lcp": "1.5 s",
-    "cls": "0.107",
-    "tbt": "0 ms"
+    "error": "HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make "
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
-    "seo": 100,
-    "accessibility": 100,
-    "lcp": "2.6 s",
-    "cls": "0.202",
-    "tbt": "0 ms"
+    "error": "HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make "
    },
    {
     "page": "/exams/ibps-po/",
-    "performance": 100,
-    "seo": 100,
-    "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.002",
-    "tbt": "0 ms"
+    "error": "HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make "
    }
   ],
   "brokenLinks": [],
@@ -56,74 +41,45 @@
  "gsc": {
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
-   "clicks": 0,
-   "impressions": 0
+   "clicks": 1,
+   "impressions": 14
   },
   "weekBefore": {
    "clicks": 0,
    "impressions": 0
   },
-  "topQueries": [],
+  "topQueries": [
+   {
+    "query": "jee main photo size",
+    "clicks": 0,
+    "impressions": 2
+   },
+   {
+    "query": "jee main logo",
+    "clicks": 0,
+    "impressions": 1
+   },
+   {
+    "query": "jee main photo with name and date",
+    "clicks": 0,
+    "impressions": 1
+   }
+  ],
   "striking": [],
   "lowCtr": [],
   "gaps": [],
   "drops": [],
-  "notIndexed": [
-   {
-    "page": "/try/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/compress-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/unlock-aadhaar-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/merge-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/tools/word-to-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/ibps-po/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/ssc-cgl/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/ctet/",
-    "state": "URL is unknown to Google"
-   }
-  ],
+  "notIndexed": [],
   "images": {
    "clicks": 0,
    "impressions": 0,
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "SBI PO",
-   "slug": "sbi-po",
-   "href": "https://sbi.bank.in/en/web/careers/recruitment-results",
-   "text": "RECRUITMENT RESULTS"
-  },
-  {
-   "exam": "SBI PO",
-   "slug": "sbi-po",
-   "href": "https://sbi.bank.in/en/web/careers/recruitment-results-archive",
-   "text": "RECRUITMENT ARCHIVE"
-  }
- ],
+ "notices": [],
  "alerts": [
-  "New links on official exam sites: SBI PO. Check the limits on their guides."
+  "The sitemap could not be read (fetch failed).",
+  "robots.txt is missing or does not point to the sitemap."
  ],
  "pages": {
   "tools": [
