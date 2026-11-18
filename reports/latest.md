@@ -1,6 +1,6 @@
-# SEO report 2026-11-17
+# SEO report 2026-11-18
 
-> **Needs attention:** The sitemap could not be read (fetch failed). · robots.txt is missing or does not point to the sitemap.
+> **Needs attention:** New links on official exam sites: IBPS PO. Check the limits on their guides.
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
@@ -8,28 +8,31 @@
   - Share the [guide](https://uplozo.globlly.com/exams/jee-main/) where applicants ask (Telegram groups, Quora), and post a Short: "JEE Main (Session 1) photo and signature size".
 
 ## 1. Site health
-0 pages in the sitemap checked: all fine.
-Images: 0 photos, screenshots and share images checked, all load and have alt text.
-Links: 0 other internal and 0 outside links checked, all fine.
+37 pages in the sitemap checked: all fine.
+Images: 47 photos, screenshots and share images checked, all load and have alt text.
+Links: 0 other internal and 25 outside links checked, all fine.
+Did not answer GitHub’s servers today (often normal for government sites): www.linkedin.com, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
-| / | HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make  | | | | | |
-| /tools/resize-photo-in-kb/ | HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make  | | | | | |
-| /exams/ibps-po/ | HTTP 400: Lighthouse returned error: FAILED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page you requested. Make  | | | | | |
+| / | 97 | 100 | 100 | 0.8 s | 0.107 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 99 | 100 | 100 | 0.8 s | 0.065 | not enough visits yet |
+| /exams/ibps-po/ | 97 | 100 | 100 | 1.6 s | 0 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
 Sitemap: Google last read it 2026-11-15, no errors.
-Last 7 days: **1 clicks**, 14 times shown (week before: 0 clicks, 0 shown).
+Last 7 days: **1 clicks**, 23 times shown (week before: 0 clicks, 0 shown).
 
 **Top searches (30 days)**
 
 | Search | Shown | Clicks |
 |---|---|---|
-| `jee main photo size` | 2 | 0 |
+| `jee main photo and signature size` | 3 | 0 |
+| `jee main photo size` | 3 | 0 |
+| `neet photo size` | 2 | 0 |
 | `jee main logo` | 1 | 0 |
 | `jee main photo with name and date` | 1 | 0 |
 
@@ -47,11 +50,18 @@ _none yet_
 
 _none yet_
 
-**Not in Google yet**: every page is indexed.
+**Not in Google yet**: 6 of 37 pages
+
+- **URL is unknown to Google** (6): /try/, /tools/compress-pdf/, /tools/unlock-aadhaar-pdf/, /hi/tools/merge-pdf/, /exams/ibps-po/, /exams/ctet/
+
+Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
 ## 3. Official exam notices
-Nothing new since the last check.
-Could not reach today: IBPS PO, SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
+**New on the official sites** (check whether upload limits changed, then update `site/content/exams.mjs`):
+
+- IBPS PO: [CRP-PO/MTs-XV](https://www.ibps.in/index.php/management-trainees-xv/)
+- IBPS PO: [CRP-SPL-XV](https://www.ibps.in/index.php/specialist-officers-xv/)
+Could not reach today: SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
 No changed pages to send.
