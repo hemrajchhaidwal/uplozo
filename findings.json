@@ -1,5 +1,5 @@
 {
- "date": "2026-11-18",
+ "date": "2026-11-19",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,8 +12,23 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -18,
+   "days": -19,
    "state": "open",
+   "stale": false
+  },
+  {
+   "id": "cuet-ug",
+   "name": "CUET UG",
+   "guide": null,
+   "hasGuide": false,
+   "checked": null,
+   "official": "https://cuet.nta.nic.in/",
+   "from": "2027-01-03",
+   "to": "2027-01-30",
+   "confirmed": false,
+   "source": "",
+   "days": 45,
+   "state": "soon",
    "stale": false
   }
  ],
@@ -31,20 +46,20 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 84,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
+    "lcp": "2.6 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
-    "performance": 97,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "1.6 s",
-    "cls": "0",
+    "lcp": "0.8 s",
+    "cls": "0.002",
     "tbt": "0 ms"
    }
   ],
@@ -57,13 +72,18 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 1,
-   "impressions": 23
+   "impressions": 26
   },
   "weekBefore": {
    "clicks": 0,
    "impressions": 0
   },
   "topQueries": [
+   {
+    "query": "neet photo size",
+    "clicks": 0,
+    "impressions": 4
+   },
    {
     "query": "jee main photo and signature size",
     "clicks": 0,
@@ -73,11 +93,6 @@
     "query": "jee main photo size",
     "clicks": 0,
     "impressions": 3
-   },
-   {
-    "query": "neet photo size",
-    "clicks": 0,
-    "impressions": 2
    },
    {
     "query": "jee main logo",
@@ -100,20 +115,12 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/tools/compress-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/tools/unlock-aadhaar-pdf/",
     "state": "URL is unknown to Google"
    },
    {
     "page": "/hi/tools/merge-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/exams/ibps-po/",
-    "state": "URL is unknown to Google"
+    "state": "Crawled - currently not indexed"
    },
    {
     "page": "/exams/ctet/",
@@ -126,23 +133,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/management-trainees-xv/",
-   "text": "CRP-PO/MTs-XV"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/specialist-officers-xv/",
-   "text": "CRP-SPL-XV"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
