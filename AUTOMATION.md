@@ -31,7 +31,7 @@ How problems find their own way to a fix, and the one-time setup (about an hour)
 | A bug (crash, broken file) hit by 2+ people | Issue labeled `auto-fix` → Claude Code writes a failing test, fixes it, all tests run → pull request | Review and merge (one click) |
 | A user's written report | Issue labeled `triage` → Claude Code fixes it, suggests a rule, or drafts a reply | Merge, add the rule, or send the reply |
 | A fixed bug comes back in a newer version | The issue reopens with `regression` and `auto-fix` | Same as a bug |
-| A release | Merging a version bump → tests → **pre-release** → live test in your Chrome (Claude in Chrome) → publish only if it passes | Keep your Mac on with Chrome and Claude open around 4:15 PM or 11:15 PM; Chrome still reviews each update |
+| A release | Merging a version bump → tests → **pre-release** → live test in your Chrome (Claude in Chrome) → publish only if it passes | Keep your Mac on with Chrome and Claude open at one of 12:15, 4:15, 8:15 or 11:15 PM; Chrome still reviews each update |
 
 Code never ships without your merge. That's deliberate: one bad automatic change could break uploads for every user.
 
@@ -178,7 +178,7 @@ The **Maintainer** workflow (`.github/workflows/maintainer.yml`, Claude Code on 
 - **~2:37 PM India time:** keeps open work moving, adds one officially verified portal rule, fixes one open bug, runs a health check and a real-site spot check.
 - **~10:32 PM:** fixes up to two of the day's errors and writes the daily report.
 
-Claude only commits; the workflow re-runs every test itself, then pushes a `daily/...` branch and opens a pull request labeled `daily` (a draft if a test fails). It never merges: you do. It can also be started by hand: Actions → Maintainer → Run workflow (afternoon or night).
+Claude only commits; the workflow re-runs every test itself, then pushes a `daily/...` branch and opens a pull request labeled `daily` (a draft if a test fails). **When every test passes and nothing sensitive changed, the workflow merges it by itself** (you chose this on 21 Nov 2026 so work never piles up waiting for review). Pull requests that touch privacy, permissions, the manifest, dependencies or `.github/` still wait for you, labeled `needs-careful-review`. Each run also merges older `daily` pull requests whose checks are green. Merging only makes a pre-release: nothing reaches the Chrome Web Store until the live Chrome test passes. It can also be started by hand: Actions → Maintainer → Run workflow (afternoon or night).
 
 **Notifications:** each run posts its report on the **Maintainer reports** issue (by github-actions, so GitHub notifies you if you watch the repo or subscribe to that issue; turn on mobile notifications in the GitHub app to get them on your phone). The live test still sends phone notifications from your Claude account and stays quiet (one line) when your Mac is asleep.
 
@@ -203,7 +203,7 @@ Every new version must pass a live test in your own Chrome before it is publishe
 **How the gate works** (on PASS the task labels the release issue `live-test-passed` through the GitHub connector, and the **Live test passed** workflow starts Publish; enable the GitHub connector in the task's Connectors tab):
 1. Release creates a pre-release with `uplozo-dev.zip` and an issue labeled `live-test-pending`.
    It also redeploys the site, which puts that test build at a private address (`/live-test/<key in .github/live-test-key>/`, with `pending.json`; not linked, not indexed, never cached). The task on your Mac downloads it from there, so it needs no GitHub login.
-2. At ~4:15 PM and ~11:15 PM India time, the scheduled task on your Mac does four things:
+2. At ~12:15, ~4:15, ~8:15 and ~11:15 PM India time, the scheduled task on your Mac does four things:
    - Copies that version into `~/uplozo/dev-build`.
    - Reloads it through the DEV copy's test hook.
    - Checks the version.
@@ -215,7 +215,7 @@ Every new version must pass a live test in your own Chrome before it is publishe
 **Your everyday Chrome profile:** the live test runs where you already use Claude in Chrome.
 1. Open `chrome://extensions` and turn off (or remove) the regular **Uplozo**. Only one copy can be on, or both would fix each file.
 2. Turn on **Developer mode**, click **Load unpacked**, and choose `~/uplozo/dev-build`. Use **Uplozo DEV** as your Uplozo from now on: it's the same code as the release, with reports off.
-3. Leave Chrome running around 4:15 PM and 11:15 PM. The test opens its own tabs for a few minutes and closes only those.
+3. Leave Chrome running at one of those times (the first run that finds your Mac on does the test). The test opens its own tabs for a few minutes and closes only those.
 
 **What keeps this safe:**
 - **Test hooks work on one page only:** the W3Schools Try-it page. On every other site Uplozo DEV acts like the release, and sites can't tell it's a test copy.

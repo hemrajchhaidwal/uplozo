@@ -1,0 +1,1 @@
+- Built-in limits from official notices: SSC signature (JPEG 10–20 KB); IBPS photo 20–50 KB (200 × 230), signature 10–20 KB (140 × 60), left thumb 20–50 KB (240 × 240) and handwritten declaration 50–100 KB (800 × 400); NEET UG photo 10–200 KB, signature 10–100 KB and category certificate PDF 50–300 KB.

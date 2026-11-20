@@ -29,4 +29,7 @@
     <string name="br_saved">Download में सेव हुई: %1$s</string>
     <string name="br_save_failed">फ़ाइल सेव नहीं हो सकी।</string>
     <string name="no_camera">इस फ़ोन में फ़ोटो लेने वाला कैमरा ऐप नहीं मिला। कोई सेव की हुई फ़ोटो चुनें।</string>
+    <string name="tile_label">Uplozo</string>
+    <string name="tile_sub">फ़ॉर्म के लिए फ़ाइल ठीक करें</string>
+    <string name="br_tip_login">फ़ॉर्म लॉग इन माँगे तो यहाँ एक बार लॉग इन करें।</string>
 </resources>

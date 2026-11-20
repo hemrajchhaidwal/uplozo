@@ -71,6 +71,14 @@ the last one. Without it, APKs are debug-signed and you must uninstall before in
 16. Android 15 or 16 phone: the top bar and the bottom buttons stay clear of the status bar, the navigation bar and
     the keyboard, in light and dark mode (app screen and browser).
 
+17. **Quick settings button** (Android 7+): on the home screen, "Add Uplozo to quick settings" › Add (Android 13+ asks
+    once; older phones show the steps). In Chrome on /try, swipe down from the top and tap **Uplozo**: the file list
+    opens straight away. Fix a photo, tap **Back to the form**: Chrome is back, and on Choose file the fixed photo is
+    the first one. Checked on a OnePlus Nord CE 2 (Android 13): accepted, 46.5 KB, 200 × 230.
+18. **From Chrome's Share menu**: ⋮ › Share › (More) › **Open form in Uplozo** opens the same page in Uplozo's browser,
+    with a note to log in again there. On phones whose share sheet shows direct-share targets (Pixel, Samsung) it can
+    also appear in the top row; ColorOS lists it among the apps.
+
 ## Also in the app
 
 - **Recently fixed files** (home screen): up to 12, 30 days, app-private storage. From a form, "Use" hands one

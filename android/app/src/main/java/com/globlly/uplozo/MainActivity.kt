@@ -19,6 +19,11 @@ class MainActivity : UplozoActivity() {
         // Home-screen shortcuts (press and hold the icon): uplozo://preset/photo, /signature, /pdf.
         intent?.data?.takeIf { it.scheme == "uplozo" && it.host == "preset" }?.lastPathSegment
             ?.takeIf { it in setOf("photo", "sig", "pdf") }?.let { info.put("preset", it) }
+        // The quick settings tile (UplozoTile): fixing a file for a form that is open in Chrome or another browser.
+        if (intent?.dataString == FROM_TILE) info.put("tile", true)
+        info.put("canAddTile", Build.VERSION.SDK_INT >= 33)
         return info
     }
+
+    companion object { const val FROM_TILE = "uplozo://form" }
 }

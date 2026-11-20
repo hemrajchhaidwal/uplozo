@@ -294,7 +294,8 @@ class BrowserActivity : ComponentActivity() {
         bar.addView(menu, LinearLayout.LayoutParams(dp(48), dp(48)))
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; visibility = View.GONE }
         val tip = TextView(this).apply {
-            text = getString(R.string.br_tip); textSize = 13f; setPadding(dp(16), dp(8), dp(16), dp(8))
+            // Sent from Chrome's Share menu: the person's Chrome login doesn't come along, so say it once.
+            text = if (intent?.action == Intent.ACTION_SEND) getString(R.string.br_tip) + " " + getString(R.string.br_tip_login) else getString(R.string.br_tip); textSize = 13f; setPadding(dp(16), dp(8), dp(16), dp(8))
             setBackgroundColor(Color.parseColor("#E3F1EE")); setTextColor(Color.parseColor("#0B4F47"))
         }
         root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

@@ -13,10 +13,8 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Queue (top = next)
 
-- [ ] SSC (ssc.gov.in): photo, signature
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
-- [ ] IBPS (ibpsonline.ibps.in): photo, signature, left thumb impression, handwritten declaration
-- [ ] NTA NEET UG (neet.nta.nic.in / exams.nta.ac.in): passport photo, postcard photo, signature, left thumb impression, category certificate
+  - 2026-11-15, not confirmed: the official upsconline.gov.in OTRP FAQ says JPG, 20-300 KB, 350x350 to 1000x1000 px, but the 2026 notices (CAPF, IES/ISS) are reported as photo 20-200 KB and signature 20-100 KB. The CAPF notice text has no KB numbers, the IES/ISS and ESE notice PDFs returned HTTP 504, and the instruction PDF returned 404. Needs one readable current notice to settle.
 - [ ] NTA JEE Main (jeemain.nta.ac.in): photo, signature, category certificate
 - [ ] NTA CUET (cuet.nta.nic.in): photo, signature
 - [ ] SBI careers (sbi.co.in/web/careers, ibpsonline.ibps.in/sbi*): photo, signature, thumb, declaration
@@ -40,8 +38,12 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
-(The run moves items here with the date and the source link.)
+- 2026-11-11 SSC signature: JPEG 10–20 KB, about 6.0 × 2.0 cm (no resolution stated, so no pixels). Source: https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf
+- 2026-11-13 IBPS: photo, signature, left thumb impression, handwritten declaration. Source: https://www.ibps.in/wp-content/uploads/CRP-RRBs-XV-notification.pdf (dimensions are marked "preferred" in the notice).
+- 2026-11-14 NTA NEET UG: photo JPG 10–200 KB, signature JPG 10–100 KB, category certificate PDF 50–300 KB. Source: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf (Information Bulletin NEET (UG)-2026, linked from neet.nta.nic.in/document/information-bulletin-english/).
 
 ## Notes
 
-(What couldn't be confirmed, and why.)
+- SSC photo: the 2026 notice (para 9.4) says the photo is captured live by the application, not uploaded, so no photo rule was added. Older notices mention 20–50 KB, about 3.5 × 4.5 cm; not confirmed for current forms.
+- IBPS: the guidelines PDF on ibpsreg.ibps.in fails TLS verification from the runner; the figures were read from the ibps.in notice instead. The live webcam photo capture has no upload rule.
+- NEET UG thumb impression: the bulletin contradicts itself (10–200 KB in the upload list, 50–300 KB in a later note), so it stays unverified. No pixel sizes are stated. The postcard photo is a printed photo, not an upload. Entries use host exams.nta.ac.in, path /NEET-UG (the application portal); not tested against the live portal.

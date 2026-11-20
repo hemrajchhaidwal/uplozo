@@ -74,4 +74,8 @@ class Bridge(private val a: UplozoActivity) {
 
     @JavascriptInterface fun nativeFix(requestId: String, inputId: String, ruleJson: String) = ui { a.nativeFix(requestId, inputId, JSONObject(ruleJson)) }
     @JavascriptInterface fun toast(text: String) = ui { a.toast(text) }
+    /** Quick settings tile (Android 13+ asks the person); the answer comes back as the page event tileAdded. */
+    @JavascriptInterface fun addTile() = ui { a.requestAddTile() }
+    /** Opened from the tile: close Uplozo, which brings back the browser with the form. The fixed file is saved. */
+    @JavascriptInterface fun backToForm() = ui { a.finish() }
 }

@@ -54,6 +54,8 @@ async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', wid
       deliverOriginals: (ids) => { window.__delivered = { originals: JSON.parse(ids) }; },
       save: (name, mime, b64) => { window.__saved = { name, mime, len: atob(b64).length }; },
       share: () => {}, toast: () => {}, cancel: () => {},
+      backToForm: () => { window.__back = true; },
+      addTile: () => { window.__tileAsked = (window.__tileAsked || 0) + 1; setTimeout(() => window.uz.native('tileAdded', { ok: !window.__tileRefuse }), 10); },
       keep: (name, mime, b64) => { (window.__kept = window.__kept || []).push({ name, mime, len: atob(b64).length }); setTimeout(() => window.uz.native('kept', { ok: true, where: mime.startsWith('image/') ? 'pictures' : 'downloads' }), 20); },
       nativeFix: () => {},
     };
@@ -599,6 +601,39 @@ console.log('Picker offers files Uplozo can convert (seen on a OnePlus Nord CE 2
   await page.click('#pick'); await page.waitForSelector('.files li');
   const acc = await page.evaluate(() => window.__pickAcc);
   ok(JSON.stringify(acc) === '["image/*"]', 'a field taking any image type does not offer PDFs (nothing to turn them into): ' + JSON.stringify(acc));
+  await ctx.close();
+}
+
+console.log('Quick settings button: fix a file for a form open in Chrome');
+{
+  const { page, ctx } = await open({ mode: 'app', picks: ['medium-photo.jpg'], extra: { tile: true, canAddTile: true } });
+  await page.waitForSelector('.files li');
+  ok(await page.evaluate(() => window.__picked === 1), 'the tile opens the file list straight away');
+  ok(!(await page.$('.sheet')), 'no first-run guide in the middle of a form');
+  ok(!(await page.$('.tilecard')), 'no "add to quick settings" card when it came from there');
+  await page.click('[data-p="photo"]'); await page.click('#go'); await page.waitForSelector('#back', { timeout: 60000 });
+  ok(!(await page.$('#save')), 'the result offers Back to the form (and Share), not Save somewhere else');
+  await page.waitForFunction(() => (window.__kept || []).length === 1, null, { timeout: 5000 });
+  ok(await page.evaluate(() => /newest photo/.test(document.getElementById('kept').innerText)), 'it says the fixed photo is the newest one in the form');
+  await page.click('#back');
+  await page.waitForFunction(() => window.__back === true, null, { timeout: 5000 });
+  ok(true, 'Back to the form closes Uplozo, after the copy is saved');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ mode: 'app', guideSeen: true, picks: [], extra: { canAddTile: true } });
+  ok(await page.$('.tilecard'), 'home screen offers to add Uplozo to quick settings');
+  ok(/Share/.test(await page.$eval('.card.open', (e) => e.innerText)), 'and says how to send a form from Chrome to Uplozo');
+  await page.click('#tileadd');
+  await page.waitForFunction(() => !document.querySelector('.tilecard'), null, { timeout: 5000 });
+  ok(await page.evaluate(() => window.__tileAsked === 1), 'Add asks Android once, and the card goes away when it is added');
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ mode: 'app', guideSeen: true, picks: [], extra: { canAddTile: false } });
+  ok(/pencil/.test(await page.$eval('.tilecard', (e) => e.innerText)), 'older Android: the card gives the steps instead');
+  await page.click('#tilelater');
+  ok(!(await page.$('.tilecard')), 'and Got it hides it for good');
   await ctx.close();
 }
 

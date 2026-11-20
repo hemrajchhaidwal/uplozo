@@ -29,4 +29,7 @@
     <string name="br_saved">Saved in Download: %1$s</string>
     <string name="br_save_failed">Couldn\'t save the file.</string>
     <string name="no_camera">No camera app on this phone can take the photo. Choose a saved photo instead.</string>
+    <string name="tile_label">Uplozo</string>
+    <string name="tile_sub">Fix a file for a form</string>
+    <string name="br_tip_login">If the form asks you to log in, log in here once.</string>
 </resources>

@@ -72,6 +72,10 @@ const S = {
     recentSet: 'Remember recently fixed files', recentSetWhy: 'Up to 12 files for 30 days, inside Uplozo only. Off: they are deleted now.',
     optWhite: 'White background', optStamp: 'Name and date below the photo',
     keeping: 'Saving a copy…', keptPic: 'Saved in Pictures › Uplozo.', keptDoc: 'Saved in Download › Uplozo.',
+    backForm: 'Back to the form', tileNextPic: 'Saved. In the form, tap Choose file: it is the newest photo, at the top.', tileNextDoc: 'Saved. In the form, tap Choose file: it is first under Recent.',
+    tileT: 'Add Uplozo to quick settings', tileWhy: 'Filling a form in Chrome? Swipe down from the top of the screen and tap Uplozo. Fix the file, come back, and it is the first one when you tap Choose file.', tileAdd: 'Add', tileLater: 'Not now',
+    tileDone: 'Added. Swipe down from the top to find Uplozo.', tileNo: 'Not added. You can add it any time from here.', tileOld: 'Swipe down twice from the top, tap the pencil (Edit), and drag Uplozo up.', tileOk: 'Got it',
+    shareTip: 'Already in a form in Chrome? Tap ⋮ › Share › Open form in Uplozo.',
     nextPic: 'Now open your form and tap Choose file: this is the newest photo, at the top.', nextDoc: 'Now open your form and tap Choose file: it is first under Recent.',
     keepFail: 'Couldn’t save a copy. Use Save or Share instead.', keepDenied: 'Without storage access the copy can’t be saved. Use Save or Share instead.',
     saveElse: 'Save somewhere else', howForm: 'How to use Uplozo in a form',
@@ -119,6 +123,10 @@ const S = {
     recentSet: 'हाल में ठीक की गई फ़ाइलें याद रखें', recentSetWhy: '30 दिन तक ज़्यादा से ज़्यादा 12 फ़ाइलें, सिर्फ़ Uplozo के अंदर। बंद: अभी हटा दी जाएँगी।',
     optWhite: 'सफ़ेद बैकग्राउंड', optStamp: 'फ़ोटो के नीचे नाम और तारीख़',
     keeping: 'कॉपी सेव हो रही है…', keptPic: 'Pictures › Uplozo में सेव हो गई।', keptDoc: 'Download › Uplozo में सेव हो गई।',
+    backForm: 'फ़ॉर्म पर वापस जाएँ', tileNextPic: 'सेव हो गई। फ़ॉर्म में Choose file दबाएँ: यह सबसे नई फ़ोटो है, सबसे ऊपर।', tileNextDoc: 'सेव हो गई। फ़ॉर्म में Choose file दबाएँ: यह Recent में सबसे पहले है।',
+    tileT: 'Uplozo को क्विक सेटिंग्स में जोड़ें', tileWhy: 'Chrome में फ़ॉर्म भर रहे हैं? स्क्रीन के ऊपर से नीचे स्वाइप करें और Uplozo दबाएँ। फ़ाइल ठीक करें, वापस आएँ, और Choose file दबाने पर वही सबसे पहले मिलेगी।', tileAdd: 'जोड़ें', tileLater: 'अभी नहीं',
+    tileDone: 'जुड़ गया। ऊपर से नीचे स्वाइप करके Uplozo ढूँढें।', tileNo: 'नहीं जुड़ा। आप यहीं से कभी भी जोड़ सकते हैं।', tileOld: 'ऊपर से दो बार नीचे स्वाइप करें, पेंसिल (Edit) दबाएँ, और Uplozo को ऊपर खींचें।', tileOk: 'समझ गया',
+    shareTip: 'Chrome में फ़ॉर्म खुला है? ⋮ › Share › फ़ॉर्म Uplozo में खोलें दबाएँ।',
     nextPic: 'अब अपना फ़ॉर्म खोलें और Choose file दबाएँ: यह सबसे नई फ़ोटो है, सबसे ऊपर।', nextDoc: 'अब अपना फ़ॉर्म खोलें और Choose file दबाएँ: यह Recent में सबसे पहले है।',
     keepFail: 'कॉपी सेव नहीं हो सकी। सेव करें या शेयर करें इस्तेमाल करें।', keepDenied: 'स्टोरेज की अनुमति के बिना कॉपी सेव नहीं हो सकती। सेव करें या शेयर करें इस्तेमाल करें।',
     saveElse: 'कहीं और सेव करें', howForm: 'फ़ॉर्म में Uplozo कैसे इस्तेमाल करें',
@@ -224,6 +232,7 @@ function render() {
   root.innerHTML = head() +
     (!canConvert ? '<p class="note warn" role="note">' + esc(T('oldWebview')) + '</p>' : '') +
     (info.mode === 'app' && A && A.openBrowser && !state.files.length ? openHtml() : '') +
+    (info.mode === 'app' && !info.tile && !state.files.length && !store.get('tileHidden', false) ? tileHtml() : '') +
     '<section class="card"><h2><span class="n">1</span>' + esc(T('step1')) + '</h2>' +
     (state.files.length ? '<ul class="files">' + state.files.map((f, i) => '<li><span class="tile">' + esc(fileType(f)) + '</span><span class="fn"><b>' + esc(f.name) + '</b><small>' + (f.size >= 0 ? kb(f.size) : '') + '</small></span><button class="link" data-rm="' + i + '" aria-label="' + esc(T('remove') + ' ' + f.name) + '">' + esc(T('remove')) + '</button></li>').join('') + '</ul>' : '') +
     '<div class="row"><button class="btn ' + (state.files.length ? 'sec' : 'pri') + '" id="pick">' + esc(state.files.length ? (wantsPdf(r) ? T('chooseMore') : T('change')) : T('choose')) + '</button>' +
@@ -281,6 +290,7 @@ function bind() {
   const os = $('#os'); if (os) os.onchange = () => { state.opt.stamp = os.checked; store.set('optStamp', os.checked); updateSum(); };
   bindRecent();
   const shot = $('#shot'); if (shot) shot.onclick = readShot;
+  bindTile();
   const og = $('#opengo'); if (og) og.onclick = () => { const v = $('#openurl').value.trim(); if (v) A.openBrowser(v); else $('#openurl').focus(); };
   const ou = $('#openurl'); if (ou) ou.onkeydown = (e) => { if (e.key === 'Enter') og.onclick(); };
   document.querySelectorAll('[data-site]').forEach((b) => (b.onclick = () => A.openBrowser(b.dataset.site)));
@@ -290,10 +300,31 @@ function bind() {
   const cn = $('#clipno'); if (cn) cn.onclick = () => { state.clip = null; render(); };
   const orig = $('#orig'); if (orig) orig.onclick = () => A && A.deliverOriginals(JSON.stringify(state.files.map((f) => f.id)));
 }
+// The quick settings button (Android 13+ adds it with one question; older phones get the steps).
+function tileHtml() {
+  const can = !!(info.canAddTile && A && A.addTile);
+  return '<section class="card tilecard"><h2>' + esc(T('tileT')) + '</h2><p class="muted sm">' + esc(T('tileWhy')) + '</p>' +
+    (can ? '' : '<p class="sm">' + esc(T('tileOld')) + '</p>') +
+    (state.tileMsg ? '<p class="sm" role="status">' + esc(state.tileMsg) + '</p>' : '') +
+    '<div class="row">' + (can ? '<button class="btn pri" id="tileadd">' + esc(T('tileAdd')) + '</button><button class="btn ghost" id="tilelater">' + esc(T('tileLater')) + '</button>'
+      : '<button class="btn sec" id="tilelater">' + esc(T('tileOk')) + '</button>') + '</div></section>';
+}
+function bindTile() {
+  const add = $('#tileadd'); if (add) add.onclick = async () => {
+    add.disabled = true;
+    const done = call('tileAdded', '');
+    A.addTile();
+    const r = await done;
+    if (r.ok) { store.set('tileHidden', true); if (A.toast) A.toast(T('tileDone')); state.tileMsg = ''; } else state.tileMsg = T('tileNo');
+    render();
+  };
+  const later = $('#tilelater'); if (later) later.onclick = () => { store.set('tileHidden', true); render(); };
+}
+
 function openHtml() {
   let sites = [];
   try { sites = JSON.parse(A.recentSites() || '[]'); } catch { /* none */ }
-  return '<section class="card open"><h2>' + esc(T('openTitle')) + '</h2><p class="muted sm">' + esc(T('openWhy')) + '</p>' +
+  return '<section class="card open"><h2>' + esc(T('openTitle')) + '</h2><p class="muted sm">' + esc(T('openWhy')) + '</p><p class="muted sm">' + esc(T('shareTip')) + '</p>' +
     '<div class="urlrow"><input id="openurl" type="url" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="' + esc(T('openHint')) + '" aria-label="' + esc(T('openHint')) + '"><button class="btn pri" id="opengo">' + esc(T('openGo')) + '</button></div>' +
     (sites.length ? '<p class="muted sm">' + esc(T('recentSitesT')) + '</p><div class="sites">' + sites.slice(0, 6).map((x) => '<button class="btn sec sm" data-site="' + esc(x.url) + '">' + esc(x.host.replace(/^www\./, '')) + '</button>').join('') + '</div>' : '') + '</section>';
 }
@@ -540,7 +571,8 @@ function renderResult() {
     '<p class="center-link"><a href="' + esc(reportLink()) + '">' + esc(T('notRight')) + '</a></p>' +
     '<div class="bottom">' + (info.mode === 'picker'
       ? '<button class="btn pri big" id="use">' + esc(many ? T('useTheseN', { n: items.length }) : T('useThis')) + '</button><button class="btn ghost" id="orig">' + esc(T('useOriginal')) + '</button>'
-      : '<button class="btn pri big" id="share">' + esc(T('share')) + '</button>' + (many ? '' : '<button class="btn sec" id="save">' + esc(changed.length ? T('saveElse') : T('save')) + '</button>')) +
+      : (info.tile ? '<button class="btn pri big" id="back">' + esc(T('backForm')) + '</button><button class="btn sec" id="share">' + esc(T('share')) + '</button>'
+        : '<button class="btn pri big" id="share">' + esc(T('share')) + '</button>' + (many ? '' : '<button class="btn sec" id="save">' + esc(changed.length ? T('saveElse') : T('save')) + '</button>'))) +
     '<button class="btn ghost" id="again">' + esc(T('again')) + '</button></div>';
   items.forEach((o, i) => { if (o.preview) createImageBitmap(new Blob([o.preview], { type: 'image/jpeg' })).then((bm) => { const c = $('canvas[data-pv="' + i + '"]'); if (!c) return; const s = Math.min(1, (many ? 240 : 640) / bm.width); c.width = Math.round(bm.width * s); c.height = Math.round(bm.height * s); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); }).catch(() => {}); });
   $('#gear').onclick = openSettings;
@@ -561,7 +593,13 @@ function renderResult() {
   const save = $('#save'); if (save) save.onclick = () => A && A.save(items[0].name, items[0].mime, toB64(items[0].bytes));
   const share = $('#share'); if (share) share.onclick = () => A && (many ? A.shareMany(arr((o) => o.name), arr((o) => o.mime), arr((o) => toB64(o.bytes))) : A.share(items[0].name, items[0].mime, toB64(items[0].bytes)));
   $('#again').onclick = () => { state.result = null; state.files = []; state.pasted = ''; render(); };
-  const first = $('#use') || $('#share'); if (first) first.focus();
+  // From the quick settings button: back to the browser once the copy is saved (it is what the form will pick).
+  const back = $('#back'); if (back) back.onclick = async () => {
+    back.disabled = true;
+    for (let i = 0; i < 50 && R.kept && R.kept.pending; i++) await new Promise((r) => setTimeout(r, 100));
+    if (A.backToForm) A.backToForm();
+  };
+  const first = $('#back') || $('#use') || $('#share'); if (first) first.focus();
   // Opened from the home screen: keep a copy where every file picker looks first, so the form finds it.
   if (info.mode === 'app' && changed.length && !R.kept && A) { R.kept = { pending: changed.length, ok: 0 }; changed.forEach((o) => A.keep(o.name, o.mime, toB64(o.bytes))); }
   const how = $('#how2'); if (how) how.onclick = openGuide;
@@ -572,6 +610,7 @@ function keptHtml() {
   if (!k || k.pending) return '<p>' + esc(T('keeping')) + '</p>';
   if (!k.ok) return '<p class="errtxt">' + esc(k.why === 'denied' ? T('keepDenied') : T('keepFail')) + '</p>';
   const pic = k.where === 'pictures';
+  if (info.tile) return '<p><b>' + esc(pic ? T('tileNextPic') : T('tileNextDoc')) + '</b></p>';
   return '<p><b>' + esc(pic ? T('keptPic') : T('keptDoc')) + '</b><br>' + esc(pic ? T('nextPic') : T('nextDoc')) + '</p><button class="link" id="how2">' + esc(T('howForm')) + '</button>';
 }
 function onKept(data) {
@@ -683,8 +722,9 @@ let reloaded = false;
 try { reloaded = sessionStorage.getItem('uz.reloaded') === '1'; sessionStorage.removeItem('uz.reloaded'); } catch {}
 if (reloaded) { /* stay on the screen */ }
 else if (info.capture && canCamera()) choose(false, true);
-else if (info.preset || (info.site && field)) choose(false);
+else if (info.preset || info.tile || (info.site && field)) choose(false);
 else if (info.mode === 'app' && !info.shared && !store.get('guideSeen', false)) openGuide();
+// (Opened from the quick settings button the guide waits: the person is in the middle of a form.)
 // Warm up reading the first file in the background so "Fix it" starts faster.
 window.addEventListener('load', () => { if (state.files[0]) readInput(state.files[0]).catch(() => {}); });
 // If the engine turns out not to run on this WebView, show the note about it.

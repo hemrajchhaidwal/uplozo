@@ -78,6 +78,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Quick settings button (swipe down from the top): fix a file for a form open in any browser. -->
+        <service
+            android:name=".UplozoTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Hands fixed files to the form (read-only, one file at a time, from the app's cache). -->
         <provider
             android:name="androidx.core.content.FileProvider"

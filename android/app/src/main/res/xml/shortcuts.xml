@@ -16,4 +16,10 @@
         <intent android:action="android.intent.action.VIEW" android:data="uplozo://preset/pdf"
             android:targetPackage="com.globlly.uplozo" android:targetClass="com.globlly.uplozo.MainActivity" />
     </shortcut>
+    <!-- Chrome's Share sheet: "Open form in Uplozo" can show in its top row (published at run time, see
+         UplozoActivity.publishShareTarget). -->
+    <share-target android:targetClass="com.globlly.uplozo.BrowserActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="com.globlly.uplozo.category.OPEN_FORM" />
+    </share-target>
 </shortcuts>

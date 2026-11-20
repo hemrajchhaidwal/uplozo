@@ -123,6 +123,7 @@ abstract class UplozoActivity : ComponentActivity() {
         })
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("https://appassets.androidplatform.net/assets/www/app.html")
+        if (savedInstanceState == null) worker.execute { publishShareTarget() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); if (::web.isInitialized) web.saveState(outState) }
@@ -378,6 +379,40 @@ abstract class UplozoActivity : ComponentActivity() {
 
     fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
+    /** Android 13+: the system's own "Add Uplozo to quick settings?" question. Answers the page with tileAdded. */
+    fun requestAddTile() {
+        if (android.os.Build.VERSION.SDK_INT < 33) { send("tileAdded", JSONObject().put("ok", false).put("why", "old")); return }
+        val sbm = getSystemService(android.app.StatusBarManager::class.java)
+        sbm.requestAddTileService(
+            android.content.ComponentName(this, UplozoTile::class.java),
+            getString(R.string.tile_label),
+            android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile),
+            mainExecutor,
+        ) { result ->
+            // ADDED (2) or ALREADY_ADDED (1) both mean the button is there now.
+            val ok = result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+            send("tileAdded", JSONObject().put("ok", ok).put("why", if (ok) "" else "no"))
+        }
+    }
+
+    /**
+     * "Open form in Uplozo" as a direct-share target: Android can then show it in the top row of Chrome's Share
+     * sheet (Android 10+), one tap instead of scrolling the app list. Only a label and an icon are published.
+     */
+    private fun publishShareTarget() = runCatching {
+        val sc = androidx.core.content.pm.ShortcutInfoCompat.Builder(this, "open-form")
+            .setShortLabel(getString(R.string.br_share_label))
+            .setLongLabel(getString(R.string.br_share_label))
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(Intent(Intent.ACTION_VIEW).setClass(this, BrowserActivity::class.java))
+            .setCategories(setOf(SHARE_CATEGORY))
+            .setLongLived(true)
+            .setExcludedFromSurfaces(androidx.core.content.pm.ShortcutInfoCompat.SURFACE_LAUNCHER) // share sheet only
+            .build()
+        androidx.core.content.pm.ShortcutManagerCompat.pushDynamicShortcut(this, sc)
+    }.onFailure { android.util.Log.w("Uplozo", "share target not published", it) }.onSuccess { android.util.Log.i("Uplozo", "share target published: " + it) }
+
     /** Events to the page: window.uz.native(name, data). */
     fun send(event: String, data: JSONObject) {
         val js = "window.uz && uz.native(" + JSONObject.quote(event) + "," + data + ")"
@@ -385,6 +420,8 @@ abstract class UplozoActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Matches the share-target in res/xml/shortcuts.xml. */
+        const val SHARE_CATEGORY = "com.globlly.uplozo.category.OPEN_FORM"
         fun safeName(n: String) = n.replace(Regex("[^A-Za-z0-9._ -]"), "_").take(80).ifBlank { "file" }
         fun guessMime(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
             "jpg", "jpeg" -> "image/jpeg"; "png" -> "image/png"; "webp" -> "image/webp"; "heic", "heif" -> "image/heic"
