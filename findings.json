@@ -1,5 +1,5 @@
 {
- "date": "2026-11-19",
+ "date": "2026-11-20",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -19,
+   "days": -20,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 45,
+   "days": 44,
    "state": "soon",
    "stale": false
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 84,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "2.6 s",
-    "cls": "0.252",
+    "lcp": "0.8 s",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -58,7 +58,7 @@
     "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
+    "lcp": "0.9 s",
     "cls": "0.002",
     "tbt": "0 ms"
    }
@@ -117,10 +117,6 @@
    {
     "page": "/tools/unlock-aadhaar-pdf/",
     "state": "URL is unknown to Google"
-   },
-   {
-    "page": "/hi/tools/merge-pdf/",
-    "state": "Crawled - currently not indexed"
    },
    {
     "page": "/exams/ctet/",
