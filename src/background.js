@@ -3,10 +3,15 @@
 import { record, count, flush, sendFeedback, retryFeedback, syncRules } from './lib/reporter.js';
 import { settings, saveSettings } from './lib/store.js';
 import { isDevTestPage, DEV_BACKUP_KEY } from './lib/devpage.js';
+import { cleanOpener, OPENER_MS } from './lib/opener.js';
 /* global UPLOZO_DEV */
 const DEV = UPLOZO_DEV; // true only in the DEV test copy (build.mjs)
 
 let creating = null;
+// Per tab: the limits written next to the last link or button clicked (numbers and file types only, never page
+// text), so a file field in a popup frame can use them. Memory only; gone when the tab closes.
+const openers = new Map();
+try { chrome.tabs.onRemoved.addListener((id) => openers.delete(id)); } catch { /* no tabs API here */ }
 
 // ---- Error reports, feedback and community rules (see lib/reporter.js for what is sent) ----
 self.addEventListener('error', (e) => record({ type: 'crash', code: 'crash', stage: 'background', msg: e.message, stack: e.error && e.error.stack }).catch(() => {}));
@@ -81,6 +86,28 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
   if (ours && msg.type === 'uplozo:rules-changed') { syncRules().catch(() => {}); return false; }
   if (ours && msg.type === 'uplozo:feedback') { sendFeedback(msg.data || {}).then(reply, () => reply({ ok: false })); return true; }
+
+  if (ours && msg.type === 'uplozo:opener') {
+    if (msg.clear) { if (tabId != null && sender.frameId === 0) openers.delete(tabId); return false; } // a new page in the tab
+    const rule = cleanOpener(msg.rule);
+    if (tabId != null && rule) openers.set(tabId, { rule, at: Date.now() });
+    return false;
+  }
+  if (ours && msg.type === 'uplozo:opener-get') {
+    const o = tabId != null ? openers.get(tabId) : null;
+    reply({ rule: o && Date.now() - o.at < OPENER_MS ? o.rule : null });
+    return false;
+  }
+  // Parts of a big file going to the converter, or of a big result coming back (lib/chunks.js).
+  if (ours && (msg.type === 'uplozo:put' || msg.type === 'uplozo:get' || msg.type === 'uplozo:drop')) {
+    (async () => {
+      try {
+        await ensureOffscreen();
+        reply((await chrome.runtime.sendMessage({ ...msg, type: msg.type.slice(7), target: 'offscreen' })) || { ok: false });
+      } catch (e) { reply({ ok: false, reason: (e && e.message) || '' }); }
+    })();
+    return true;
+  }
 
   // A frame asks the main page of its own tab to show a card.
   if (msg.type === 'uplozo:card') {

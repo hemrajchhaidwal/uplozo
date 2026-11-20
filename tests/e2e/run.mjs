@@ -437,6 +437,85 @@ await check('frame card: a question card (no limits) from a frame is answered on
 });
 await fp.close();
 
+// ---- Issue #26: a "File Upload" popup with the limit written next to the link that opened it (RajKaj e-office) ----
+// A big scanned-looking PDF, made here so the repo doesn't carry 70+ MB: pages of noise, saved as PNG images.
+function noisePdfPage(w, h, seed) {
+  const zlib = require('node:zlib');
+  const row = 1 + w * 3, raw = Buffer.alloc(row * h);
+  let x = seed >>> 0;
+  for (let i = 0; i < raw.length; i++) { if (i % row === 0) { raw[i] = 0; continue; } x ^= x << 13; x ^= x >>> 17; x ^= x << 5; raw[i] = 150 + ((x >>> 0) % 100); }
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 1 })), chunk('IEND', Buffer.alloc(0))]);
+}
+async function bigScanPdf(path, pages) {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pages; i++) {
+    const png = await doc.embedPng(noisePdfPage(1240, 1754, 1234 + i));
+    doc.addPage([595, 842]).drawImage(png, { x: 0, y: 0, width: 595, height: 842 });
+  }
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(path, await doc.save({ useObjectStreams: true }));
+}
+const rk = await ctx.newPage();
+await rk.goto('http://localhost:8123/rajkaj.html');
+await rk.waitForTimeout(500);
+const rkResult = (fr, id, timeout) => fr.waitForFunction((k) => window.__results[k], id, { timeout }).then((h) => h.jsonValue());
+const rkCard = () => rk.locator('uplozo-card .card');
+const rkHide = () => rk.evaluate(() => { const c = document.querySelector('uplozo-card'); if (c && c.shadowRoot) c.shadowRoot.querySelector('.wrap').innerHTML = ''; });
+
+await check('popup upload box (#26): "Attach File(s) [Max: 2 MB] [Allowed Type: .PDF]" next to the link is used for the field in the popup', async () => {
+  await rk.click('#attach-small');
+  await rk.setInputFiles('#rk-small', join(FIX, 'scan-12-pages.pdf'));
+  const r = await rkResult(rk, 'rk-small', 120000);
+  if (!r.accepted || r.type !== 'application/pdf') throw new Error('site got ' + JSON.stringify(r));
+  await rkCard().getByText('From the limits next to the link you clicked').waitFor({ timeout: 5000 });
+  return { kb: r.kb };
+});
+
+await check('popup upload box (#26): with no click on a link with limits, a PDF in the same box is left alone', async () => {
+  await rkHide();
+  await rk.reload(); await rk.waitForTimeout(500);
+  await sw.evaluate(() => chrome.storage.local.remove('rules'));
+  await rk.evaluate(() => document.getElementById('pop-small').classList.add('open'));
+  await rk.click('#save');
+  await rk.setInputFiles('#rk-small', join(FIX, 'scan-12-pages.pdf'));
+  const r = await rkResult(rk, 'rk-small', 20000);
+  if (r.kb < 7000) throw new Error('changed without a limit: ' + r.kb + ' KB');
+  return { kb: r.kb, note: 'passed through (no limits anywhere)' };
+});
+
+await check('popup upload box in a frame (#26): the click on the main page gives the frame’s field its limit', async () => {
+  await rkHide();
+  await rk.click('#attach-frame');
+  await rk.waitForTimeout(800);
+  const fr = rk.frames().find((f) => f.url().includes('rajkaj-popup.html'));
+  if (!fr) throw new Error('popup frame did not load');
+  await fr.setInputFiles('#rk-frame', join(FIX, 'scan-12-pages.pdf'));
+  const r = await rkResult(fr, 'rk-frame', 120000);
+  if (!r.accepted) throw new Error('site got ' + JSON.stringify(r));
+  await rkCard().getByText('From the limits next to the link you clicked').waitFor({ timeout: 5000 });
+  return { kb: r.kb };
+});
+
+await check('big PDF (#26): a 73 MB scan into the 50 MB popup field goes to the converter in parts and comes back whole', async () => {
+  await rkHide();
+  const big = join(mkdtempSync(join(tmpdir(), 'uplozo-big-')), 'scan-76mb.pdf');
+  await bigScanPdf(big, 14);
+  const { statSync } = await import('node:fs');
+  const inMB = statSync(big).size / 1048576;
+  if (inMB < 66) throw new Error('test file is only ' + inMB.toFixed(1) + ' MB; it must be over 64 MiB');
+  await rk.click('#attach-big');
+  await rk.setInputFiles('#rk-big', big);
+  const r = await rkResult(rk, 'rk-big', 330000);
+  if (!r.accepted) throw new Error('site got ' + JSON.stringify(r));
+  const bytes = Buffer.from(await rk.evaluate(async () => { const f = document.getElementById('rk-big').files[0]; const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }), 'base64');
+  const pages = (await PDFDocument.load(bytes)).getPageCount();
+  if (pages !== 14) throw new Error('pages: ' + pages);
+  return { inMB: +inMB.toFixed(1), outMB: +(r.kb / 1024).toFixed(1), pages };
+});
+await rk.close();
+
 const hp = await ctx.newPage();
 await setSettings({ language: 'hi' });
 await sw.evaluate(() => chrome.storage.local.remove('rules')); // earlier tests on this host saved a rule for a field named "photo"
@@ -695,12 +774,14 @@ await check('error report: a failure is reported with its code, file type and si
 
 await check('error report: with "include site names" on, the site name and the site\u2019s own error text come along', async () => {
   await setSettings({ shareSites: true });
+  // Only reports sent from here on: earlier tests' reports may already have gone out on the 30-second timer.
+  const sentBefore = api.posts.length;
   await rp.goto('http://portal.test:8123/errors.html'); await rp.waitForTimeout(400);
   await rp.setInputFiles('#vague', join(FIX, 'medium-photo.jpg'));
   await rp.locator('uplozo-card .card').getByText('The site didn\u2019t accept the file').waitFor({ timeout: 10000 });
   await rp.waitForTimeout(300);
   await flushNow();
-  const e = events().find((x) => x.code === 'siteVague');
+  const e = api.posts.slice(sentBefore).filter((p) => p.path === '/v1/events').flatMap((p) => p.json.events).find((x) => x.code === 'siteVague' && x.host);
   if (!e || e.host !== 'portal.test' || e.field !== 'docimg' || !/Invalid file size/.test(e.siteText || '')) throw new Error(JSON.stringify(e));
   return e;
 });

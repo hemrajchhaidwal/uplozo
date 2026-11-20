@@ -3,6 +3,7 @@
 import { fromB64, toB64 } from './lib/b64.js';
 import { fitPdf, imagesToPdf, pdfPageToPng, shrinkOffice, mergeToPdf, pdfLock, pdfThumbs } from './lib/docs.js';
 import { officeToPdf } from './lib/office-pdf.js';
+import { partStore, INLINE_MAX } from './lib/chunks.js';
 import { t, setLang } from './lib/i18n.js';
 
 // Exposed for debugging in the converter page only.
@@ -16,6 +17,8 @@ const ready = new Promise((resolve) => {
   const ping = setInterval(() => { try { frame.contentWindow.postMessage({ kind: 'uplozo-ping' }, '*'); } catch { /* not there yet */ } }, 50);
 });
 const waiting = new Map();
+// Big files arrive, and big results leave, in parts (see lib/chunks.js).
+const parts = partStore();
 let seq = 0;
 let currentLang = 'en'; // the language of the page that sent the job, for messages written here
 
@@ -44,9 +47,11 @@ async function sandboxImage({ bytes, mime, name }, rule) {
 }
 
 function pack(res) {
+  const big = res.bytes && res.bytes.length > INLINE_MAX ? parts.keep(res.bytes) : null;
   return {
+    ...(big ? { ref: big.ref, size: big.size, parts: big.parts } : {}),
     ok: res.ok, unchanged: res.unchanged, reason: res.reason, code: res.code, stack: res.stack, report: res.report,
-    b64: res.bytes ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null, thumbB64: res.thumb ? toB64(res.thumb) : null,
+    b64: res.bytes && !big ? toB64(res.bytes) : null, beforeB64: res.before ? toB64(res.before) : null, thumbB64: res.thumb ? toB64(res.thumb) : null,
     mime: res.mime, name: res.name,
     needPages: res.needPages, pages: res.pages, maxPages: res.maxPages, thumbs: res.thumbs ? res.thumbs.map(toB64) : null,
     needPassword: res.needPassword, wrong: res.wrong, file: res.file,
@@ -56,7 +61,7 @@ function pack(res) {
 async function job(msg) {
   currentLang = msg.lang === 'hi' ? 'hi' : 'en';
   setLang(currentLang);
-  const files = (msg.files || []).map((f) => ({ bytes: fromB64(f.b64), mime: f.mime, name: f.name }));
+  const files = (msg.files || []).map((f) => ({ bytes: f.ref ? parts.take(f.ref, f.size) : fromB64(f.b64), mime: f.mime, name: f.name }));
   const rule = msg.rule || {};
   switch (msg.op) {
     case 'image':
@@ -107,6 +112,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
       .then((r) => reply(pack(r)), (e) => reply({ ok: false, code: 'convNoStart', reason: (e && e.message) || t('convNoStart'), stack: e && e.stack }));
     return true;
   }
+  if (msg.type === 'put') {
+    try { parts.put(msg.id, msg.index, msg.total, fromB64(msg.b64)); reply({ ok: true }); } catch (e) { reply({ ok: false, reason: e.message }); }
+    return false;
+  }
+  if (msg.type === 'get') {
+    try { reply({ ok: true, b64: toB64(parts.part(msg.ref, msg.index)) }); } catch (e) { reply({ ok: false, reason: e.message }); }
+    return false;
+  }
+  if (msg.type === 'drop') { parts.drop(msg.id); reply({ ok: true }); return false; }
   if (msg.type === 'job') {
     job(msg).then(reply, (e) => reply({ ok: false, code: (e && e.code) || 'exception', reason: (e && e.message) || t('convFailed'), stack: e && e.stack }));
     return true;

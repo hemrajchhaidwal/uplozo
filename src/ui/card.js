@@ -103,7 +103,7 @@ export function formatBytes(n) {
   return Math.max(1, Math.round(n / 1024)) + ' KB';
 }
 
-const SOURCES = ['saved', 'builtin', 'community', 'text', 'plugin', 'accept', 'preset', 'fallback', 'error'];
+const SOURCES = ['saved', 'builtin', 'community', 'text', 'opener', 'plugin', 'accept', 'preset', 'fallback', 'error'];
 const sourceText = (k) => t('src_' + (SOURCES.includes(k) ? k : 'text'));
 
 export function createUI(opts = {}) {

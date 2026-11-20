@@ -1,0 +1,2 @@
+- Upload boxes that open in a popup (like "Attach File(s) [Max: 50 MB] [Allowed Type: .PDF]" on Rajasthan e-office) now get fixed: Uplozo reads the limit written next to the link you clicked. (#26)
+- Very big files work: a 70–100 MB PDF is now shrunk under the limit (before, files over about 60 MB could not be processed). (#26)

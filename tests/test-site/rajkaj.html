@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Inward Dak (e-office style form)</title>
+<style>
+body{font-family:system-ui;margin:16px} table{border-collapse:collapse;margin:8px 0;width:640px} td,th{border:1px solid #bbb;padding:6px;text-align:left}
+.popup{display:none;position:fixed;left:240px;top:120px;width:380px;background:#fff;border:1px solid #333;z-index:10}
+.popup.open{display:block} .popup h2{margin:0;padding:6px 10px;background:#3b3030;color:#fff;font-size:15px}
+iframe.popup{height:170px}
+</style></head>
+<body>
+<!-- Issue #26: like rajeoffice.rajasthan.gov.in, the limit is written next to the "Attach File(s)" link on the form,
+     and the file field sits in a separate "File Upload" popup with no limits near it. -->
+<h1>Inward Dak</h1>
+<table>
+  <tr><td>Description (Letter Subject) (Max 2000 Characters)</td><td><textarea aria-label="Description"></textarea></td></tr>
+  <tr><th colspan="2">Attachment(s)</th></tr>
+  <tr><td colspan="2"><a href="#" id="attach-small" data-popup="pop-small">Attach File(s)</a> [Max: 2 MB] [Allowed Type: .PDF]</td></tr>
+</table>
+<table><tr><td><a href="#" id="attach-frame" data-popup="pop-frame">Attach File(s)</a> [Max: 2 MB] [Allowed Type: .PDF]</td></tr></table>
+<table><tr><td><a href="#" id="attach-big" data-popup="pop-big">Attach File(s)</a> [Max: 50 MB] [Allowed Type: .PDF]</td></tr></table>
+<p><button type="button" id="save">Save</button></p>
+
+<div class="popup" id="pop-small" role="dialog" aria-label="File Upload"><h2>File Upload</h2>
+  <div style="padding:8px">Specify a file located in your local system<br>
+  <input type="file" id="rk-small" aria-label="Browse" data-check='{"types":["application/pdf"],"max":2048}'><br>
+  <button type="button">Upload</button> <button type="button">Cancel</button></div></div>
+<div class="popup" id="pop-big" role="dialog" aria-label="File Upload"><h2>File Upload</h2>
+  <div style="padding:8px">Specify a file located in your local system<br>
+  <input type="file" id="rk-big" aria-label="Browse" data-check='{"types":["application/pdf"],"max":51200}'><br>
+  <button type="button">Upload</button> <button type="button">Cancel</button></div></div>
+<iframe class="popup" id="pop-frame" title="File Upload" data-src="http://127.0.0.1:8123/rajkaj-popup.html"></iframe>
+<script src="check.js"></script>
+<script>
+document.querySelectorAll('a[data-popup]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  const p = document.getElementById(a.dataset.popup);
+  if (p.dataset.src && !p.getAttribute('src')) p.src = p.dataset.src;
+  p.classList.add('open');
+}));
+</script>
+</body></html>

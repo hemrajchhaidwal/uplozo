@@ -12,11 +12,16 @@ import { parseText } from './lib/parse-text.js';
 import { t, setLang, resolveLang, getLang } from './lib/i18n.js';
 import { createRemoteUI, hostRemoteCards, relayRects } from './ui/remote.js';
 import { isDevTestPage } from './lib/devpage.js';
+import { openerRule, withOpener, OPENER_MS } from './lib/opener.js';
+import { CHUNK, INLINE_MAX, chunkCount, joinChunks } from './lib/chunks.js';
 
 const HOST = location.hostname || 'local-file';
 const IMAGE_RE = /\.(jpe?g|png|webp|heic|heif|bmp)$/i;
 const BIG = 2 * 1024 * 1024;
 const TIMEOUT_MS = 25000;
+const MB = 1024 * 1024;
+// Time for one job: 50 s, plus 3 s for every MB over 5 MB (a 100 MB scanned PDF gets about 5 minutes), at most 15 min.
+const budgetFor = (bytes) => TIMEOUT_MS * 2 + Math.min(14 * 60000, Math.max(0, bytes - 5 * MB) / MB * 3000);
 
 let active = true;           // cached so we can decide synchronously inside the event
 let ui = null;
@@ -124,10 +129,32 @@ const handled = (f) => isImage(f) || isPdf(f) || isOffice(f) || isLegacy(f);
 
 // ---- Converting -------------------------------------------------------------
 
+// A file over INLINE_MAX goes to the converter in parts (Chrome refuses one message over 64 MiB).
+async function sendParts(f) {
+  const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const total = chunkCount(f.size);
+  for (let i = 0; i < total; i++) {
+    const b64 = toB64(new Uint8Array(await f.slice(i * CHUNK, (i + 1) * CHUNK).arrayBuffer()));
+    const r = await chrome.runtime.sendMessage({ type: 'uplozo:put', id, index: i, total, b64 });
+    if (!r || !r.ok) { chrome.runtime.sendMessage({ type: 'uplozo:drop', id }).catch(() => {}); throw new Error(t('noAnswer')); }
+  }
+  return { ref: id, size: f.size, mime: f.type, name: f.name };
+}
+// A big result comes back the same way.
+async function getParts(ref, size, total) {
+  const parts = [];
+  for (let i = 0; i < total; i++) {
+    const r = await chrome.runtime.sendMessage({ type: 'uplozo:get', ref, index: i });
+    if (!r || !r.ok) throw new Error(t('noAnswer'));
+    parts.push(fromB64(r.b64));
+  }
+  return joinChunks(parts, size);
+}
+
 /** Send one job to the converter. ops: image | pdf | images2pdf | pdf2img | office */
 async function runJob(op, files, rule, extra = {}) {
   const t0 = performance.now();
-  const payload = await Promise.all(files.map(async (f) => ({ b64: toB64(new Uint8Array(await f.arrayBuffer())), mime: f.type, name: f.name })));
+  const payload = await Promise.all(files.map(async (f) => (f.size > INLINE_MAX ? sendParts(f) : { b64: toB64(new Uint8Array(await f.arrayBuffer())), mime: f.type, name: f.name })));
   let clean = true;
   try { clean = (await settings()).cleanup !== false; } catch { /* storage unavailable: default on */ }
   const res = await chrome.runtime.sendMessage({ type: 'uplozo:job', op, files: payload, rule: { ...rule, clean }, lang: getLang(), ...extra });
@@ -135,7 +162,10 @@ async function runJob(op, files, rule, extra = {}) {
   if (!res.ok && !res.reason) { res.reason = t('noAnswer'); res.code = res.code || 'noAnswer'; }
   if (res.report) res.report.totalMs = Math.round(performance.now() - t0);
   const out = { ...res, before: res.beforeB64 ? fromB64(res.beforeB64) : null, thumb: res.thumbB64 ? fromB64(res.thumbB64) : null, thumbs: res.thumbs ? res.thumbs.map(fromB64) : null };
-  if (res.ok && res.b64) out.file = new File([fromB64(res.b64)], res.name || files[0].name, { type: res.mime || files[0].type, lastModified: Date.now() });
+  if (res.ok && (res.b64 || res.ref)) {
+    const bytes = res.ref ? await getParts(res.ref, res.size, res.parts) : fromB64(res.b64);
+    out.file = new File([bytes], res.name || files[0].name, { type: res.mime || files[0].type, lastModified: Date.now() });
+  }
   return out;
 }
 
@@ -252,6 +282,11 @@ async function handle(input, files, deliver, anchor, forced) {
   const det = forced ? { rule: forced.rule, confidence: 1, source: forced.source }
     : input ? detectRule(input, saved, community) : { rule: saved || {}, confidence: saved ? 0.95 : 0, source: saved ? 'saved' : 'none' };
   let rule = det.rule, source = det.source;
+  // No limits near the field (a popup "File Upload" box): use the ones written next to the link that opened it.
+  if (!forced && input && !rule.sizeKB && !rule.pixels && !rule.pages) {
+    const fromOpener = withOpener(rule, await lastOpener());
+    if (fromOpener) { rule = fromOpener; source = 'opener'; det.confidence = Math.max(det.confidence, 0.55); }
+  }
   const card = await getUI();
   const label = input ? fieldLabel(input, rule) : t('upload');
 
@@ -347,14 +382,14 @@ async function handle(input, files, deliver, anchor, forced) {
           if (!pw) return { ok: false, code: 'cancelled', reason: t('pdfNeedsPassword') };
           passwords[res.file] = pw;
         }
-      }, TIMEOUT_MS * 3)];
+      }, TIMEOUT_MS + budgetFor(all.reduce((n, f) => n + f.size, 0)))];
     } else {
       results = [];
       for (const f of files) {
         results.push(await withBudget((ctl) => {
           const waitFor = (q) => async (o) => { clearTimeout(workingTimer); ctl.pause(); try { return await q(o); } finally { ctl.resume(); } };
           return processFile(f, rule, { pages: waitFor(ask.pages), stamp: waitFor(ask.stamp), password: waitFor(ask.password) });
-        }, TIMEOUT_MS * 2));
+        }, budgetFor(f.size)));
       }
     }
   } catch (e) {
@@ -418,6 +453,32 @@ async function handle(input, files, deliver, anchor, forced) {
 
 // ---- Catching picks -----------------------------------------------------------
 
+// The limits written next to the last link or button clicked, for a field that shows none (lib/opener.js).
+// Only the numbers and file types are kept, and they go only to this extension's background page, so a field in
+// another frame of the same tab can use them. Nothing is sent anywhere else.
+let opener = null;
+function onClick(e) {
+  if (!active || reinjecting) return;
+  const el = realTarget(e);
+  if (!(el instanceof Element)) return;
+  // Clicks on Uplozo's own cards are not the page's links.
+  if (e.composedPath && e.composedPath().some((n) => n && n.tagName === 'UPLOZO-CARD')) return;
+  let rule = null;
+  try { rule = openerRule(el); } catch { return; }
+  if (!rule) return;
+  opener = { rule, at: Date.now() };
+  try { chrome.runtime.sendMessage({ type: 'uplozo:opener', rule }).catch(() => {}); } catch { /* context gone */ }
+}
+// A new page in the tab starts with no remembered click.
+if (!inFrame) { try { chrome.runtime.sendMessage({ type: 'uplozo:opener', clear: true }).catch(() => {}); } catch { /* context gone */ } }
+async function lastOpener() {
+  try {
+    const r = await chrome.runtime.sendMessage({ type: 'uplozo:opener-get' });
+    if (r && r.rule) return r.rule;
+  } catch { /* background asleep or gone: use this frame's own */ }
+  return opener && Date.now() - opener.at < OPENER_MS ? opener.rule : null;
+}
+
 function shouldCatch(input) {
   return input instanceof HTMLInputElement && input.type === 'file' && !reinjecting && active && alive() && input.files && input.files.length && [...input.files].some(handled);
 }
@@ -472,6 +533,7 @@ function attach() {
   window.addEventListener('input', onPick, true);
   window.addEventListener('change', onPick, true);
   window.addEventListener('drop', onDrop, true);
+  window.addEventListener('click', onClick, true);
 }
 attach();
 relayRects();
