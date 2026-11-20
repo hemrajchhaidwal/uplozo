@@ -40,7 +40,7 @@ async function open({ mode = 'picker', accept = [], picks = [], lang = 'en', wid
       launchInfo: () => JSON.stringify({ mode, lang, sdk: 34, app: '0.1.0-test', camera: true, accept, multiple, ...(preset && { preset }), ...extra }),
       openBrowser: (u) => { window.__opened = u; }, recentSites: () => JSON.stringify(sites), clearBrowsing: () => { window.__clearedBrowsing = true; },
       rememberSiteRule: (host, key, rule) => { window.__siteRule = { host, key, rule }; },
-      pick: (id, acc, many) => { window.__picked++; window.__pickedMany = many; setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__picks }), 10); },
+      pick: (id, acc, many) => { window.__picked++; window.__pickedMany = many; window.__pickAcc = JSON.parse(acc); setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__picks }), 10); },
       shareMany: (n, m, b) => { window.__sharedMany = JSON.parse(n); },
       takePhoto: (id) => { window.__camera = (window.__camera || 0) + 1; setTimeout(() => window.uz.native('picked', { requestId: id, files: window.__noCameraPhoto ? [] : [{ id: 'big-photo.jpg', name: 'photo-20261110-101500.jpg', size: 6533937, mime: 'image/jpeg' }] }), 10); },
       readScreenshot: (id) => setTimeout(() => window.uz.native('ocrDone', window.__ocrText == null ? { requestId: id, cancelled: true } : { requestId: id, ok: true, text: window.__ocrText }), 30),
@@ -174,7 +174,10 @@ console.log('Word file into a PDF field');
   const { page, ctx, errors } = await open({ accept: ['application/pdf'], picks: ['resume-text.docx'] });
   await page.click('#pick'); await page.waitForSelector('.files li');
   ok(await page.$eval('[data-p="pdf"]', (b) => b.getAttribute('aria-checked') === 'true'), 'PDF preset chosen');
-  await fixAndUse(page);
+  await page.click('#go'); await page.waitForSelector('#use', { timeout: 90000 });
+  const says = await page.evaluate(() => document.body.innerText);
+  ok(/on this phone/.test(says) && !/this computer/.test(says), 'the result says "on this phone", not "on this computer"');
+  await page.click('#use');
   ok((await deliveredHead(page)) === '%PDF-', 'Word became a PDF');
   ok(!errors.length, 'no page errors ' + errors.join(' | '));
   await ctx.close();
@@ -350,6 +353,11 @@ console.log('Home-screen shortcut and "Not right?"');
   const body = decodeURIComponent(href.split('body=')[1]);
   ok(href.startsWith('mailto:uplozo@globlly.com') && body.includes('140 × 60'), '"Not right?" email has the limits and result');
   ok(!body.includes('signature-photo'), 'and never the file name');
+  // Seen on a phone: switching the language reloads the page, which used to open the file picker again.
+  await page.click('#gear'); await page.selectOption('#lg', 'hi');
+  await page.waitForSelector('#go, #use, #share'); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => window.__picked === 0), 'changing the language does not open the file picker again (the counter starts at 0 on the reloaded page)');
+  ok(await page.evaluate(() => /[\u0900-\u097F]/.test(document.body.innerText)), 'and the screen is in Hindi');
   await ctx.close();
 }
 
@@ -568,6 +576,29 @@ console.log('Accessibility (axe) and small screens');
   await page.screenshot({ path: 'tests/e2e/android-home.png' });
   await page.click('[data-p="photo"]'); await page.click('#go'); await page.waitForSelector('#use', { timeout: 60000 });
   await page.screenshot({ path: 'tests/e2e/android-done.png' });
+  await ctx.close();
+}
+
+console.log('Picker offers files Uplozo can convert (seen on a OnePlus Nord CE 2: HEIC greyed in a JPG field, Word greyed in a PDF field)');
+{
+  const { page, ctx } = await open({ accept: ['image/jpeg'], picks: ['medium-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  const acc = await page.evaluate(() => window.__pickAcc);
+  ok(acc.includes('image/*') && acc.includes('application/pdf'), 'a JPG-only field lets the picker show any photo (PNG, HEIC) and PDFs: ' + JSON.stringify(acc));
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['application/pdf'], picks: ['marks-10th.pdf'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  const acc = await page.evaluate(() => window.__pickAcc);
+  ok(acc.includes('application/pdf') && acc.includes('image/*') && acc.some((m) => /wordprocessingml/.test(m)), 'a PDF field lets the picker show photos and Word files: ' + JSON.stringify(acc));
+  await ctx.close();
+}
+{
+  const { page, ctx } = await open({ accept: ['image/*'], picks: ['medium-photo.jpg'] });
+  await page.click('#pick'); await page.waitForSelector('.files li');
+  const acc = await page.evaluate(() => window.__pickAcc);
+  ok(JSON.stringify(acc) === '["image/*"]', 'a field taking any image type does not offer PDFs (nothing to turn them into): ' + JSON.stringify(acc));
   await ctx.close();
 }
 

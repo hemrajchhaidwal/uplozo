@@ -3,6 +3,7 @@
 // 3. Uplozo fixes it on the phone  4. hand it back to the form (or save / share).
 import { parseText } from '../lib/parse-text.js';
 import { setLang, t as libT } from '../lib/i18n.js';
+import './phone-words.js';
 import { QUALITY_WARN } from '../lib/quality.js';
 import { splitByField } from '../lib/sections.js';
 // The converter (engine.js) is a separate, larger bundle loaded after the screen is up. On a phone whose WebView is
@@ -365,6 +366,17 @@ let reqSeq = 0;
 const canCamera = () => !!(info.camera && A && A.takePhoto) && (!accept.length || accept.some((m) => m.startsWith('image/') || m === 'application/pdf'));
 const CAM_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
+// What the phone's picker may offer. Uplozo converts, so a field that says "JPG only" still lets the person pick a
+// PNG, HEIC or a PDF page (it becomes a JPG), and a PDF field also takes photos and Word or Excel files (they become
+// a PDF). Without this the picker greys out exactly the files people need fixed.
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function pickTypes(acc, rule) {
+  if (wantsPdf(rule)) return ['application/pdf', 'image/*', DOCX, XLSX];
+  if (acc.length && acc.every((m) => m.startsWith('image/'))) return acc.some((m) => m !== 'image/*') ? ['image/*', 'application/pdf'] : ['image/*'];
+  return acc.length ? acc : ['image/*', 'application/pdf', DOCX, XLSX];
+}
+
 async function choose(addMore, camera) {
   if (!A) return;
   const id = 'p' + (++reqSeq);
@@ -373,7 +385,7 @@ async function choose(addMore, camera) {
     A.takePhoto(id);
     return gotFiles(await done, addMore);
   }
-  const types = wantsPdf(currentRule()) ? ['application/pdf', 'image/*'] : accept.length ? accept : ['image/*', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+  const types = pickTypes(accept, currentRule());
   const done = call('picked', id);
   A.pick(id, JSON.stringify(types), wantsPdf(currentRule()) || !!info.multiple || info.mode === 'app');
   gotFiles(await done, addMore);
@@ -648,7 +660,7 @@ function openSettings() {
     '<h3>' + esc(T('myPresets')) + '</h3>' + (myPresets().length ? '<ul class="files">' + myPresets().map((p) => '<li><span class="fn"><b>' + esc(p.name) + '</b><small>' + esc(describeRule(p.rule)) + '</small></span><button class="link" data-mp="' + esc(p.id) + '" aria-label="' + esc(T('remove') + ' ' + p.name) + '">' + esc(T('remove')) + '</button></li>').join('') + '</ul>' : '<p class="muted sm">' + esc(T('noMyPresets')) + '</p>') +
     '<p><button class="link" id="sg">' + esc(T('howForm')) + '</button></p>' +
     '<p><a href="https://uplozo.globlly.com/privacy">' + esc(T('privacy')) + '</a> · v' + esc(info.app || '') + '</p><div class="row"><button class="btn sec" id="cx">' + esc(T('close')) + '</button></div>', '#lg');
-  $('#lg', d).onchange = (e) => { store.set('lang', e.target.value); location.reload(); };
+  $('#lg', d).onchange = (e) => { store.set('lang', e.target.value); try { sessionStorage.setItem('uz.reloaded', '1'); } catch {} location.reload(); };
   $('#cl', d).onchange = (e) => store.set('cleanup', e.target.checked);
   $('#kp', d).onchange = (e) => store.set('keepPicker', e.target.checked);
   $('#rc', d).onchange = (e) => { store.set('recent', e.target.checked); if (!e.target.checked && A) A.recentDelete('all'); };
@@ -666,7 +678,11 @@ render();
 // First time opened from the home screen: show where Uplozo is in a form's file picker.
 if (A && A.setClipboardCheck) { A.setClipboardCheck(store.get('clipCheck', true)); A.pageReady(); }
 // A form field that asks for the camera opens it straight away; a shortcut or a form field opens the picker.
-if (info.capture && canCamera()) choose(false, true);
+// Not again after the page reloads itself (a language change): the person is in Settings, not picking a file.
+let reloaded = false;
+try { reloaded = sessionStorage.getItem('uz.reloaded') === '1'; sessionStorage.removeItem('uz.reloaded'); } catch {}
+if (reloaded) { /* stay on the screen */ }
+else if (info.capture && canCamera()) choose(false, true);
 else if (info.preset || (info.site && field)) choose(false);
 else if (info.mode === 'app' && !info.shared && !store.get('guideSeen', false)) openGuide();
 // Warm up reading the first file in the background so "Fix it" starts faster.

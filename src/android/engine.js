@@ -6,6 +6,7 @@ import { fitPdf, imagesToPdf, mergeToPdf, pdfPageToPng, pdfThumbs, pdfLock, shri
 import { officeToPdf } from '../lib/office-pdf.js';
 import { takenDate } from '../lib/exif.js';
 import { t, setLang } from '../lib/i18n.js';
+import './phone-words.js';
 
 // docs.js finds the pdf.js worker through the extension API; here it sits next to the page.
 if (!globalThis.chrome || !globalThis.chrome.runtime) globalThis.chrome = { runtime: { getURL: (p) => new URL(p, location.href).href } };
