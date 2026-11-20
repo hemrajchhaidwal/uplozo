@@ -41,7 +41,13 @@ export function scenesFor(n) {
   return base[n] || [...Array(n - 7).fill('stake'), 'stake', 'file', 'preset', 'fix', 'result', 'compare', 'end'];
 }
 
-export const fill = (t, v) => String(t ?? '').replace(/\{(before|after|px|limit)\}/g, (_, k) => v[k] || '');
+// {limit} already carries its unit ("10–200 KB", "max 200 KB"), so a writer's "{limit} KB" or "20 se {limit}" would
+// read "10–200 KB KB" or "20 se 20–100 KB": tidy() removes those doubles after filling.
+export const tidy = (s) => String(s)
+  .replace(/\b(KB|MB)(\s+\1)+\b/g, '$1')
+  .replace(/\b\d+\s*(?:se|to|from|-|–)\s*(\d+–\d+ (?:KB|MB))/g, '$1')
+  .replace(/\b(maximum|max|under|up to|upto|tak)\s+max (\d+ (?:KB|MB))/gi, '$1 $2');
+export const fill = (t, v) => tidy(String(t ?? '').replace(/\{(before|after|px|limit)\}/g, (_, k) => v[k] || ''));
 const unfilled = (t) => /\{(before|after|px|limit)\}/.test(t) || /\{\{/.test(t);
 
 async function demo(s, d, n, OUT, root) {

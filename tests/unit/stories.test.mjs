@@ -15,7 +15,7 @@ test('a Story set opens, keeps one idea per frame and answers its own quiz', () 
   assert.match(checkStories(quizLast).join(), /followed by its answer/);
   assert.match(checkStories([{ reel: 1, frames: [good[0].frames[2], ...good[0].frames.slice(0, 2)] }]).join(), /first frame must be the open/);
   assert.match(checkStories([{ reel: 1, frames: [good[0].frames[0]] }]).join(), /3 to 5 frames/);
-  assert.match(checkStories([{ reel: 5, frames: good[0].frames }]).join(), /reel must be 1 to 4/);
+  assert.match(checkStories([{ reel: 6, frames: good[0].frames }]).join(), /reel must be 1 to 5/);
 });
 
 test('Story frames carry no links, no long paragraphs and no unfilled numbers', () => {

@@ -2,7 +2,7 @@
 // frames in the Reels' style, and adds them to out-dir/manifest.json ("stories") for the posting task, which posts
 // each set on its Reel's day, after the Reel.
 //   node scripts/seo/stories.mjs stories.json out-dir
-// stories.json: an array of up to 4 sets, each { "reel": <1-4, the Reel it goes with>, "frames": [3 to 5 of
+// stories.json: an array of up to 5 sets, each { "reel": <1-5, the Reel it goes with>, "frames": [3 to 5 of
 //   { "kind": "open|middle|quiz|answer|close", "text": "big words, *yellow* and _red_", "sub": "optional small line",
 //     "options": ["A", "B"] (quiz only) }] }
 // The API can't add stickers (polls, quiz, links), so the ask is a quiz frame whose answer is the next frame, and the
@@ -17,10 +17,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const hl = (s) => esc(s).replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>');
 const words = (s) => String(s || '').replace(/[*_]/g, '').split(/\s+/).filter(Boolean).length;
 
-export function checkStories(sets, reels = 4) {
+export function checkStories(sets, reels = 5) {
   const p = [];
   if (!Array.isArray(sets)) return ['stories.json is not an array'];
-  if (sets.length > 4) p.push('more than 4 sets');
+  if (sets.length > 5) p.push('more than 5 sets');
   sets.forEach((s, k) => {
     const at = 'set ' + (k + 1);
     if (!Number.isInteger(s.reel) || s.reel < 1 || s.reel > reels) p.push(at + ': reel must be 1 to ' + reels);
@@ -69,7 +69,7 @@ async function main() {
   const mf = join(OUT, 'manifest.json');
   const m = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { date: new Date().toISOString().slice(0, 10), shorts: [] };
   const sets = JSON.parse(readFileSync(input, 'utf8'));
-  const problems = checkStories(sets, m.shorts.length || 4);
+  const problems = checkStories(sets, m.shorts.length || 5);
   if (problems.length) { console.log('stories skipped: ' + problems.join('; ')); process.exit(1); }
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();

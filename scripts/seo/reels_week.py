@@ -40,9 +40,16 @@ def kb(s):
     return None if not m else round(float(m.group(1)) * (1024 if m.group(2) == 'MB' else 1))
 
 
+def tidy(s):
+    # {limit} already carries its unit ("10–200 KB", "max 200 KB"): drop "KB KB" and "20 se 20–100 KB" doubles.
+    s = re.sub(r'\b(KB|MB)(\s+\1)+\b', r'\1', s)
+    s = re.sub(r'\b\d+\s*(?:se|to|from|-|–)\s*(\d+–\d+ (?:KB|MB))', r'\1', s)
+    return re.sub(r'\b(maximum|max|under|up to|upto|tak)\s+max (\d+ (?:KB|MB))', r'\1 \2', s, flags=re.I)
+
+
 def fill(v, vals):
     if isinstance(v, str):
-        return re.sub(r'\{(before|after|px|limit)\}', lambda m: vals.get(m.group(1), ''), v)
+        return tidy(re.sub(r'\{(before|after|px|limit)\}', lambda m: vals.get(m.group(1), ''), v))
     if isinstance(v, list): return [fill(x, vals) for x in v]
     if isinstance(v, dict): return {k: fill(x, vals) for k, x in v.items()}
     return v

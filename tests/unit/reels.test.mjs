@@ -54,3 +54,13 @@ test('the free voice gets Hindi script with numbers as Hindi words', async () =>
   assert.equal(speakable('1.2 MB'), 'एक दशमलव दो एमबी');
   assert.ok(hasDevanagari('फ़ोटो')); assert.ok(!hasDevanagari('photo'));
 });
+
+test('a filled {limit} never says its unit twice', async () => {
+  const { fill } = await import('../../scripts/seo/reels.mjs');
+  const v = { limit: '10–200 KB', before: '730 KB', after: '104 KB', px: '' };
+  assert.equal(fill('JEE Main ki photo {limit} KB tak chalti hai', v), 'JEE Main ki photo 10–200 KB tak chalti hai');
+  assert.equal(fill('JPG, 20 se {limit} KB', { limit: '20–100 KB' }), 'JPG, 20–100 KB');
+  assert.equal(fill('form max {limit} maangta hai', { limit: 'max 200 KB' }), 'form max 200 KB maangta hai');
+  assert.equal(fill('{before} se {after}', v), '730 KB se 104 KB');
+  assert.equal(fill('File too large. Maximum {limit} KB.', { limit: 'max 200 KB' }), 'File too large. Maximum 200 KB.');
+});

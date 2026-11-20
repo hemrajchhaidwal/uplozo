@@ -267,7 +267,7 @@ one scene per line (`scripts/seo/reel-demo.mjs`). Scripts about PDFs get the voi
 They are published as a GitHub release "Shorts <date>" with a cover image and a text file
 (title, description, hashtags) for each, and linked in the **Shorts** issue.
 
-**Social (Instagram, YouTube, Facebook, LinkedIn)**: the Monday run plans and writes the week's posts (4 Reels/Shorts, 1 carousel and
+**Social (Instagram, YouTube, Facebook, LinkedIn)**: the Monday run plans and writes the week's posts, one a day (5 Reels/Shorts, 2 carousels and
 a 3–5 frame Story set for each Reel) with the 13 Instagram skills in `.claude/skills/` (MIT, from
 github.com/Jakeschincariol/instagram-agent-skill):
 - **ig-audit**: the scheduled task "Uplozo Instagram audit" (Mondays ~8:17 India time) reads each post's real numbers from

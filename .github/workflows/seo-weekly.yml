@@ -19,7 +19,7 @@ concurrency:
 jobs:
   propose:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 160
     permissions: { contents: write, pull-requests: write, issues: write, checks: read, statuses: read, actions: read, id-token: write }
     env:
       # Pull requests opened with GitHub's built-in token never start CI (see AUTOMATION.md, step 2).
@@ -41,6 +41,15 @@ jobs:
           A=$(gh issue list --label ig-audit --state open --json number -q '.[0].number' 2>/dev/null || true)
           if [ -n "$A" ]; then gh issue view "$A" --json comments -q '.comments[-1].body // ""' > social-audit.md 2>/dev/null || true; fi
           [ -s social-audit.md ] || echo "No audit yet: there are no published posts with numbers to learn from." > social-audit.md
+          # What really went out in the last 4 weeks: the manifests of the last Shorts releases (the posting task posts
+          # exactly these). The plan must not repeat them; social/log.md alone was rewritten by re-runs and missed posts.
+          {
+            echo "# Posts from the last 4 weeks (newest first), from the Shorts releases"
+            for T in $(gh release list --limit 30 --json tagName -q '.[].tagName' | grep '^shorts-' | sort -r | head -4); do
+              rm -rf rel && mkdir rel && gh release download "$T" -p manifest.json -D rel 2>/dev/null || continue
+              jq -r --arg t "$T" '"\n## " + $t, (.shorts[]? | "- Reel · " + (.page // "") + " · " + (.title // "") + " · " + ((.caption // "") | split("\n")[0])), ((.carousels // [.carousel // empty])[] | "- Carousel · " + (.page // "") + " · " + (.alt // ""))' rel/manifest.json
+            done
+          } > recent-posts.md 2>/dev/null || echo "No earlier posts found." > recent-posts.md
       - if: steps.data.outputs.skip != '1'
         uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
@@ -138,18 +147,29 @@ jobs:
               0. /ig-audit: social-audit.md is last week's audit of our real posts (views, saves, shares, follows per
                  post). Its STOP and DO MORE lines override the defaults below; if it says there is too little data yet,
                  say so in social/plan.md and use the defaults. Never invent numbers it does not have.
+              0a. recent-posts.md is the real record of what went out in the last 4 weeks. Never repeat a page and angle
+                 from it (same page with the same point, even with a new hook, counts as a repeat), and do not reuse a hook
+                 formula from the last 2 weeks. This week must cover at least 3 different pages, and at least one Reel must
+                 use a page or a problem that is not in recent-posts.md at all: rotate through all 7 tools and all guides,
+                 and problems such as HEIC photos, a locked e-Aadhaar, merging marksheets, Word to PDF, pixel sizes, white
+                 background, thumb impression, PDF under 100 KB. The exam in season gets at most 2 posts a week.
+              0c. /ig-viral: with WebSearch, look at 3 to 5 recent Reels or Shorts in our niche (exam form photo or
+                 signature size, sarkari form uploads, India) and note in social/plan.md which formats and hooks beat their
+                 account's usual views. Take inspiration for one Reel; never copy one.
               0b. /ig-repurpose: take ONE of our guide pages as this week's long asset (the exam in season first, else the
                  page behind the top search): read its entry in site/content/exams.mjs or tools.mjs, list what it holds
                  (claims, numbers, mistakes, mechanisms, quotable lines, with counts) in social/plan.md, and build at
                  least the carousel and one Reel from it (mechanism or list = carousel, claim or mistake = Reel).
-              a. /ig-plan, as the skill recommends: 5 posts for the week, 4 Reels and 1 carousel, for the exams in season
+              a. /ig-plan, as the skill recommends for a daily account: 7 posts for the week, one a day, 5 Reels and 2
+                 carousels (on different pages), for the exams in season
                  first (findings.season), then the top searches. Use its mix: 1 Proof (only with our own real numbers
                  from the findings; otherwise another Teach), 1 to 2 Teach, 1 Opinion, a Story or an Offer (the
                  Chrome/Android app) each once a fortnight; never the same type back to back. Each post a different
-                 angle; the same page at most twice a week. They go out in this order: Mon Reel, Tue carousel, Thu Reel,
-                 Fri Reel, Sun Reel. Mix the types (Teach, Proof only with our own real numbers from the findings, Opinion,
-                 Offer for the Chrome/Android app at most once a fortnight). No theme from the last 14 days of
-                 social/log.md. Write social/plan.md.
+                 angle; the same page at most twice a week. They go out in this order (the posting task runs on Tuesday):
+                 Tue Reel 1, Wed carousel 1, Thu Reel 2, Fri Reel 3, Sat carousel 2, Sun Reel 4, Mon Reel 5. Mix the types (Teach, Proof only with our own real numbers from the findings, Opinion,
+                 Offer for the Chrome/Android app at most once a fortnight). No theme from recent-posts.md or the
+                 last 14 days of social/log.md. Always write a NEW social/plan.md for this week, headed with this run's
+                 date: never keep a plan an earlier run wrote, even one labelled for this week.
               b. Each Reel with /ig-reel: three hooks from .claude/skills/ig-reel/hooks.json scored with
                  `python3 .claude/skills/ig-reel/hookscore.py` (use the best; it must score 80+, else write better ones;
                  the scorer reads English stake words, so a hook in English-heavy Hinglish is fine), then 7–11 short
@@ -178,16 +198,18 @@ jobs:
                  not FLAGGED (the detector reads English, so a good Hinglish caption often stays at REVIEW; vary
                  sentence length: some of 3 to 6 words, some long; use contractions like "don't", "it's"; talk to one
                  person). Re-run caption.py after each rewrite.
-              d. The carousel with /ig-carousel and its caption (Job B), same rules (caption.py and detect.py), 6–10 slides.
+              d. The two carousels with /ig-carousel and their captions (Job B), same rules (caption.py and detect.py),
+                 6–10 slides each, on two different pages and in two different formats (for example a list and a myth vs
+                 fact).
               e. /ig-story: one Story set per Reel, posted on the Reel's day after it. Write stories.json (not committed):
-                 [{"reel": <1-4>, "frames": [{"kind": "open|middle|quiz|answer|close", "text": "...", "sub": "...",
+                 [{"reel": <1-5>, "frames": [{"kind": "open|middle|quiz|answer|close", "text": "...", "sub": "...",
                  "options": ["...", "..."]}]}], 3 to 5 frames: the open (what's happening today, tied to the Reel's
                  topic; never just "new Reel out"), the middle, a quiz with 2 or 3 options (stickers can't be added
                  automatically, so the answer is the next frame, kind "answer"), and a close that points to the link in
                  bio. One idea per frame, 14 words or fewer, "you" singular, Hinglish in Latin letters like the Reels,
                  *yellow* and _red_ highlights, no links. Only figures from our pages (never {placeholders}). Check with
                  `node -e "import('./scripts/seo/stories.mjs').then(m=>{const p=m.checkStories(JSON.parse(require('fs').readFileSync('stories.json','utf8')));console.log(p.join('; ')||'ok')})"`.
-            Write shorts.json (not committed), a JSON array of 4 in posting order, rendered by scripts/seo/reels_week.py:
+            Write shorts.json (not committed), a JSON array of 5 in posting order, rendered by scripts/seo/reels_week.py:
               {"title": "<YouTube title, under 70 characters>", "page": "/exams/<slug>/ or /tools/<slug>/",
                "preset": "<the page's photo or signature doc/preset id, e.g. photo or sign>", "pov": "<optional tag>",
                "beats": [{"say": "<the line as shown on screen, Hinglish in Latin letters>",
@@ -209,7 +231,8 @@ jobs:
             The Reel does the fix on our own page with a sample phone photo or signature, so write about a photo or
             signature on that page and include phone-file, phone-preset, phone-fix and counter. Never type result numbers:
             write {before}, {after}, {px} (pixels) and {limit} (the page's KB limit) in say, cards, chips, title, caption
-            and description; they are filled in from the real fix. The voice (Sarvam) reads "voice", and it mispronounces
+            and description; they are filled in from the real fix. {limit} already includes its unit ("10–200 KB" or
+            "max 200 KB"): write "limit {limit}", never "{limit} KB", "max {limit}" or "20 se {limit}". The voice (Sarvam) reads "voice", and it mispronounces
             Hindi written in Latin letters ("live" -> "liv", "dabao" -> "dabaav") and reads JEE, KB, PDF wrongly when they
             are written in Hindi script, so in "voice": every Hindi word and everyday loanword in Hindi script (फ़ोटो,
             फ़ॉर्म, लाइव, स्टेप, नोटिस, लिमिट, फ़ाइल, फ़्री, टैप, दबाओ), acronyms and brand names in English letters (JEE Main,
@@ -217,14 +240,21 @@ jobs:
             English sentences. "say" (shown on screen) stays in Roman Hinglish and may use digits.
             "hi" is only used by the free fallback voice: the same words in Devanagari, exam short forms letter by letter
             (जे ई ई), "KB" and {placeholders} as they are. No invented users, results or social proof; a story is tagged "POV".
-            and carousel.json (not committed), a JSON array of 1: {"page": "...", "slides": [{"head": "...", "body": "..."}],
+            and carousel.json (not committed), a JSON array of 2: {"page": "...", "slides": [{"head": "...", "body": "..."}],
             "caption": "...", "alt": "..."} (cover first, recap and the ask last; a body line starting with "- " becomes a list row; *word*
             is shown in italic). Only figures that are on that page. Check both with
             `node -e "JSON.parse(require('fs').readFileSync('shorts.json','utf8'));JSON.parse(require('fs').readFileSync('carousel.json','utf8'))"`.
-            Append one line per post to social/log.md (date · type · formula · first line · page) and commit social/
+            Finally the engagement skills, as drafts for Hemraj only (the automation never comments, replies or sends
+            DMs itself): write social/engage.md with /ig-comment (5 comments for real, recent posts in our niche that
+            /ig-viral found, each with its link), /ig-reply (3 ready replies to the questions people most often ask
+            under exam-form Reels, from our pages' FAQs) and /ig-dm (one keyword-delivery DM for "LINK" that sends the
+            matching page). On the first Monday of the month, also score the profile with /ig-profile from what our
+            site and social/voice.md say and put the top 3 fixes at the top of engage.md.
+            Append one line per post to social/log.md (date · type · formula · first line · page), never rewriting or
+            deleting earlier lines, and commit social/
             with your other changes.
           claude_args: >-
-            --max-turns 250
+            --max-turns 330
             --allowedTools "Read,Edit,Write,Glob,Grep,WebFetch,WebSearch,Bash(node *),Bash(python3 .claude/skills/*),Bash(.claude/skills/seo/scripts/claude-seo run *),Bash(npm ci*),Bash(npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *)"
       - name: Free offline voice (Kokoro, used when ElevenLabs is not set up or out of credits)
         if: steps.data.outputs.skip != '1' && hashFiles('shorts.json') != ''
