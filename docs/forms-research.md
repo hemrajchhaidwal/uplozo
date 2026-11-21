@@ -1,0 +1,28 @@
+# New forms to research
+
+The Maintainer's "new form" job (every few days) takes the first unchecked item, finds one real public form of that kind
+whose upload field shows its limits without logging in (or an official notice that states them), and copies the field's
+wording and limits into a fictional look-alike in `tests/test-site/portals.html` with a case in `tests/e2e/portals.mjs`.
+It never logs in, never submits, never picks a file on the real site (some sites upload the moment a file is chosen),
+and uses no logos or real body names on the look-alike.
+
+## Queue (top = next)
+
+- [ ] State public service commission application (e.g. RPSC, UPPSC, MPSC): photo, signature, certificates
+- [ ] State police or teacher recruitment: photo, signature, thumb
+- [ ] University admission (e.g. CUET-linked or state university portals): photo, signature, marksheet PDF
+- [ ] National Scholarship Portal or a state scholarship: income certificate, bank passbook, photo
+- [ ] Bank or insurance recruitment outside IBPS (e.g. LIC, RBI): photo, signature, thumb, declaration
+- [ ] Passport Seva or visa-style photo upload: photo with pixel and background rules
+- [ ] DigiLocker-style document upload or e-district certificate application: PDF size limits
+- [ ] Job portals with resume upload (PDF/DOCX limits)
+- [ ] School admission (RTE lottery forms): birth certificate, photo, address proof
+- [ ] Railway (RRB/RRC) group D or ALP: signature, SC/ST certificate
+
+## Done
+
+(The run moves items here with the date, the form's address, and the source of the limits.)
+
+## Notes
+
+(Forms that need a login or hid their limits, and why an item was skipped.)

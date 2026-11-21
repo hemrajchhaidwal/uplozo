@@ -2,6 +2,9 @@
 # "Uplozo nightly fixes and report", so it runs on GitHub with the repo already checked out):
 #   afternoon (~14:37 India time): keeps open work moving and adds ONE officially verified portal rule;
 #   night     (~22:32 India time): fixes up to two reported errors and writes the daily report.
+# Each run also does ONE research job, taking turns so each comes round every day and a half:
+#   new form (find a real form, copy its limits into a look-alike, test it), new file (try a hard file, fix what
+#   breaks) and quality review (look at every fixed file before/after; the picture is attached to the run).
 # Claude only edits and commits on today's branch. This workflow then re-runs every test itself, pushes the branch and
 # opens a pull request labeled "daily". When every test passes and it touches no sensitive file (privacy, permissions,
 # manifest, dependencies), the workflow merges it by itself (the owner chose this on 21 Nov 2026, so work never piles
@@ -36,6 +39,9 @@ jobs:
           BR="daily/$TODAY-$SUF"
           if git ls-remote --exit-code --heads origin "$BR" >/dev/null; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "$BR already exists: this run already happened."; fi
           echo "branch=$BR" >> "$GITHUB_OUTPUT"; echo "today=$TODAY" >> "$GITHUB_OUTPUT"
+          # The research job takes turns: form, file, quality (afternoon and night are consecutive turns).
+          N=$(( 10#$(TZ=Asia/Kolkata date +%j) * 2 + $([ "$MODE" = night ] && echo 1 || echo 0) ))
+          JOBS=(form file quality); echo "job=${JOBS[$(( N % 3 ))]}" >> "$GITHUB_OUTPUT"
           WAITING=$(gh pr list --state open --json labels -q '[.[] | select(any(.labels[]; .name == "daily" or .name == "auto-fix"))] | length')
           echo "waiting=$WAITING" >> "$GITHUB_OUTPUT"
           API=$(curl -s -m 10 https://api.uplozo.globlly.com/v1/health || true); echo "api=${API:-API not live}" | head -c 300 >> "$GITHUB_OUTPUT"; echo >> "$GITHUB_OUTPUT"
@@ -52,6 +58,7 @@ jobs:
           git config user.name "uplozo-maintainer[bot]"; git config user.email "uplozo@globlly.com"
           git checkout -b "${{ steps.ctx.outputs.branch }}"
           mkdir -p maint-out
+          command -v pdftoppm >/dev/null || sudo apt-get install -y -qq poppler-utils   # quality review renders PDF pages
       - if: steps.ctx.outputs.skip != '1'
         uses: anthropics/claude-code-action@v1
         with:
@@ -137,15 +144,43 @@ jobs:
               3. If any test fails on main itself (before your changes): `gh issue create --title "[nightly] tests failing
                  on main" --label auto-fix` with the failing test names and output.
 
+            RESEARCH JOB (both runs, after the work above; this run's job: ${{ steps.ctx.outputs.job }})
+              Skip it only if 4 or more PRs are waiting for review. Do just this run's job:
+              - form: take the first unchecked item in docs/forms-research.md. With web search and fetch, find ONE real
+                public form of that kind whose upload field states its limits without logging in, or the official notice
+                that states them (official sites only; never blogs or coaching sites for limits). Never log in, never
+                submit, never pick a file on the real site (some upload the moment a file is chosen). Copy the field's
+                exact limit wording into a new fictional look-alike section of tests/test-site/portals.html (a plain
+                descriptive name like "state commission", no logos, no real body names) and add a case to CASES in
+                tests/e2e/portals.mjs with an everyday file from tests/fixtures. Run `npm run e2e:portals`. If Uplozo
+                misreads it, fix src/ with the test that shows it. Move the item to Done with the date, the form's
+                address and the source of the limits. Change note only if src/ changed.
+              - file: take the first unchecked item in docs/file-research.md. Make that file with a small script in
+                tests/fixtures/ (named make-<thing>.mjs, generated shapes or text only, never a real person's photo or
+                document), add a check that runs it through Uplozo (tests/e2e/portals.mjs CASES or tests/e2e/run.mjs, or a
+                unit test in tests/unit for library code), and run it. If it fails, crashes, comes out the wrong way up,
+                too big, too small or unreadable, fix src/ so the test passes. Move the item to Done with what you found.
+              - quality: run `QUALITY_OUT=maint-out/quality npm run e2e:portals`, then
+                `node scripts/maint/quality-sheet.mjs maint-out/quality`. Read maint-out/quality/summary.md and LOOK at
+                maint-out/quality/sheet.png (and single files in that folder when something looks off): photos not
+                stretched, face area not cut off, background clean; signatures dark, readable and cropped close; PDF
+                pages sharp with text kept; nothing blurry or blocky; file sizes sensible within the limit (not just at the
+                floor). Any "detail kept" below 0.9 or "PDF text kept" below 95% needs a reason. Fix at most ONE real
+                problem in src/ with a test that measures it (pixels, size, text), or, if nothing is wrong, add one
+                quality check to tests/e2e/portals.mjs that would catch the worst thing you saw. Put the summary table
+                and your verdict in the report; the workflow attaches the sheet to the run.
+
             HEALTH CHECK (both runs)
               `node build.mjs && node build.mjs --test && node build.mjs --ask && node build.mjs --ask --test && node build.mjs --dev`,
-              then `npm test`, `PROGRESS=1 npm run e2e`, `npm run e2e:ask` and `(cd backend && npm test)`. Record pass counts.
+              then `npm test`, `PROGRESS=1 npm run e2e`, `npm run e2e:ask`, `npm run e2e:portals` and `(cd backend && npm test)`.
+              Record pass counts.
 
             FINISH
               Write a one-line PR title to maint-out/title.txt (e.g. "Daily: SSC photo and signature limits" or
               "Nightly: fix HEIC signature resize") and the PR body to maint-out/pr.md (what changed, source links, test
               results) if you committed anything. Then write the report to maint-out/report.md. It is posted on the
               "Maintainer reports" issue and GitHub notifies Hemraj. Plain words, no jargon.
+              Both reports add one short "Research (<job>)" part: what you looked at, what you found, what you fixed.
               Afternoon (under 150 words): what you did; the health check in one line; anything that needs him as a
               numbered list; else end with "Nothing needs you today."
               Night (under 250 words), in this order: 1. Headline: good, OK or needs attention. 2. Users: fixes, undos and
@@ -159,7 +194,7 @@ jobs:
               one line. If nothing needs him, end with "Nothing needs you today."
           claude_args: >-
             --max-turns 150
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(npm test*),Bash(npm run *),Bash(npm ci*),Bash(node *),Bash(PROGRESS=1 npm run *),Bash(cd backend && npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *),Bash(git fetch *),Bash(git checkout *),Bash(git rebase *),Bash(git merge-base *),Bash(gh issue list *),Bash(gh issue view *),Bash(gh issue comment *),Bash(gh issue create *),Bash(gh label create *),Bash(gh pr list *),Bash(gh pr view *),Bash(gh pr comment *),Bash(gh pr checks *),Bash(gh run list *),Bash(gh run view *),Bash(gh release list *),Bash(gh release view *)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(npm test*),Bash(npm run *),Bash(npm ci*),Bash(node *),Bash(QUALITY_OUT=*),Bash(pdftoppm *),Bash(pdftotext *),Bash(PROGRESS=1 npm run *),Bash(cd backend && npm test*),Bash(npx playwright *),Bash(git status*),Bash(git diff*),Bash(git log*),Bash(git show*),Bash(git add *),Bash(git commit *),Bash(git fetch *),Bash(git checkout *),Bash(git rebase *),Bash(git merge-base *),Bash(gh issue list *),Bash(gh issue view *),Bash(gh issue comment *),Bash(gh issue create *),Bash(gh label create *),Bash(gh pr list *),Bash(gh pr view *),Bash(gh pr comment *),Bash(gh pr checks *),Bash(gh run list *),Bash(gh run view *),Bash(gh release list *),Bash(gh release view *)"
       - name: Re-run the tests, push and open the pull request
         id: pr
         if: steps.ctx.outputs.skip != '1'
@@ -181,10 +216,11 @@ jobs:
           npm test > t-unit.log 2>&1; U=$?
           npm run e2e > t-e2e.log 2>&1; E=$?
           npm run e2e:ask > t-ask.log 2>&1; A=$?
+          npm run e2e:portals > t-portals.log 2>&1; P=$?
           (cd backend && npm test) > t-backend.log 2>&1; B=$?
           set -e
-          RESULT="unit: $([ $U = 0 ] && echo pass || echo FAIL) · browser: $(tail -1 t-e2e.log) · ask build: $(tail -1 t-ask.log) · backend: $(tail -1 t-backend.log)"
-          DRAFT=""; [ $U = 0 ] && [ $E = 0 ] && [ $A = 0 ] && [ $B = 0 ] || DRAFT="--draft"
+          RESULT="unit: $([ $U = 0 ] && echo pass || echo FAIL) · browser: $(tail -1 t-e2e.log) · ask build: $(tail -1 t-ask.log) · portals: $(tail -1 t-portals.log) · backend: $(tail -1 t-backend.log)"
+          DRAFT=""; [ $U = 0 ] && [ $E = 0 ] && [ $A = 0 ] && [ $P = 0 ] && [ $B = 0 ] || DRAFT="--draft"
           RISKY=$(git diff --name-only origin/main...HEAD | grep -E '^(src/lib/(telemetry|reporter)\.js|src/static/manifest\.json|backend/src/logic\.js|package(-lock)?\.json)$' || true)
           LABELS="daily"; WARN=""
           if [ -n "$RISKY" ]; then LABELS="$LABELS,needs-careful-review"; WARN="**Touches sensitive files:** $(echo $RISKY | tr ' ' ', '). Check these changes line by line.\n\n"; GH_TOKEN=$PAT gh label create needs-careful-review --force; fi
@@ -199,6 +235,10 @@ jobs:
             if GH_TOKEN=$PAT gh pr merge "$URL" --squash --delete-branch; then echo "merged=1" >> "$GITHUB_OUTPUT"
             else echo "::warning::Could not merge $URL automatically; it waits for review."; fi
           fi
+      - name: Attach the quality review pictures
+        if: always() && steps.ctx.outputs.skip != '1' && hashFiles('maint-out/quality/sheet.png') != ''
+        uses: actions/upload-artifact@v4
+        with: { name: "quality-review-${{ steps.ctx.outputs.today }}-${{ env.MODE }}", path: maint-out/quality/, retention-days: 30 }
       - name: Merge older automation pull requests that are green
         if: always() && steps.ctx.outputs.skip != '1'
         env: { PAT: "${{ secrets.AUTOMATION_PAT }}" }
@@ -221,6 +261,7 @@ jobs:
           {
             echo "### $([ "$MODE" = night ] && echo "Night report" || echo "Afternoon run") · ${{ steps.ctx.outputs.today }}"
             if [ -s maint-out/report.md ]; then cat maint-out/report.md; else echo "The run ended without a report: see [the log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."; fi
+            [ -f maint-out/quality/sheet.png ] && echo && echo "Quality review pictures (before/after): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID#artifacts"
             [ -n "${{ steps.pr.outputs.url }}" ] && echo && echo "Pull request: ${{ steps.pr.outputs.url }}$([ -n "${{ steps.pr.outputs.merged }}" ] && echo " (merged automatically: all tests passed)")"
           } > report.md
           gh issue comment "$N" --body-file report.md

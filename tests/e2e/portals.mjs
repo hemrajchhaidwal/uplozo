@@ -2,7 +2,7 @@
 // Each check picks an everyday file and expects the "portal" to accept what Uplozo hands it.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { readFileSync, mkdtempSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, existsSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { join, resolve, extname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -62,7 +62,24 @@ const CASES = [
   ['state-cert', 'small-cert.pdf', 'state portal: 1 KB digital PDF → padded to 50-300 KB, same pages'],
   ['dpi-photo', 'big-photo.jpg', '"scanned at 300 DPI": the JPG says 300 DPI inside'],
 ];
-for (const [id, file, name] of CASES) await check(name, async () => expectOk(await pick(id, file)));
+// QUALITY_OUT=<folder>: also save every file the "portal" received next to its original, with the card's quality
+// score, for the maintainer's quality review (scripts/maint/quality-sheet.mjs turns them into one picture).
+const QOUT = process.env.QUALITY_OUT;
+const quality = [];
+async function keep(id, file, r) {
+  if (!QOUT) return;
+  mkdirSync(QOUT, { recursive: true });
+  const ext = (t) => (t === 'application/pdf' ? 'pdf' : t === 'image/png' ? 'png' : 'jpg');
+  const out = `${id}-after.${ext(r.type)}`;
+  writeFileSync(join(QOUT, out), await page.evaluate(async (k) => { const f = document.getElementById(k).files[0]; const a = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }, id), 'base64');
+  const before = `${id}-before${extname(file).toLowerCase()}`;
+  copyFileSync(join(FIX, file), join(QOUT, before));
+  const ssim = Number(await page.locator('uplozo-card .card').first().getAttribute('data-ssim').catch(() => null)) || null;
+  const line = await page.locator('uplozo-card .cl').first().innerText().catch(() => '');
+  quality.push({ id, field: CASES.find((c) => c[0] === id)?.[2] || id, before, after: out, kbBefore: Math.round(statSync(join(FIX, file)).size / 1024), kbAfter: r.kb, type: r.type, ssim, card: line });
+  writeFileSync(join(QOUT, 'quality.json'), JSON.stringify(quality, null, 2));
+}
+for (const [id, file, name] of CASES) await check(name, async () => { const r = expectOk(await pick(id, file)); await keep(id, file, r); return r; });
 
 // Pixels of what the portal received: brightness of the corners (paper) and of the darkest pixel (ink), and how
 // much of the width the ink spans (cropped close).
@@ -79,6 +96,7 @@ const look = (id) => page.evaluate(async (k) => {
 
 await check('photographed signature (blue pen, shadow, table) → white paper, dark ink, cropped close, 140x60', async () => {
   const r = expectOk(await pick('photo-sig', 'signature-photo.jpg'));
+  await keep('photo-sig', 'signature-photo.jpg', r);
   const l = await look('photo-sig');
   if (l.corners < 245 || l.darkest > 60 || l.span < 0.75 || l.blueTint > 25) throw new Error(JSON.stringify({ r, l }));
   const line = await page.locator('uplozo-card .cl').innerText().catch(() => '');

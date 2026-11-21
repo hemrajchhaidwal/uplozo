@@ -177,6 +177,10 @@ The **Maintainer** workflow (`.github/workflows/maintainer.yml`, Claude Code on 
 
 - **~2:37 PM India time:** keeps open work moving, adds one officially verified portal rule, fixes one open bug, runs a health check and a real-site spot check.
 - **~10:32 PM:** fixes up to two of the day's errors and writes the daily report.
+- **Every run, one research job, taking turns** (each comes round every day and a half):
+  - **New form:** finds one real public form from `docs/forms-research.md` (state commissions, universities, scholarships, banks…), copies its upload limits into a look-alike in `tests/test-site/portals.html` and tests Uplozo on it. It never logs in, submits or picks a file on the real site.
+  - **New file:** tries one hard file from `docs/file-research.md` (WhatsApp photos, sideways photos, 48 MP photos, notebook signatures, scanned PDFs…) and fixes whatever breaks, with a test.
+  - **Quality review:** runs every look-alike form, puts each file before and after side by side (`scripts/maint/quality-sheet.mjs`), looks at them (face not cut off, signature readable, PDF text sharp) and fixes the worst problem. The picture is attached to the run; the report links to it.
 
 Claude only commits; the workflow re-runs every test itself, then pushes a `daily/...` branch and opens a pull request labeled `daily` (a draft if a test fails). **When every test passes and nothing sensitive changed, the workflow merges it by itself** (you chose this on 21 Nov 2026 so work never piles up waiting for review). Pull requests that touch privacy, permissions, the manifest, dependencies or `.github/` still wait for you, labeled `needs-careful-review`. Each run also merges older `daily` pull requests whose checks are green. Merging only makes a pre-release: nothing reaches the Chrome Web Store until the live Chrome test passes. It can also be started by hand: Actions → Maintainer → Run workflow (afternoon or night).
 
