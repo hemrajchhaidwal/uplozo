@@ -79,7 +79,20 @@ async function keep(id, file, r) {
   quality.push({ id, field: CASES.find((c) => c[0] === id)?.[2] || id, before, after: out, kbBefore: Math.round(statSync(join(FIX, file)).size / 1024), kbAfter: r.kb, type: r.type, ssim, card: line });
   writeFileSync(join(QOUT, 'quality.json'), JSON.stringify(quality, null, 2));
 }
-for (const [id, file, name] of CASES) await check(name, async () => { const r = expectOk(await pick(id, file)); await keep(id, file, r); return r; });
+const detailKept = {};
+for (const [id, file, name] of CASES) await check(name, async () => {
+  const r = expectOk(await pick(id, file)); await keep(id, file, r);
+  const s = Number(await page.locator('uplozo-card .card').first().getAttribute('data-ssim').catch(() => null)) || null;
+  if (s) detailKept[id] = { ssim: s, kb: r.kb, type: r.type };
+  return r;
+});
+// Quality guard (maintainer quality review): a picture that went through Uplozo keeps its detail (card score at least
+// 0.9, so nothing blurry or blocky) and a photo is not squeezed to a tiny file when the limit allows much more.
+await check('quality: every fixed photo keeps detail 0.9 or more and is not squeezed to the size floor', async () => {
+  const bad = Object.entries(detailKept).filter(([, v]) => v.ssim < 0.9 || (v.type === 'image/jpeg' && v.kb < 5));
+  if (bad.length) throw new Error(bad.map(([k, v]) => k + ' ' + JSON.stringify(v)).join('; '));
+  return { checked: Object.keys(detailKept).length, lowest: Math.min(...Object.values(detailKept).map((v) => v.ssim)) };
+});
 
 // Pixels of what the portal received: brightness of the corners (paper) and of the darkest pixel (ink), and how
 // much of the width the ink spans (cropped close).
