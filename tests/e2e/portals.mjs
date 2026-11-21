@@ -94,6 +94,16 @@ const look = (id) => page.evaluate(async (k) => {
   return { w: W, h: H, corners: Math.round(corners), darkest: Math.round(darkest), span: +((x1 - x0 + 1) / W).toFixed(2), blueTint: n ? Math.round(blue / n) : 0 };
 }, id);
 
+await check('PNG signatures (neet-sig, ssc-sig, upsc-sig) come out as dark ink on white paper, cropped close', async () => {
+  const out = {};
+  for (const id of ['neet-sig', 'ssc-sig', 'upsc-sig']) {
+    const l = await look(id);
+    if (l.corners < 245 || l.darkest > 60 || l.span < 0.75) throw new Error(id + ' ' + JSON.stringify(l));
+    out[id] = l;
+  }
+  return out;
+});
+
 await check('photographed signature (blue pen, shadow, table) → white paper, dark ink, cropped close, 140x60', async () => {
   const r = expectOk(await pick('photo-sig', 'signature-photo.jpg'));
   await keep('photo-sig', 'signature-photo.jpg', r);
