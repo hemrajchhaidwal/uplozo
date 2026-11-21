@@ -14,7 +14,12 @@ Work only in tabs you open yourself, and close only those. Never touch, read or 
 4. If `version` ≠ the release version:
    1. Run `UZ.dev('reload')`.
    2. Wait 5 s, reload the tab, and paste the helpers again.
-   3. If the version still doesn't match: **verdict BLOCKED**, with the message "Click the reload icon on Uplozo DEV in chrome://extensions".
+   3. If the version still doesn't match, look at `id` in the status reply. Chrome works out an unpacked copy's ID from
+      its folder: loaded from /Users/admin/uplozo/dev-build it is `gieaggdfngmafnabpnlfgkgdbplahama`.
+      - A different `id` (or none): **verdict BLOCKED**, with the message "Uplozo DEV is loaded from another folder, so
+        it never gets the new version. In chrome://extensions: Remove Uplozo DEV, then Load unpacked and choose the
+        dev-build folder inside uplozo in your home folder."
+      - The same `id`: **verdict BLOCKED**, with the message "Click the reload icon on Uplozo DEV in chrome://extensions".
 5. Run `UZ.dev('backup')` and check that the reply has `backup` (not null). If it doesn't: **stop, verdict BLOCKED** ("backup failed"), and change nothing.
    - A backup left by an earlier run that stopped half-way is kept, never replaced, so the owner's own data is what comes back.
 6. Run `UZ.dev('reset')`, then `UZ.dev('settings', { autoHideMs: 0 })` so cards stay open for screenshots.

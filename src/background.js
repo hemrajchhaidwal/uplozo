@@ -80,7 +80,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         await local.set(keep.data || {});
       }
       const b = await backup();
-      reply({ ok: true, version, settings: await settings(), backup: b ? { at: b.at, keys: Object.keys(b.data || {}).length } : null });
+      // id: Chrome derives an unpacked copy's ID from its folder, so the live test can tell if DEV is loaded from the wrong folder.
+      reply({ ok: true, version, id: chrome.runtime.id, settings: await settings(), backup: b ? { at: b.at, keys: Object.keys(b.data || {}).length } : null });
     })();
     return true;
   }
