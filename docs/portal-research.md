@@ -15,7 +15,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
   - 2026-11-15, not confirmed: the official upsconline.gov.in OTRP FAQ says JPG, 20-300 KB, 350x350 to 1000x1000 px, but the 2026 notices (CAPF, IES/ISS) are reported as photo 20-200 KB and signature 20-100 KB. The CAPF notice text has no KB numbers, the IES/ISS and ESE notice PDFs returned HTTP 504, and the instruction PDF returned 404. Needs one readable current notice to settle.
-- [ ] NTA JEE Main (jeemain.nta.ac.in): photo, signature, category certificate
+  - 2026-11-21, still blocked: the CAPF and IES/ISS notice PDFs and the upsconline.nic.in instruction PDF all return HTTP 404 from the runner. Search snippets repeat 20-200 KB photo and 20-100 KB signature but the text could not be read, so nothing was added.
 - [ ] NTA CUET (cuet.nta.nic.in): photo, signature
 - [ ] SBI careers (sbi.co.in/web/careers, ibpsonline.ibps.in/sbi*): photo, signature, thumb, declaration
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
@@ -38,6 +38,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
+- 2026-11-21 NTA JEE Main: photo JPG 10–200 KB, signature JPG 10–100 KB, Class 10 / disability / physical-limitation certificate and non-Indian passport PDF 50–300 KB; no pixel sizes stated. Source: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf (Information Bulletin JEE (Main) 2027). Host jeemain.nta.nic.in (as named in the bulletin), not tested against the live portal.
 - 2026-11-11 SSC signature: JPEG 10–20 KB, about 6.0 × 2.0 cm (no resolution stated, so no pixels). Source: https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf
 - 2026-11-13 IBPS: photo, signature, left thumb impression, handwritten declaration. Source: https://www.ibps.in/wp-content/uploads/CRP-RRBs-XV-notification.pdf (dimensions are marked "preferred" in the notice).
 - 2026-11-14 NTA NEET UG: photo JPG 10–200 KB, signature JPG 10–100 KB, category certificate PDF 50–300 KB. Source: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf (Information Bulletin NEET (UG)-2026, linked from neet.nta.nic.in/document/information-bulletin-english/).
