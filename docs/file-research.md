@@ -6,7 +6,6 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] WhatsApp-forwarded photo (already heavily compressed JPEG, 1600 px, no EXIF) into a 20–50 KB photo field
 - [ ] Photo with EXIF rotation (taken sideways) into a portrait photo field: must come out upright
 - [ ] Very large phone photo (48 MP, 12000 × 9000) into a 50 KB field: no crash, no "out of memory"
 - [ ] Dark, low-light signature photo with a grey page and shadow
@@ -23,4 +22,4 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
-(The run moves items here with the date and what it found.)
+- 2026-11-22 WhatsApp-forwarded photo (1200×1600, quality 0.3 JPEG, no EXIF, 19 KB, made by tests/fixtures/make-whatsapp-photo.mjs) into a 20–50 KB, exactly 200×230 field: passed with no change to src/. Case `face-photo` in tests/e2e/portals.mjs.
