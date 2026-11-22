@@ -139,7 +139,7 @@ The screenshots are real captures of the extension running on a demo form (`scri
 
 **Data usage** (version 0.6 and later). Tick these, with the notes in brackets for your own reference:
 
-- **Personally identifiable information:** yes. Only an email address a user chooses to type into "Report a problem", for a reply.
+- **Personally identifiable information:** yes. Only an email address a user chooses to type into "Report a problem", for a reply and one email when that problem is fixed.
 - **Web history:** yes. Only site names (hostnames, never full addresses) where an upload fix failed, and only if the user turns on "Include site names in reports". Off by default.
 - **Website content:** yes. Only the error message a site showed after an upload, and only with "Include site names" on.
 - **User activity:** yes. Anonymous daily counts of fixes, undos and retries, and error reports. No identifiers, can be turned off.

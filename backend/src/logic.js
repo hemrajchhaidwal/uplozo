@@ -168,3 +168,75 @@ export async function whoHash(ip, day, salt) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
   return [...h.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+// ---- "It's fixed" email -------------------------------------------------------------
+// A person who wrote a report and left an email gets ONE email, once the fix is in a published version.
+
+const NOTIFY_DAYS = 120; // after this, a report that is still open is too old to write about
+
+/**
+ * @param f feedback row (email, version, created)
+ * @param issue its GitHub issue ({state, state_reason, closed_at}) or null
+ * @param release the newest published (non-pre) release ({tag_name, created_at, prerelease, draft}) or null
+ * @returns 'send' | 'wait' | 'skip'
+ */
+export function fixedNotice(f, issue, release, now = Date.now()) {
+  if (!f || !f.email) return 'skip';
+  if (f.category === 'idea') return 'skip'; // an idea isn't a problem to announce as fixed; Hemraj replies by hand
+  if (!issue || !issue.state) return 'wait';
+  if (issue.state !== 'closed') return now - f.created > NOTIFY_DAYS * 86400000 ? 'skip' : 'wait';
+  // Closed as "not planned" or "duplicate": there is no fix to announce.
+  if (issue.state_reason && issue.state_reason !== 'completed') return 'skip';
+  if (!release || release.prerelease || release.draft) return 'wait';
+  const v = String(release.tag_name || '').replace(/^v/, '');
+  if (!/^\d+(\.\d+){1,3}$/.test(v)) return 'wait';
+  // The release must be built after the fix landed (releases are built from main), and be newer than theirs.
+  const closed = Date.parse(issue.closed_at || ''), built = Date.parse(release.created_at || '');
+  if (!(built > closed)) return 'wait';
+  if (f.version && /^\d/.test(f.version) && cmpVersion(v, f.version) <= 0) return 'wait';
+  return 'send';
+}
+
+/** The email itself: plain text, English or Hindi, no copy of what they wrote. */
+export function fixedEmail(f, version) {
+  const site = f.host ? f.host : '';
+  const day = new Date(f.created || Date.now()).toISOString().slice(0, 10);
+  if (String(f.lang || '').toLowerCase().startsWith('hi')) {
+    return {
+      subject: 'Uplozo: आपकी बताई समस्या ठीक हो गई',
+      text: [
+        'नमस्ते,',
+        '',
+        `आपने ${day} को Uplozo में एक समस्या बताई थी${site ? ` (${site} पर)` : ''}। वह Uplozo ${version} में ठीक हो गई है।`,
+        '',
+        'Chrome Uplozo को अपने आप अपडेट करता है, आम तौर पर एक-दो दिन में। अभी देखना हो तो chrome://extensions खोलें और Uplozo का वर्ज़न देखें।',
+        '',
+        'कृपया फ़ाइल एक बार फिर से चुनकर देखें। अगर अब भी ठीक न हो, तो बस इस ईमेल का जवाब दें।',
+        '',
+        'धन्यवाद,',
+        'Hemraj, Uplozo',
+        'https://uplozo.globlly.com',
+        '',
+        'यह एक ही ईमेल है, आपकी रिपोर्ट के जवाब में। हम आपको और कोई ईमेल नहीं भेजेंगे।',
+      ].join('\n'),
+    };
+  }
+  return {
+    subject: 'Uplozo: the problem you reported is fixed',
+    text: [
+      'Hi,',
+      '',
+      `On ${day} you told us about a problem with Uplozo${site ? ` on ${site}` : ''}. It is fixed in Uplozo ${version}.`,
+      '',
+      'Chrome updates Uplozo by itself, usually within a day or two. To check now, open chrome://extensions and look at the Uplozo version.',
+      '',
+      'Please pick your file again. If it still goes wrong, just reply to this email.',
+      '',
+      'Thanks,',
+      'Hemraj, Uplozo',
+      'https://uplozo.globlly.com',
+      '',
+      'This is a one-time email in reply to your report. We won\'t email you again.',
+    ].join('\n'),
+  };
+}

@@ -30,8 +30,11 @@ RULE_MIN_SUPPORT = "3"                # different people (on different days or d
 RULE_WITHDRAW_BAD = "3"               # Undo / still rejected reports that take a community rule down
 ISSUE_MIN_FAILURE = "2"               # reports before a bug gets a GitHub issue
 ISSUE_MIN_CANNOT_FIT = "5"
+MAIL_FROM = "Uplozo <uplozo@globlly.com>"   # "it's fixed" emails (the domain must be verified in Resend)
+MAIL_REPLY_TO = "uplozo@globlly.com"
 
 # Secrets (set with `npx wrangler secret put NAME`, never written here):
 #   GITHUB_TOKEN  fine-grained token for the repo: Issues read & write
 #   ADMIN_TOKEN   any long random string, for /admin/summary
 #   SALT          any long random string, for hashing IP addresses
+#   RESEND_API_KEY  optional: lets the API send the one-time "your problem is fixed" email (resend.com)

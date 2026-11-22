@@ -241,14 +241,19 @@ jobs:
         with: { name: "quality-review-${{ steps.ctx.outputs.today }}-${{ env.MODE }}", path: maint-out/quality/, retention-days: 30 }
       - name: Merge older automation pull requests that are green
         if: always() && steps.ctx.outputs.skip != '1'
-        env: { PAT: "${{ secrets.AUTOMATION_PAT }}" }
+        # Reading PRs and their check results uses this run's own token (it has checks/statuses read; the
+        # fine-grained AUTOMATION_PAT doesn't, and asking it for check results failed run #24). Only the merge
+        # itself uses the PAT, so the merge starts the Release workflow. A problem here never fails the run.
+        env: { PAT: "${{ secrets.AUTOMATION_PAT }}", GH_TOKEN: "${{ github.token }}" }
         run: |
           # Open "daily" PRs (not drafts, not needing a careful human read) whose checks all passed and which merge cleanly.
-          for N in $(GH_TOKEN=$PAT gh pr list --state open --label daily --json number,isDraft,labels -q '.[] | select(.isDraft | not) | select(all(.labels[]; .name != "needs-careful-review" and .name != "from-user-report")) | .number'); do
-            FILES=$(GH_TOKEN=$PAT gh pr diff "$N" --name-only)
+          LIST=$(gh pr list --state open --label daily --json number,isDraft,labels -q '.[] | select(.isDraft | not) | select(all(.labels[]; .name != "needs-careful-review" and .name != "from-user-report")) | .number') || { echo "::warning::could not list pull requests"; exit 0; }
+          for N in $LIST; do
+            FILES=$(gh pr diff "$N" --name-only) || { echo "::warning::could not read #$N"; continue; }
             if echo "$FILES" | grep -qE '^(\.github/|store/|src/lib/(telemetry|reporter)\.js$|src/static/manifest\.json$|backend/src/logic\.js$|package(-lock)?\.json$)'; then echo "#$N touches sensitive files: left for review"; continue; fi
-            STATE=$(GH_TOKEN=$PAT gh pr view "$N" --json mergeable,statusCheckRollup -q '[.mergeable, ([.statusCheckRollup[]? | (.conclusion // .state)] | map(select(. != "SUCCESS" and . != "SKIPPED" and . != "NEUTRAL")) | length)] | @tsv')
-            M=$(echo "$STATE" | cut -f1); BAD=$(echo "$STATE" | cut -f2)
+            STATE=$(gh pr view "$N" --json state,mergeable,statusCheckRollup -q '[.state, .mergeable, ([.statusCheckRollup[]? | (.conclusion // .state)] | map(select(. != "SUCCESS" and . != "SKIPPED" and . != "NEUTRAL")) | length)] | @tsv') || { echo "::warning::could not read the checks of #$N"; continue; }
+            S=$(echo "$STATE" | cut -f1); M=$(echo "$STATE" | cut -f2); BAD=$(echo "$STATE" | cut -f3)
+            [ "$S" = OPEN ] || { echo "#$N is already $S"; continue; }
             if [ "$M" = MERGEABLE ] && [ "$BAD" = 0 ]; then
               GH_TOKEN=$PAT gh pr merge "$N" --squash --delete-branch && echo "merged #$N" || echo "::warning::could not merge #$N"
             else echo "#$N not ready (mergeable=$M, checks not passed=$BAD)"; fi

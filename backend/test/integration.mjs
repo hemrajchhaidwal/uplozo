@@ -9,7 +9,7 @@ const PERSIST = '.wrangler-test';
 const env = { ...process.env, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', WRANGLER_SEND_METRICS: 'false', CI: '1' };
 
 // ---- stand-in GitHub ----
-const gh = { issues: new Map(), calls: [], next: 1 };
+const gh = { issues: new Map(), calls: [], next: 1, release: null, mails: [] };
 const ghServer = createServer((req, res) => {
   let body = ''; req.on('data', (c) => (body += c)); req.on('end', () => {
     const j = body ? JSON.parse(body) : null;
@@ -23,11 +23,14 @@ const ghServer = createServer((req, res) => {
       if (req.method === 'PATCH') { Object.assign(is, j); return send(200, is); }
     }
     if (req.method === 'POST' && /\/issues\/\d+\/comments$/.test(req.url)) return send(201, { id: 1 });
+    if (req.method === 'GET' && req.url === '/repos/test/uplozo/releases/latest') return gh.release ? send(200, gh.release) : send(404, {});
+    // Stand-in for the email service (Resend).
+    if (req.method === 'POST' && req.url === '/mail') { gh.mails.push({ ...j, auth: req.headers.authorization, key: req.headers['idempotency-key'] }); return send(200, { id: 'm' + gh.mails.length }); }
     send(404, {});
   });
 }).listen(GH);
 
-writeFileSync('.dev.vars', ['GITHUB_TOKEN=test-token', 'ADMIN_TOKEN=admin-test', 'SALT=test-salt', 'GITHUB_API=http://127.0.0.1:' + GH, 'GITHUB_REPO=test/uplozo'].join('\n'));
+writeFileSync('.dev.vars', ['GITHUB_TOKEN=test-token', 'ADMIN_TOKEN=admin-test', 'SALT=test-salt', 'GITHUB_API=http://127.0.0.1:' + GH, 'GITHUB_REPO=test/uplozo', 'RESEND_API_KEY=mail-test', 'MAIL_API=http://127.0.0.1:' + GH + '/mail'].join('\n'));
 rmSync(PERSIST, { recursive: true, force: true });
 execSync(`npx wrangler d1 migrations apply uplozo --local --persist-to ${PERSIST}`, { env, stdio: 'pipe' });
 try { await fetch(BASE + '/v1/health'); console.error('Port ' + PORT + ' is already in use: stop the other wrangler dev first.'); process.exit(2); } catch { /* free */ }
@@ -129,6 +132,33 @@ await check('a fixed issue is not reopened by people still on the old version, b
   await hourly();
   if (is.state !== 'open' || !is.labels.includes('regression')) throw new Error(JSON.stringify(is));
   return 'reopened with label regression';
+});
+
+await check('a fixed report gets ONE "it\'s fixed" email, only after the fix is in a published version', async () => {
+  const r = await (await post('/v1/feedback', { schema: 1, version: '0.6.2', lang: 'hi', category: 'not_caught', text: 'popup', email: 'sita@example.com', host: 'rajeoffice.rajasthan.gov.in' }, '10.0.8.1')).json();
+  await hourly();
+  const is = [...gh.issues.values()].find((i) => i.body.includes('uplozo-feedback: ' + r.id + ' '));
+  if (!is) throw new Error('no issue');
+  gh.release = { tag_name: 'v0.6.14', created_at: new Date(Date.now() - 3600e3).toISOString(), prerelease: false, draft: false };
+  await hourly();
+  if (gh.mails.length) throw new Error('emailed while the issue was open');
+  Object.assign(is, { state: 'closed', state_reason: 'completed', closed_at: new Date(Date.now() - 60e3).toISOString() });
+  await hourly();
+  if (gh.mails.length) throw new Error('emailed before a release with the fix was published');
+  gh.release = { tag_name: 'v0.6.15', created_at: new Date().toISOString(), prerelease: true, draft: false };
+  await hourly();
+  if (gh.mails.length) throw new Error('emailed for a pre-release');
+  gh.release.prerelease = false;
+  await hourly();
+  await hourly();
+  const mine = gh.mails.filter((m) => m.to[0] === 'sita@example.com');
+  if (mine.length !== 1) throw new Error('emails sent: ' + mine.length);
+  const m = mine[0];
+  if (m.auth !== 'Bearer mail-test' || !m.key || !/0\.6\.15/.test(m.text) || !/ठीक/.test(m.subject) || m.reply_to !== 'uplozo@globlly.com') throw new Error(JSON.stringify(m));
+  if (gh.mails.some((x) => x.to[0] === 'ravi@example.com')) throw new Error('emailed someone whose issue is still open');
+  const row = sql('SELECT notify_state, notified_version FROM feedback WHERE id = ' + r.id);
+  if (!row.includes('sent') || !row.includes('0.6.15')) throw new Error(row);
+  return { subject: m.subject, from: m.from };
 });
 
 await check('setup check: one test report + run-hourly?minFailure=1 opens an issue', async () => {

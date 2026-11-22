@@ -48,10 +48,14 @@ jobs:
           GH_ISSUES_TOKEN: ${{ secrets.AUTOMATION_PAT }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           SALT: ${{ secrets.SALT }}
+          # Optional: without it the "your problem is fixed" emails are simply not sent.
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           for v in GH_ISSUES_TOKEN ADMIN_TOKEN SALT; do [ -n "${!v}" ] || { echo "::error::Repository secret for $v is missing (run scripts/setup-cloudflare.sh)."; exit 1; }; done
           umask 077; F=$(mktemp)
-          jq -n --arg g "$GH_ISSUES_TOKEN" --arg a "$ADMIN_TOKEN" --arg s "$SALT" '{GITHUB_TOKEN: $g, ADMIN_TOKEN: $a, SALT: $s}' > "$F"
+          jq -n --arg g "$GH_ISSUES_TOKEN" --arg a "$ADMIN_TOKEN" --arg s "$SALT" --arg r "$RESEND_API_KEY" \
+            '{GITHUB_TOKEN: $g, ADMIN_TOKEN: $a, SALT: $s} + (if $r == "" then {} else {RESEND_API_KEY: $r} end)' > "$F"
+          [ -n "$RESEND_API_KEY" ] && echo "Fixed-problem emails: on" || echo "Fixed-problem emails: off (no RESEND_API_KEY secret)"
           set -o pipefail
           npx wrangler deploy --secrets-file "$F" | tee "$RUNNER_TEMP/deploy.log"
           rm -f "$F"

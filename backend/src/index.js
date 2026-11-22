@@ -4,8 +4,9 @@
 //   GET  /v1/rules      community rules every install downloads (data only)
 //   GET  /v1/health
 //   GET  /admin/summary, /admin/feedback/:id, POST /admin/rules   (Bearer ADMIN_TOKEN)
-// Hourly cron: publish/withdraw community rules, open/update/reopen GitHub issues, delete old data.
-import { cleanEvent, canonicalRule, decideRules, shouldWithdraw, issueAction, issueForError, issueForFeedback, safeJson, dayOf, whoHash, cmpVersion } from './logic.js';
+// Hourly cron: publish/withdraw community rules, open/update/reopen GitHub issues, email people whose reported
+// problem is fixed in a published version (only if they left an email), delete old data.
+import { cleanEvent, canonicalRule, decideRules, shouldWithdraw, issueAction, issueForError, issueForFeedback, fixedNotice, fixedEmail, safeJson, dayOf, whoHash, cmpVersion } from './logic.js';
 import { cleanHost, cleanField, scrub } from '../../src/lib/telemetry.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' };
@@ -118,10 +119,22 @@ async function gh(env, method, path, body) {
   return res.status === 204 ? {} : res.json();
 }
 
+// ---- Email (Resend) ----------------------------------------------------------------
+// Only used for the one-time "your problem is fixed" email. Without RESEND_API_KEY nothing is sent.
+
+async function sendMail(env, to, { subject, text }, key) {
+  const res = await fetch(env.MAIL_API || 'https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json', 'idempotency-key': key, 'user-agent': 'uplozo-api' },
+    body: JSON.stringify({ from: env.MAIL_FROM || 'Uplozo <uplozo@globlly.com>', to: [to], reply_to: env.MAIL_REPLY_TO || 'uplozo@globlly.com', subject, text }),
+  });
+  if (!res.ok) throw new Error('mail: ' + res.status + ' ' + (await res.text()).slice(0, 200));
+}
+
 // ---- Hourly job -------------------------------------------------------------------
 
 export async function hourly(env, now = Date.now()) {
-  const log = { published: 0, withdrawn: 0, opened: 0, commented: 0, reopened: 0, feedback: 0, errors: [] };
+  const log = { published: 0, withdrawn: 0, opened: 0, commented: 0, reopened: 0, feedback: 0, toldFixed: 0, errors: [] };
   const minSupport = num(env.RULE_MIN_SUPPORT, 3), minBad = num(env.RULE_WITHDRAW_BAD, 3);
 
   // 1. Community rules: publish limits that enough different people's sites stated.
@@ -193,6 +206,31 @@ export async function hourly(env, now = Date.now()) {
       if (r.number) { await env.DB.prepare('UPDATE feedback SET issue_number = ?2 WHERE id = ?1').bind(f.id, r.number).run(); log.feedback++; }
       else if (r.skipped) break;
     } catch (e) { log.errors.push(String(e.message)); break; }
+  }
+
+  // 4b. People who left an email get one "it's fixed" email once the fix is in a published version.
+  if (env.RESEND_API_KEY) {
+    const { results: waiting } = await env.DB.prepare(`SELECT * FROM feedback WHERE email IS NOT NULL AND issue_number IS NOT NULL AND notify_state IS NULL
+      ORDER BY COALESCE(notify_checked, 0), id LIMIT 10`).all();
+    let release = null;
+    if (waiting.length) {
+      try { release = await gh(env, 'GET', '/releases/latest'); } catch (e) { log.errors.push(String(e.message)); }
+    }
+    for (const f of release && !release.skipped ? waiting : []) {
+      try {
+        const issue = await gh(env, 'GET', '/issues/' + f.issue_number);
+        const act = fixedNotice(f, issue, release, now);
+        if (act === 'send') {
+          const version = release.tag_name.replace(/^v/, '');
+          await sendMail(env, f.email, fixedEmail(f, version), 'uplozo-fixed-' + f.id);
+          await env.DB.prepare("UPDATE feedback SET notify_state = 'sent', notified_version = ?2, notify_checked = ?3 WHERE id = ?1").bind(f.id, version, now).run();
+          await gh(env, 'POST', '/issues/' + f.issue_number + '/comments', { body: 'The person who wrote this report was emailed that it is fixed in ' + version + ' (their email stays in the database, not here).' }).catch(() => {});
+          log.toldFixed++;
+        } else {
+          await env.DB.prepare('UPDATE feedback SET notify_state = ?2, notify_checked = ?3 WHERE id = ?1').bind(f.id, act === 'skip' ? 'skipped' : null, now).run();
+        }
+      } catch (e) { log.errors.push(String(e.message)); }
+    }
   }
 
   // 5. Keep only what's needed.

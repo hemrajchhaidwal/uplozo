@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanEvent, canonicalRule, decideRules, shouldWithdraw, issueAction, issueForError, issueForFeedback, cmpVersion } from '../src/logic.js';
+import { cleanEvent, canonicalRule, decideRules, shouldWithdraw, issueAction, issueForError, issueForFeedback, cmpVersion, fixedNotice, fixedEmail } from '../src/logic.js';
 
 test('server re-cleans what clients send (old or modified clients)', () => {
   const e = cleanEvent({ type: 'error', code: 'img<script>TooBig', msg: 'failed for https://x.com/a?b=1 user@mail.com 9876543210', host: '1.2.3.4', field: 'photo', size: 'huge', stack: 'at https://evil/x.js' });
@@ -69,4 +69,34 @@ test('issue texts: labels for the fixing agent, no email in feedback issues', ()
   const f = issueForFeedback({ id: 5, category: 'rejected', text: 'site said no', email: 'a@b.com', host: 'ssc.gov.in', fix: '{"toKB":40}' });
   assert.ok(!f.body.includes('a@b.com'));
   assert.ok(f.labels.includes('triage'));
+});
+
+test('"it\'s fixed" email: only once the fix is in a published version newer than theirs', () => {
+  const now = Date.parse('2026-11-22T10:00:00Z');
+  const f = { id: 3, email: 'a@b.com', version: '0.6.2', created: Date.parse('2026-11-19T10:00:00Z'), host: 'rajeoffice.rajasthan.gov.in', lang: 'en' };
+  const closed = { state: 'closed', state_reason: 'completed', closed_at: '2026-11-20T11:49:34Z' };
+  const rel = { tag_name: 'v0.6.15', created_at: '2026-11-22T06:37:38Z', prerelease: false, draft: false };
+  assert.equal(fixedNotice(f, closed, rel, now), 'send');
+  assert.equal(fixedNotice({ ...f, email: null }, closed, rel, now), 'skip', 'no email, nothing to send');
+  assert.equal(fixedNotice(f, { state: 'open' }, rel, now), 'wait', 'not fixed yet');
+  assert.equal(fixedNotice(f, { state: 'open' }, rel, f.created + 121 * 86400000), 'skip', 'still open after 120 days');
+  assert.equal(fixedNotice(f, { ...closed, state_reason: 'not_planned' }, rel, now), 'skip', 'closed without a fix');
+  assert.equal(fixedNotice(f, closed, { ...rel, created_at: '2026-11-20T09:00:00Z' }, now), 'wait', 'newest release was built before the fix');
+  assert.equal(fixedNotice(f, closed, { ...rel, prerelease: true }, now), 'wait', 'not published yet');
+  assert.equal(fixedNotice({ ...f, version: '0.6.15' }, closed, rel, now), 'wait', 'they already had this version');
+  assert.equal(fixedNotice(f, closed, null, now), 'wait');
+  assert.equal(fixedNotice({ ...f, category: 'idea' }, closed, rel, now), 'skip', 'ideas get a personal reply instead');
+});
+
+test('"it\'s fixed" email text: their language, the version, no copy of what they wrote', () => {
+  const f = { email: 'a@b.com', created: Date.parse('2026-11-19T10:00:00Z'), host: 'rajeoffice.rajasthan.gov.in', text: 'roll 1234 secret', lang: 'en' };
+  const en = fixedEmail(f, '0.6.15');
+  assert.match(en.subject, /fixed/);
+  assert.match(en.text, /0\.6\.15/);
+  assert.match(en.text, /rajeoffice\.rajasthan\.gov\.in/);
+  assert.match(en.text, /2026-11-19/);
+  assert.ok(!en.text.includes('secret'));
+  const hi = fixedEmail({ ...f, lang: 'hi-IN' }, '0.6.15');
+  assert.match(hi.subject, /ठीक/);
+  assert.match(hi.text, /0\.6\.15/);
 });
