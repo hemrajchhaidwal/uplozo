@@ -1,5 +1,5 @@
 {
- "date": "2026-11-21",
+ "date": "2026-11-22",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -21,
+   "days": -22,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 43,
+   "days": 42,
    "state": "soon",
    "stale": false
   }
@@ -37,20 +37,20 @@
   "psi": [
    {
     "page": "/",
-    "performance": 100,
+    "performance": 97,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.045",
+    "cls": "0.107",
     "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.252",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -72,7 +72,7 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 1,
-   "impressions": 28
+   "impressions": 29
   },
   "weekBefore": {
    "clicks": 0,
@@ -139,8 +139,17 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "http://ibpsreg.ibps.in/crppoxvijun26/fresta_nov26/login.php?appid=faa539a0e8fbd226743a6f2df8768c59",
+   "text": "CRP-PO/MTs-XVI"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
