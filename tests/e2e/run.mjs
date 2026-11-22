@@ -312,6 +312,24 @@ await check('site error text: passed-through photo is rejected, Uplozo retries w
   return r;
 });
 
+await check('an error next to another field is not read as the first field being rejected (live test check 4, v0.6.14)', async () => {
+  await ep.setInputFiles('#tf-photo', join(FIX, 'big-photo.jpg'));
+  const p = await egot('tfphoto', 'r.kb <= 50');
+  await ep.setInputFiles('#tf-id', join(FIX, 'medium-photo.jpg'));
+  const r = await egot('tfid', 'r.accepted');
+  await ep.waitForTimeout(1500);
+  const after = await ep.evaluate(() => ({ photo: window.__results.tfphoto, changes: window.__tfPhotoChanges, card: document.querySelector('uplozo-card')?.shadowRoot?.textContent || '' }));
+  if (after.changes !== 1) throw new Error('the photo field was handed a file ' + after.changes + ' times (it was retried because of the ID proof error)');
+  if (!/ID proof/.test(after.card) || /Photo/.test(after.card.replace(/ID proof/g, ''))) throw new Error('card is not about ID proof: ' + after.card.slice(0, 200));
+  await ecard.getByText('From the site\u2019s error').waitFor({ timeout: 3000 });
+  // Undo must give back the ID proof original, not the photo.
+  await ecard.locator('[data-a=undo]').click();
+  const u = await egot('tfid', "r.name === 'medium-photo.jpg' && r.kb > 50");
+  const ph = await ep.evaluate(() => window.__results.tfphoto);
+  if (ph.kb > 50) throw new Error('Undo put back the photo original');
+  return { photo: p.kb, id: r.kb, undo: u.kb };
+});
+
 await check('learned rule: after reloading, the same field is fixed straight away from the saved rule', async () => {
   await ep.reload(); await ep.waitForTimeout(400);
   await ep.setInputFiles('#inline', join(FIX, 'medium-photo.jpg'));

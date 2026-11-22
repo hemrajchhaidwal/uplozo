@@ -22,6 +22,20 @@ export function fieldScope(input) {
   return scope;
 }
 
+/**
+ * Is this error box beside a different file field? The first parent that holds any file field decides:
+ * if that parent doesn't hold ours, the message is about the other field (a page with a photo and an ID proof
+ * field shows "File size must be..." next to the ID proof; that is not the photo being rejected).
+ * A banner outside every field's area (top of the form, a toast) still counts for whichever field is watching.
+ */
+export function besideOtherField(el, field) {
+  for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+    if (a === field || a.contains(field)) return false;
+    if (a.querySelector && a.querySelector('input[type=file]')) return true;
+  }
+  return false;
+}
+
 const visible = (el) => !!(el && el.getClientRects && el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
 const lines = (text) => String(text || '').split(/\n+/).map((s) => s.trim()).filter(Boolean);
 
@@ -52,7 +66,7 @@ export function watchForRejection(field, onError, ms = 6000) {
     }
     // 2. New visible error banners / live regions anywhere on the page.
     for (const el of document.querySelectorAll(ALERTISH)) {
-      if (!visible(el)) continue;
+      if (!visible(el) || besideOtherField(el, field)) continue;
       const t = (el.innerText || '').trim();
       if (t && !beforeAlerts.has(t) && looksLikeLimitError(t)) return finish(t.split('\n').find(looksLikeLimitError) || t);
     }
@@ -67,7 +81,7 @@ export function watchForRejection(field, onError, ms = 6000) {
     const el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || !visible(el)) return;
     const alertish = !!(el.closest && el.closest(ALERTISH));
-    if (!scope.contains(el) && !alertish) return;
+    if (!scope.contains(el) && (!alertish || besideOtherField(el, field))) return;
     for (const l of lines(el.innerText || el.textContent)) {
       if (!looksLikeLimitError(l)) continue;
       if (!added && !alertish && before.has(l)) continue;
