@@ -221,6 +221,19 @@ await check('several PDFs picked at once (one locked, one with only edit limits)
   return { ...r, pages: pdf.getPageCount() };
 });
 
+// A photo taken sideways (landscape pixels + EXIF "rotate 90") must come out upright: dark hair near the top. The field has a white-background rule, so the shoulders are turned white and the hair is the cue.
+await check('sideways phone photo (EXIF rotation) → upright 200x230 JPG at 20-50 KB', async () => {
+  const r = expectOk(await pick('face-photo', 'sideways-photo.jpg'));
+  if (process.env.DUMP) writeFileSync(process.env.DUMP, Buffer.from(await page.evaluate(async () => { const f = document.getElementById('face-photo').files[0]; const a = new Uint8Array(await f.arrayBuffer()); let s = ''; for (const b of a) s += String.fromCharCode(b); return btoa(s); }), 'base64'));
+  const px = await page.evaluate(async () => {
+    const b = await createImageBitmap(document.getElementById('face-photo').files[0]); const c = new OffscreenCanvas(b.width, b.height); const x = c.getContext('2d'); x.drawImage(b, 0, 0);
+    const lum = (X, Y) => { const d = x.getImageData(X, Y, 1, 1).data; return Math.round(0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]); };
+    return { w: b.width, h: b.height, hair: Math.round([60, 80, 100, 120, 140].reduce((a, X) => a + lum(X, 50), 0) / 5), chin: Math.round([60, 80, 100, 120, 140].reduce((a, X) => a + lum(X, 222), 0) / 5) };
+  });
+  if (px.w !== 200 || px.h !== 230 || px.hair > px.chin - 50 || px.chin < 230) throw new Error(JSON.stringify({ r, px }));
+  return { ...px, kb: r.kb };
+});
+
 // Needs a real face photo of someone who agreed to it being a test file (tests/fixtures/face-photo.jpg).
 // Without it the check is skipped and says so.
 if (existsSync(join(FIX, 'face-photo.jpg'))) {

@@ -6,7 +6,6 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Photo with EXIF rotation (taken sideways) into a portrait photo field: must come out upright
 - [ ] Very large phone photo (48 MP, 12000 × 9000) into a 50 KB field: no crash, no "out of memory"
 - [ ] Dark, low-light signature photo with a grey page and shadow
 - [ ] Signature on lined or squared notebook paper
@@ -22,4 +21,5 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
+- 2026-11-23 Sideways phone photo (1600×1200 pixels + EXIF "rotate 90", made by tests/fixtures/make-sideways-photo.mjs) into a 200×230, 20–50 KB field: came out upright at 21.5 KB, no change to src/. Case "sideways phone photo" in tests/e2e/portals.mjs. Side note: with the white-background rule the synthetic head looks blotchier than the upright version (grey hair, one eye lost); it's a drawn shape, not a real face, so not chased.
 - 2026-11-22 WhatsApp-forwarded photo (1200×1600, quality 0.3 JPEG, no EXIF, 19 KB, made by tests/fixtures/make-whatsapp-photo.mjs) into a 20–50 KB, exactly 200×230 field: passed with no change to src/. Case `face-photo` in tests/e2e/portals.mjs.
