@@ -60,6 +60,7 @@ const CASES = [
   ['ssc-sig', 'signature.png', 'staff selection: PNG signature with a cm size → JPG 10-20 KB'],
   ['pass-photo', 'IMG_2041.HEIC', 'passport: HEIC photo → square JPG, 350-1000 px, 20-100 KB'],
   ['state-cert', 'small-cert.pdf', 'state portal: 1 KB digital PDF → padded to 50-300 KB, same pages'],
+  ['face-photo', 'whatsapp-photo.jpg', 'banking: WhatsApp-forwarded 1200x1600 JPG (already compressed, no EXIF) → exactly 200x230 JPG, 20-50 KB'],
   ['dpi-photo', 'big-photo.jpg', '"scanned at 300 DPI": the JPG says 300 DPI inside'],
 ];
 // QUALITY_OUT=<folder>: also save every file the "portal" received next to its original, with the card's quality

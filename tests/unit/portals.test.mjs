@@ -69,3 +69,15 @@ test('JEE Main 2027 bulletin: photo, signature and PDF documents', () => {
     assert.match(e.sourceUrl, /^https:\/\/cdnbbsr\.s3waas\.gov\.in\/.*\.pdf$/);
   }
 });
+
+test('NTA CUET UG: photo, signature, certificate and identity proof from the 2026 bulletin', () => {
+  const want = { photo: ['image/jpeg', 10, 200], signature: ['image/jpeg', 10, 50], certificate: ['application/pdf', 50, 300], identity: ['image/jpeg', 10, 200] };
+  for (const [k, [type, min, max]] of Object.entries(want)) {
+    const e = verified.find((p) => p.host === 'cuet.nta.nic.in' && p.match.labelIncludes === k);
+    assert.ok(e, k);
+    assert.deepEqual(e.rule.types, [type]);
+    assert.deepEqual(e.rule.sizeKB, { min, max });
+    assert.equal(e.rule.pixels, null);
+    assert.match(e.sourceUrl, /^https:\/\/cdnbbsr\.s3waas\.gov\.in\/.*\.pdf$/);
+  }
+});
