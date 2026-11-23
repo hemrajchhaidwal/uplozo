@@ -16,7 +16,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] UPSC (upsconline.nic.in / upsconline.gov.in): photo, signature, ID proof
   - 2026-11-15, not confirmed: the official upsconline.gov.in OTRP FAQ says JPG, 20-300 KB, 350x350 to 1000x1000 px, but the 2026 notices (CAPF, IES/ISS) are reported as photo 20-200 KB and signature 20-100 KB. The CAPF notice text has no KB numbers, the IES/ISS and ESE notice PDFs returned HTTP 504, and the instruction PDF returned 404. Needs one readable current notice to settle.
   - 2026-11-21, still blocked: the CAPF and IES/ISS notice PDFs and the upsconline.nic.in instruction PDF all return HTTP 404 from the runner. Search snippets repeat 20-200 KB photo and 20-100 KB signature but the text could not be read, so nothing was added.
-- [ ] SBI careers (sbi.co.in/web/careers, ibpsonline.ibps.in/sbi*): photo, signature, thumb, declaration
+  - 2026-11-24, skipped: still no readable current UPSC notice; took SBI instead.
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
 - [ ] RPSC (rpsc.rajasthan.gov.in, SSO Rajasthan sso.rajasthan.gov.in): photo, signature
 - [ ] RSMSSB (rsmssb.rajasthan.gov.in): photo, signature
@@ -37,6 +37,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
+- 2026-11-24 SBI PO (June 2026 notice): photo JPG 20–50 KB 200×230, signature JPG 10–20 KB 140×60, left thumb JPG 20–50 KB 240×240, handwritten declaration JPG 50–100 KB 800×400 (all marked "preferred" in the notice). Source: https://ibpsreg.ibps.in/sbipojun26/uploads/loadpdf.php?file=k7m5p+fQ15e7vNTj0NPa2JucmdWyp5rXppSo3aRx&t=1LHArOLA2di0yczXwNDa083LmNWypw%3D%3D (Annexure II guidelines). Entries use host ibpsonline.ibps.in, path /sbipojun26 (same figures as the IBPS entries; path not tested against the live portal). The notice also asks for a live webcam photo, which has no upload rule.
 - 2026-11-22 NTA CUET (UG): photo JPG 10–200 KB, signature JPG 10–50 KB, disability/UDID certificate PDF 50–300 KB, identity proof JPG 10–200 KB; no pixel sizes stated. Source: https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf (CUET (UG) 2026 Information Bulletin, p. 8). Host cuet.nta.nic.in (as named in the bulletin), not tested against the live portal.
 - 2026-11-21 NTA JEE Main: photo JPG 10–200 KB, signature JPG 10–100 KB, Class 10 / disability / physical-limitation certificate and non-Indian passport PDF 50–300 KB; no pixel sizes stated. Source: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/10/202610241890224107.pdf (Information Bulletin JEE (Main) 2027). Host jeemain.nta.nic.in (as named in the bulletin), not tested against the live portal.
 - 2026-11-11 SSC signature: JPEG 10–20 KB, about 6.0 × 2.0 cm (no resolution stated, so no pixels). Source: https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf

@@ -26,3 +26,5 @@ and uses no logos or real body names on the look-alike.
 ## Notes
 
 (Forms that need a login or hid their limits, and why an item was skipped.)
+
+- 2026-11-24 State public service commission (not done, item stays on top): the runner could not read an official source. hppsc.hp.gov.in did not resolve (DNS error), uppsc.up.nic.in and jkssb.nic.in failed TLS certificate checks, the TNPSC 2024 notice PDF has no upload wording, and the UPSC instruction PDF returns 404. Search snippets quote HPPSC "not exceed 40 KB, photo 140x110 px, signature 110x140 px" but that was not confirmed from the page itself, so no look-alike was added.
