@@ -234,6 +234,13 @@ await check('sideways phone photo (EXIF rotation) → upright 200x230 JPG at 20-
   return { ...px, kb: r.kb };
 });
 
+// A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
+await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
+  const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));
+  if (r.w !== 200 || r.h !== 230) throw new Error(JSON.stringify(r));
+  return r;
+});
+
 // Needs a real face photo of someone who agreed to it being a test file (tests/fixtures/face-photo.jpg).
 // Without it the check is skipped and says so.
 if (existsSync(join(FIX, 'face-photo.jpg'))) {

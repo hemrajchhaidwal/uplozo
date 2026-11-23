@@ -81,3 +81,17 @@ test('NTA CUET UG: photo, signature, certificate and identity proof from the 202
     assert.match(e.sourceUrl, /^https:\/\/cdnbbsr\.s3waas\.gov\.in\/.*\.pdf$/);
   }
 });
+
+test('SBI PO: photo, signature, thumb and declaration from the official June 2026 notice', () => {
+  const want = { photo: [20, 50, 200, 230], signature: [10, 20, 140, 60], thumb: [20, 50, 240, 240], declaration: [50, 100, 800, 400] };
+  for (const [k, [min, max, w, h]] of Object.entries(want)) {
+    const e = verified.find((p) => p.path === '/sbipojun26' && p.match.labelIncludes === k);
+    assert.ok(e, k);
+    assert.equal(e.host, 'ibpsonline.ibps.in');
+    assert.deepEqual(e.rule.types, ['image/jpeg']);
+    assert.deepEqual(e.rule.sizeKB, { min, max });
+    assert.deepEqual([e.rule.pixels.width, e.rule.pixels.height], [w, h]);
+    assert.equal(e.verifiedAt, '2026-11-24');
+    assert.match(e.sourceUrl, /^https:\/\/ibpsreg\.ibps\.in\/sbipojun26\//);
+  }
+});
