@@ -1,5 +1,5 @@
 {
- "date": "2026-11-22",
+ "date": "2026-11-23",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -22,
+   "days": -23,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 42,
+   "days": 41,
    "state": "soon",
    "stale": false
   }
@@ -37,20 +37,20 @@
   "psi": [
    {
     "page": "/",
-    "performance": 97,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.107",
+    "cls": "0.045",
     "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 84,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
+    "lcp": "2.6 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -139,17 +139,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "http://ibpsreg.ibps.in/crppoxvijun26/fresta_nov26/login.php?appid=faa539a0e8fbd226743a6f2df8768c59",
-   "text": "CRP-PO/MTs-XVI"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",

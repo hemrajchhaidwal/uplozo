@@ -1,12 +1,10 @@
-# SEO report 2026-11-22
-
-> **Needs attention:** New links on official exam sites: IBPS PO. Check the limits on their guides.
+# SEO report 2026-11-23
 
 ## Exam season (next 45 days)
 - **JEE Main (Session 1): form probably open** (usually 31 Oct – 27 Nov)
   - Confirm the dates on the [official site](https://jeemain.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - Share the [guide](https://uplozo.globlly.com/exams/jee-main/) where applicants ask (Telegram groups, Quora), and post a Short: "JEE Main (Session 1) photo and signature size".
-- **CUET UG: opens in 42 days** (usually 3 Jan – 30 Jan)
+- **CUET UG: opens in 41 days** (usually 3 Jan – 30 Jan)
   - Confirm the dates on the [official site](https://cuet.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - No guide yet. Add one when the official notice gives the upload limits (the Monday run can draft it; it must use only the official figures).
 
@@ -14,19 +12,19 @@
 37 pages in the sitemap checked: all fine.
 Images: 47 photos, screenshots and share images checked, all load and have alt text.
 Links: 0 other internal and 25 outside links checked, all fine.
-Did not answer GitHub’s servers today (often normal for government sites): www.linkedin.com, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
+Did not answer GitHub’s servers today (often normal for government sites): www.instagram.com, www.linkedin.com, www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
-| / | 97 | 100 | 100 | 0.8 s | 0.107 | not enough visits yet |
-| /tools/resize-photo-in-kb/ | 99 | 100 | 100 | 0.8 s | 0.065 | not enough visits yet |
+| / | 100 | 100 | 100 | 0.8 s | 0.045 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 84 | 100 | 100 | 2.6 s | 0.252 | not enough visits yet |
 | /exams/ibps-po/ | 100 | 100 | 100 | 0.8 s | 0.002 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
-Sitemap: Google last read it 2026-11-15, no errors.
+Sitemap re-submitted (pages changed since Google last read it).
 Last 7 days: **1 clicks**, 29 times shown (week before: 0 clicks, 0 shown).
 
 **Top searches (30 days)**
@@ -62,13 +60,11 @@ _none yet_
 Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
 ## 3. Official exam notices
-**New on the official sites** (check whether upload limits changed, then update `site/content/exams.mjs`):
-
-- IBPS PO: [CRP-PO/MTs-XVI](http://ibpsreg.ibps.in/crppoxvijun26/fresta_nov26/login.php?appid=faa539a0e8fbd226743a6f2df8768c59)
+Nothing new since the last check.
 Could not reach today: SBI PO, NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
-No changed pages to send.
+Sent 1 changed page(s) to Bing, Yandex and other IndexNow engines.
 
 ## 5. This week, by hand
 - One YouTube Short or Instagram Reel answering a search above (Hindi or English).
