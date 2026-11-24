@@ -79,7 +79,16 @@ jobs:
           CWS_EXTENSION_ID=$(printf '%s' "$CWS_EXTENSION_ID" | tr -d '[:space:]')
           if [ -n "$CWS_EXTENSION_ID" ]; then
             echo "$CWS_EXTENSION_ID" | grep -Eq '^[a-p]{32}$' || { echo "::error::CWS_EXTENSION_ID should be the 32-letter ID from the store listing."; exit 1; }
-            sed -i "s#__CWS_URL__#https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID#" ../dist-site/app.js
+            U="https://chromewebstore.google.com/detail/$CWS_EXTENSION_ID"
+            sed -i "s#__CWS_URL__#$U#" ../dist-site/app.js
+            # Also write the store link into the pages themselves, so Google, Bing and AI answers read
+            # "Add to Chrome" with the real link instead of "Coming soon" (app.js only changes it in the browser).
+            find ../dist-site -name '*.html' -print0 | xargs -0 sed -i \
+              -e "s|class=\"btn dark sm js-install\" href=\"#get\">Get Uplozo<|class=\"btn dark sm js-install\" href=\"$U\" rel=\"noopener\">Add to Chrome<|g" \
+              -e "s|class=\"btn dark js-install\" href=\"#get\">Coming soon to Chrome Web Store<|class=\"btn dark js-install\" href=\"$U\" rel=\"noopener\">Add to Chrome, it’s free<|g" \
+              -e "s|<p class=\"notify js-notify\">|<p class=\"notify js-notify\" hidden>|g" \
+              -e "s|\"name\":\"Uplozo for Chrome\",|\"name\":\"Uplozo for Chrome\",\"installUrl\":\"$U\",\"downloadUrl\":\"$U\",|g"
+            if grep -rq "Coming soon to Chrome Web Store" ../dist-site --include='*.html'; then echo "::error::a page still says Coming soon to Chrome Web Store"; exit 1; fi
           fi
           grep -E '^routes' wrangler.toml || echo "(workers.dev address)"; grep -o "STORE_URL = '[^']*'" ../dist-site/app.js
       - name: Deploy
