@@ -123,5 +123,16 @@
   <input type="file" id="pass-photo" accept=".jpg,.jpeg" data-check='{"types":["image/jpeg"],"min":20,"max":100,"square":true,"minW":350,"minH":350,"maxW":1000,"maxH":1000}'>
   <span class="out" id="pass-photo-out"></span>
 </fieldset>
+<fieldset><legend>State commission style: photograph and signature with pixel ranges</legend>
+  <label for="sc-photo">Photograph</label>
+  <p>Photo should be in JPG/JPEG format with a size of 3.5cm x 4.5cm. JPG/JPEG Photo should be minimum pixel value of 240x320 and maximum pixel value of 480x640. The size of scanned photo file should be minimum 50KB and maximum 100KB.</p>
+  <input type="file" id="sc-photo" data-check='{"types":["image/jpeg"],"min":50,"max":100,"minW":240,"minH":320,"maxW":480,"maxH":640}'>
+  <span class="out" id="sc-photo-out"></span>
+  <label for="sc-sig">Signature</label>
+  <p>Signature must be only in JPG/JPEG format with minimum pixel value of 280x80 and maximum pixel of 560x160. The size of scanned signature file should be in between 10KB to 50KB.</p>
+  <input type="file" id="sc-sig" data-check='{"types":["image/jpeg"],"min":10,"max":50,"minW":280,"minH":80,"maxW":560,"maxH":160}'>
+  <span class="out" id="sc-sig-out"></span>
+</fieldset>
+
 <script src="check.js"></script>
 </body></html>
