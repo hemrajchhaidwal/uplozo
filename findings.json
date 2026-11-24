@@ -1,5 +1,5 @@
 {
- "date": "2026-11-23",
+ "date": "2026-11-24",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -23,
+   "days": -24,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 41,
+   "days": 40,
    "state": "soon",
    "stale": false
   }
@@ -41,16 +41,16 @@
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.045",
+    "cls": "0.033",
     "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 84,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "2.6 s",
-    "cls": "0.252",
+    "lcp": "0.8 s",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -71,12 +71,12 @@
  "gsc": {
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
-   "clicks": 1,
-   "impressions": 29
+   "clicks": 0,
+   "impressions": 17
   },
   "weekBefore": {
-   "clicks": 0,
-   "impressions": 0
+   "clicks": 1,
+   "impressions": 14
   },
   "topQueries": [
    {
@@ -139,8 +139,23 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/wp-content/uploads/Detailed-Notification-CRP-SPL-XVI_Final_V1_30.06.2026.pdf",
+   "text": "CRP- SPL-XVI"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/wp-content/uploads/PO_SPL_Combined_Window_CRP-XVI.pdf",
+   "text": "CRP-PO/MTs &#038; SPL-XVI"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
