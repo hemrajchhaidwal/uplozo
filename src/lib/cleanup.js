@@ -103,11 +103,15 @@ export function cleanInk(src, opts = {}) {
   const edge = 0.15;
   // The paper's outline against the table (or a frame around it): long and thin near the photo's edge, or a
   // ring around nearly the whole photo that is mostly empty inside.
-  const outline = boxes.map((b) => {
+  const outline = boxes.map((b, id) => {
     if (!b) return false;
     const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
     const nearEdge = b.x1 < w * edge || b.x0 > w * (1 - edge) || b.y1 < h * edge || b.y0 > h * (1 - edge);
-    return (bw > w * 0.5 || bh > h * 0.5) && (nearEdge || (bw > w * 0.8 && bh > h * 0.8 && b.area < bw * bh * 0.25));
+    const wide = bw > w * 0.8 && bh > h * 0.8;
+    const sparse = b.area < bw * bh * 0.25;
+    if ((bw > w * 0.5 || bh > h * 0.5) && (nearEdge || (wide && sparse))) return true;
+    // Dim paper on a dark table: the sheet's outline is a thin ring that doesn't reach the photo's edge.
+    return bw > w * 0.5 && bh > h * 0.5 && sparse && thinRing(lab, id, b, w);
   });
   let biggest = 0, big = 0;
   for (let i = 1; i < boxes.length; i++) if (!outline[i] && boxes[i].area > biggest) { biggest = boxes[i].area; big = i; }
@@ -161,6 +165,17 @@ export function cleanInk(src, opts = {}) {
   o.drawImage(c, cx0, cy0, cw, ch, Math.round((ow - cw) / 2), Math.round((oh - ch) / 2), cw, ch);
   out.close = () => { out.width = 0; out.height = 0; };
   return { canvas: out, changed: true };
+}
+
+/** True when nearly all of a region's pixels lie along the edge of its own box: the outline of a sheet, not a signature. */
+function thinRing(lab, id, b, w) {
+  const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1, m = Math.max(4, Math.round(0.06 * Math.min(bw, bh)));
+  let on = 0;
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    if (lab[y * w + x] !== id) continue;
+    if (x - b.x0 < m || b.x1 - x < m || y - b.y0 < m || b.y1 - y < m) on++;
+  }
+  return on >= b.area * 0.85;
 }
 
 function near(lab, keep, p, w, h) {
