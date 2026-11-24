@@ -8,7 +8,6 @@ and uses no logos or real body names on the look-alike.
 
 ## Queue (top = next)
 
-- [ ] State public service commission application (e.g. RPSC, UPPSC, MPSC): photo, signature, certificates
 - [ ] State police or teacher recruitment: photo, signature, thumb
 - [ ] University admission (e.g. CUET-linked or state university portals): photo, signature, marksheet PDF
 - [ ] National Scholarship Portal or a state scholarship: income certificate, bank passbook, photo
@@ -22,6 +21,8 @@ and uses no logos or real body names on the look-alike.
 ## Done
 
 (The run moves items here with the date, the form's address, and the source of the limits.)
+
+- 2026-11-24 State public service commission: Rajasthan recruitment portal (recruitment.rajasthan.gov.in), photo 3.5x4.5 cm JPG 240x320 to 480x640 px, 50-100 KB; signature JPG 280x80 to 560x160 px, 10-50 KB. Source: official upload steps PDF https://recruitment.rajasthan.gov.in/downloadservlet?docId=2665&rectId=2284 (read from a saved copy; the runner could not reach the site directly). Look-alike "State commission style" in tests/test-site/portals.html, cases sc-photo and sc-sig: passed, no change to src/.
 
 ## Notes
 
