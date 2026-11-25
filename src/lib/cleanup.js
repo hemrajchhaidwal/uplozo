@@ -35,6 +35,19 @@ function paper(L, w, h) {
   return B;
 }
 
+/** Ruled notebook lines are light blue-grey (about 0.6-0.8 of the paper), far lighter than pen ink. If the pixels below the cut
+ *  split into a dark pen group and a much larger light group, cut between them so the lines go to paper. */
+function skipRuling(N, T) {
+  const dark = [];
+  for (let p = 0; p < N.length; p++) if (N[p] < T) dark.push(N[p]);
+  if (dark.length < 50) return T;
+  const t2 = otsu(Float32Array.from(dark));
+  let lo = 0, nLo = 0, hi = 0, nHi = 0;
+  for (const v of dark) if (v < t2) { lo += v; nLo++; } else { hi += v; nHi++; }
+  if (!nLo || !nHi) return T;
+  return lo / nLo < 0.35 && hi / nHi > 0.55 && nHi > nLo * 2 && t2 > 0.3 ? t2 : T;
+}
+
 function otsu(v) {
   const hist = new Float64Array(256);
   for (let i = 0; i < v.length; i++) hist[Math.min(255, (v[i] * 255) | 0)]++;
@@ -96,7 +109,8 @@ export function cleanInk(src, opts = {}) {
   for (let p = 0; p < w * h; p++) N[p] = Math.min(1, L[p] / B[p]);
 
   // The cut between ink and paper. Clean scans give a clear gap; keep the cut sensible either way.
-  const T = Math.min(0.82, Math.max(0.45, otsu(N)));
+  let T = Math.min(0.82, Math.max(0.45, otsu(N)));
+  T = skipRuling(N, T);
   const mask = new Uint8Array(w * h);
   for (let p = 0; p < w * h; p++) mask[p] = N[p] < T ? 1 : 0;
   const { lab, boxes } = regions(mask, w, h);
