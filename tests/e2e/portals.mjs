@@ -138,6 +138,14 @@ await check('dark low-light signature photo (grey page, heavy shadow) → white 
   return { ...l, kb: r.kb };
 });
 
+await check('signature on lined notebook paper → ruled lines gone, dark ink, cropped close, 140x60', async () => {
+  const r = expectOk(await pick('photo-sig', 'lined-signature-photo.jpg'));
+  await keep('photo-sig', 'lined-signature-photo.jpg', r);
+  const l = await look('photo-sig');
+  if (l.corners < 245 || l.darkest > 60 || l.span < 0.75) throw new Error(JSON.stringify({ r, l }));
+  return { ...l, kb: r.kb };
+});
+
 await check('"name and date of taking the photograph": card asks, date read from the photo, strip printed below', async () => {
   await clearCards();
   await page.evaluate(() => { delete window.__results['stamp-photo']; });

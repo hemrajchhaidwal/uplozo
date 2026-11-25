@@ -6,7 +6,6 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Signature on lined or squared notebook paper
 - [ ] Scanned 20-page PDF (images only, 30 MB) into a 2 MB PDF field
 - [ ] PDF with a form layer or annotations, and a PDF version 1.7 with object streams
 - [ ] Owner-password PDF (no open password) with printing disabled
@@ -19,6 +18,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
+- 2026-11-25 Signature on lined notebook paper (1600×1200, blue ruled lines and red margin, made by tests/fixtures/make-lined-signature-photo.mjs) into a 140×60, 10–20 KB field: the ruled lines and margin were kept as ink, so the result was a wide box of lines (ink span 56%, corners grey). Fixed in src/lib/cleanup.js (skipRuling: when the dark pixels split into a dark pen group and a much larger light-blue group, the cut goes between them); now clean 140×60 at 11 KB. Case "signature on lined notebook paper" in tests/e2e/portals.mjs. Not tried: squared (graph) paper, which has lines in both directions.
 - 2026-11-25 Dark, low-light signature photo (1600×1200, dim grey page on a dark table, heavy shadow, made by tests/fixtures/make-dark-signature-photo.mjs) into a 140×60, 10–20 KB field: it came out with a black frame around the signature (the paper's edge was kept as ink). Fixed in src/lib/cleanup.js (a thin ring along its own box edge is now treated as the sheet's outline); now clean 140×60 at 11 KB, ink spans 97% of the width. Case "dark low-light signature photo" in tests/e2e/portals.mjs. Not tried: a photo where the paper fills the whole frame with no table.
 - 2026-11-24 Very large phone photo (12000×9000 = 108 MP, 0.7 MB drawn JPEG made by tests/fixtures/make-huge-photo.mjs) into a 200×230, 20–50 KB field: came out 200×230 at 21.5 KB in about 4.6 s, no crash, no change to src/. Case "48 MP photo" in tests/e2e/portals.mjs. Not tried: a real camera JPEG with heavy noise (larger file, slower decode).
 - 2026-11-23 Sideways phone photo (1600×1200 pixels + EXIF "rotate 90", made by tests/fixtures/make-sideways-photo.mjs) into a 200×230, 20–50 KB field: came out upright at 21.5 KB, no change to src/. Case "sideways phone photo" in tests/e2e/portals.mjs. Side note: with the white-background rule the synthetic head looks blotchier than the upright version (grey hair, one eye lost); it's a drawn shape, not a real face, so not chased.
