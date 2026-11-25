@@ -23,6 +23,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] RPSC (rpsc.rajasthan.gov.in, SSO Rajasthan sso.rajasthan.gov.in): photo, signature
   - 2026-11-25, not confirmed: the RPSC manuals could not be fetched from the runner, and search shows no RPSC-specific KB or pixel limits (the application takes a live photo). Nothing added.
 - [ ] RSMSSB (rsmssb.rajasthan.gov.in): photo, signature
+  - 2026-11-26, not confirmed: rsmssb.rajasthan.gov.in refuses connections from the runner (ECONNREFUSED); search shows only blogs, no official notice. Nothing added. UPPSC not tried (its site failed TLS checks on 2026-11-24).
 - [ ] UPPSC (uppsc.up.nic.in): photo, signature
 - [ ] BPSC (bpsc.bih.nic.in / onlinebpsc.bihar.gov.in): photo, signature
 - [ ] MPPSC / MPESB (mppsc.mp.gov.in, esb.mp.gov.in): photo, signature
