@@ -1,5 +1,5 @@
 {
- "date": "2026-11-24",
+ "date": "2026-11-25",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -24,
+   "days": -25,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 40,
+   "days": 39,
    "state": "soon",
    "stale": false
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.8 s",
-    "cls": "0.065",
+    "cls": "0",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 17
+   "impressions": 9
   },
   "weekBefore": {
    "clicks": 1,
-   "impressions": 14
+   "impressions": 23
   },
   "topQueries": [
    {
@@ -143,14 +143,8 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/Detailed-Notification-CRP-SPL-XVI_Final_V1_30.06.2026.pdf",
-   "text": "CRP- SPL-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/PO_SPL_Combined_Window_CRP-XVI.pdf",
-   "text": "CRP-PO/MTs &#038; SPL-XVI"
+   "href": "https://ibpsreg.ibps.in/sbifteoct26/",
+   "text": "SBI Recruitment Of Specialist Cadre Officers on Regular Basis Registration From 20-Nov-2026"
   }
  ],
  "alerts": [
