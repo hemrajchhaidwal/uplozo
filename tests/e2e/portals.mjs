@@ -2,6 +2,7 @@
 // Each check picks an everyday file and expects the "portal" to accept what Uplozo hands it.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdtempSync, existsSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { join, resolve, extname } from 'node:path';
@@ -179,6 +180,28 @@ await check('"name and date of taking the photograph": card asks, date read from
 const fieldBytes = async (id) => Buffer.from(await page.evaluate(async (k) => { const f = document.getElementById(k).files[0]; const a = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }, id), 'base64');
 const card = () => page.locator('uplozo-card .card');
 const resultOf = (id, notName) => page.waitForFunction(([k, n]) => window.__results[k] && window.__results[k].name !== n, [id, notName], { timeout: 45000 }).then(() => page.evaluate((k) => window.__results[k], id));
+
+await check('scanned 20-page PDF (images only, ~30 MB) into a 2 MB PDF field → under 2 MB, still 20 pages', async () => {
+  const big = join(mkdtempSync(join(tmpdir(), 'uplozo-scan20-')), 'scan-20-pages.pdf');
+  execFileSync('node', [join(FIX, 'make-scan-20-pages.mjs'), big]);
+  await clearCards();
+  await page.evaluate(() => { delete window.__results['scan-pdf']; });
+  await page.setInputFiles('#scan-pdf', big);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120000) {
+    const r = await page.evaluate(() => window.__results['scan-pdf']);
+    if (r && (r.accepted || r.name !== 'scan-20-pages.pdf')) break;
+    const fix = page.locator('uplozo-card').getByRole('button', { name: /^(Fix it|Use anyway)$/ });
+    if (await fix.count()) await fix.first().click().catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  const shown = await page.locator('uplozo-card .card').first().innerText().catch(() => '');
+  const r = await page.evaluate(() => window.__results['scan-pdf']);
+  if (!r || !r.accepted) throw new Error(JSON.stringify({ r, card: shown.replace(/\s+/g, ' ').slice(0, 200) }));
+  const pdf = await PDFDocument.load(await fieldBytes('scan-pdf'));
+  if (pdf.getPageCount() !== 20 || r.type !== 'application/pdf') throw new Error(JSON.stringify({ r, pages: pdf.getPageCount() }));
+  return { ...r, pages: pdf.getPageCount(), seconds: Math.round((Date.now() - t0) / 1000) };
+});
 const unlock = async (pw) => { await card().getByLabel('Password', { exact: true }).fill(pw); await card().getByRole('button', { name: 'Unlock and fix' }).click(); };
 
 await check('e-Aadhaar PDF (locked) into a PDF field: asks the password, a wrong one is explained, then an unlocked PDF', async () => {

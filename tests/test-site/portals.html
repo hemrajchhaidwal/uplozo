@@ -64,6 +64,12 @@
   <input type="file" id="marks-one" accept=".pdf" data-check='{"types":["application/pdf"],"max":500}'>
   <span class="out" id="marks-one-out"></span>
 </fieldset>
+<fieldset><legend>Scanned records: certificates PDF, maximum 2 MB</legend>
+  <label for="scan-pdf">Scanned certificates</label>
+  <p>PDF only, maximum 2 MB.</p>
+  <input type="file" id="scan-pdf" accept=".pdf" data-check='{"types":["application/pdf"],"max":2048}'>
+  <span class="out" id="scan-pdf-out"></span>
+</fieldset>
 <fieldset><legend>Several files allowed</legend>
   <label for="docs-multi">Supporting documents</label>
   <p>PDF only, maximum 1 MB in total.</p>
