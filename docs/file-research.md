@@ -6,7 +6,6 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Scanned 20-page PDF (images only, 30 MB) into a 2 MB PDF field
 - [ ] PDF with a form layer or annotations, and a PDF version 1.7 with object streams
 - [ ] Owner-password PDF (no open password) with printing disabled
 - [ ] Transparent PNG photo into a JPG field (no black background)
@@ -18,6 +17,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
+- 2026-11-26 Scanned 20-page PDF (images only, 31 MB, made by tests/fixtures/make-scan-20-pages.mjs, grainy pages) into a 2 MB PDF field: came out under 2 MB with all 20 pages in about 15 s, no change to src/. Case "scanned 20-page PDF" in tests/e2e/portals.mjs (the file is generated at test time, not stored). Note: a field heading with "one PDF" makes the card ask for other documents first, as designed. Not tried: pages with a real text layer mixed with scans.
 - 2026-11-25 Signature on lined notebook paper (1600×1200, blue ruled lines and red margin, made by tests/fixtures/make-lined-signature-photo.mjs) into a 140×60, 10–20 KB field: the ruled lines and margin were kept as ink, so the result was a wide box of lines (ink span 56%, corners grey). Fixed in src/lib/cleanup.js (skipRuling: when the dark pixels split into a dark pen group and a much larger light-blue group, the cut goes between them); now clean 140×60 at 11 KB. Case "signature on lined notebook paper" in tests/e2e/portals.mjs. Not tried: squared (graph) paper, which has lines in both directions.
 - 2026-11-25 Dark, low-light signature photo (1600×1200, dim grey page on a dark table, heavy shadow, made by tests/fixtures/make-dark-signature-photo.mjs) into a 140×60, 10–20 KB field: it came out with a black frame around the signature (the paper's edge was kept as ink). Fixed in src/lib/cleanup.js (a thin ring along its own box edge is now treated as the sheet's outline); now clean 140×60 at 11 KB, ink spans 97% of the width. Case "dark low-light signature photo" in tests/e2e/portals.mjs. Not tried: a photo where the paper fills the whole frame with no table.
 - 2026-11-24 Very large phone photo (12000×9000 = 108 MP, 0.7 MB drawn JPEG made by tests/fixtures/make-huge-photo.mjs) into a 200×230, 20–50 KB field: came out 200×230 at 21.5 KB in about 4.6 s, no crash, no change to src/. Case "48 MP photo" in tests/e2e/portals.mjs. Not tried: a real camera JPEG with heavy noise (larger file, slower decode).
