@@ -1,5 +1,5 @@
 {
- "date": "2026-11-25",
+ "date": "2026-11-26",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -25,
+   "days": -26,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 39,
+   "days": 38,
    "state": "soon",
    "stale": false
   }
@@ -42,25 +42,25 @@
     "accessibility": 100,
     "lcp": "0.8 s",
     "cls": "0.033",
-    "tbt": "0 ms"
+    "tbt": "10 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 100,
+    "performance": 84,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0",
+    "lcp": "2.6 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
-    "performance": 100,
+    "performance": 97,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.002",
-    "tbt": "0 ms"
+    "lcp": "1.7 s",
+    "cls": "0",
+    "tbt": "50 ms"
    }
   ],
   "brokenLinks": [],
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 9
+   "impressions": 6
   },
   "weekBefore": {
    "clicks": 1,
-   "impressions": 23
+   "impressions": 26
   },
   "topQueries": [
    {
@@ -143,8 +143,8 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/sbifteoct26/",
-   "text": "SBI Recruitment Of Specialist Cadre Officers on Regular Basis Registration From 20-Nov-2026"
+   "href": "https://www.ibps.in/wp-content/uploads/NOTICE-FOR-PERSONALITY-TEST_CRP-PO-XVI.pdf",
+   "text": "CRP-PO/MT-XVI"
   }
  ],
  "alerts": [
