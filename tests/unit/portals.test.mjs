@@ -95,3 +95,15 @@ test('SBI PO: photo, signature, thumb and declaration from the official June 202
     assert.match(e.sourceUrl, /^https:\/\/ibpsreg\.ibps\.in\/sbipojun26\//);
   }
 });
+
+test('UPSC: photo 20-200 KB and signature 20-100 KB from the official upload instructions', () => {
+  const want = { photo: [20, 200], signature: [20, 100] };
+  for (const [k, [min, max]] of Object.entries(want)) {
+    const e = verified.find((p) => p.host === 'upsconline.nic.in' && p.match.labelIncludes === k);
+    assert.ok(e, k);
+    assert.deepEqual(e.rule.types, ['image/jpeg']);
+    assert.deepEqual(e.rule.sizeKB, { min, max });
+    assert.equal(e.rule.pixels, null);
+    assert.match(e.sourceUrl, /^https:\/\/upsconline\.nic\.in\/.*\.pdf$/);
+  }
+});
