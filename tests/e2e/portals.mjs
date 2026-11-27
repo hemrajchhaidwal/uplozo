@@ -64,6 +64,8 @@ const CASES = [
   ['face-photo', 'whatsapp-photo.jpg', 'banking: WhatsApp-forwarded 1200x1600 JPG (already compressed, no EXIF) → exactly 200x230 JPG, 20-50 KB'],
   ['sc-photo', 'big-photo.jpg', 'state commission: 6 MB phone photo → JPG 50-100 KB, between 240x320 and 480x640'],
   ['sc-sig', 'signature.png', 'state commission: small PNG signature → JPG 10-50 KB, between 280x80 and 560x160'],
+  ['uni-photo', 'big-photo.jpg', 'university admission: 6 MB phone photo → at most 50 KB, no type or pixel rule stated'],
+  ['uni-marks', 'certificate.pdf', 'university admission: 820 KB mark-sheet PDF → at most 100 KB'],
   ['dpi-photo', 'big-photo.jpg', '"scanned at 300 DPI": the JPG says 300 DPI inside'],
 ];
 // QUALITY_OUT=<folder>: also save every file the "portal" received next to its original, with the card's quality

@@ -9,7 +9,6 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
-- [ ] University admission (e.g. CUET-linked or state university portals): photo, signature, marksheet PDF
 - [ ] National Scholarship Portal or a state scholarship: income certificate, bank passbook, photo
 - [ ] Bank or insurance recruitment outside IBPS (e.g. LIC, RBI): photo, signature, thumb, declaration
 - [ ] Passport Seva or visa-style photo upload: photo with pixel and background rules
@@ -25,8 +24,12 @@ and uses no logos or real body names on the look-alike.
 - 2026-11-26 State police or teacher recruitment (not done): official recruitment sites (rsmssb.rajasthan.gov.in) refuse connections from the runner and search shows only blogs; no look-alike added.
 - 2026-11-24 State public service commission: Rajasthan recruitment portal (recruitment.rajasthan.gov.in), photo 3.5x4.5 cm JPG 240x320 to 480x640 px, 50-100 KB; signature JPG 280x80 to 560x160 px, 10-50 KB. Source: official upload steps PDF https://recruitment.rajasthan.gov.in/downloadservlet?docId=2665&rectId=2284 (read from a saved copy; the runner could not reach the site directly). Look-alike "State commission style" in tests/test-site/portals.html, cases sc-photo and sc-sig: passed, no change to src/.
 
+- 2026-11-27 University admission: Jharkhand State Open University form instructions https://jsou.ac.in/form-instructions/ (official ac.in page, no login): passport photo max 50 KB, signatures max 30 KB each, qualifying mark-sheet max 100 KB; no type or pixel rule stated. Look-alike "University admission style" in tests/test-site/portals.html, cases uni-photo and uni-marks: passed, no change to src/. Signature field not added (same shape as existing ones).
+
 ## Notes
 
 (Forms that need a login or hid their limits, and why an item was skipped.)
+
+- 2026-11-27 State police or teacher recruitment (still not done, stays on top): wbpolice.gov.in (West Bengal Police Recruitment Board, 2019 excise constable notice) times out / refuses connections from the runner, both by script and by fetch. Search snippet says photo 10-50 KB, signature 5-20 KB but unconfirmed.
 
 - 2026-11-24 State public service commission (not done, item stays on top): the runner could not read an official source. hppsc.hp.gov.in did not resolve (DNS error), uppsc.up.nic.in and jkssb.nic.in failed TLS certificate checks, the TNPSC 2024 notice PDF has no upload wording, and the UPSC instruction PDF returns 404. Search snippets quote HPPSC "not exceed 40 KB, photo 140x110 px, signature 110x140 px" but that was not confirmed from the page itself, so no look-alike was added.
