@@ -1,5 +1,5 @@
 {
- "date": "2026-11-26",
+ "date": "2026-11-27",
  "season": [
   {
    "id": "jee-main-1",
@@ -12,7 +12,7 @@
    "to": "2026-11-27",
    "confirmed": false,
    "source": "",
-   "days": -26,
+   "days": -27,
    "state": "open",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 38,
+   "days": 37,
    "state": "soon",
    "stale": false
   }
@@ -42,25 +42,25 @@
     "accessibility": 100,
     "lcp": "0.8 s",
     "cls": "0.033",
-    "tbt": "10 ms"
+    "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 84,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "2.6 s",
-    "cls": "0.252",
+    "lcp": "0.8 s",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
-    "performance": 97,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "1.7 s",
-    "cls": "0",
-    "tbt": "50 ms"
+    "lcp": "0.8 s",
+    "cls": "0.002",
+    "tbt": "0 ms"
    }
   ],
   "brokenLinks": [],
@@ -139,17 +139,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/NOTICE-FOR-PERSONALITY-TEST_CRP-PO-XVI.pdf",
-   "text": "CRP-PO/MT-XVI"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
