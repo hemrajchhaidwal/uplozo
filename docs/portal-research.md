@@ -20,7 +20,9 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] RSMSSB (rsmssb.rajasthan.gov.in): photo, signature
   - 2026-11-26, not confirmed: rsmssb.rajasthan.gov.in refuses connections from the runner (ECONNREFUSED); search shows only blogs, no official notice. Nothing added. UPPSC not tried (its site failed TLS checks on 2026-11-24).
 - [ ] UPPSC (uppsc.up.nic.in): photo, signature
+  - 2026-11-27, not confirmed: the official guideline PDF https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf says photo under 50 KB (5 × 6 cm), signature under 30 KB (6 × 3 cm), 200 DPI, true colour, but names no file type; the upload page (uploadphotosign.aspx) fails TLS checks from the runner, and search summaries of other UPPSC pages give different figures (20 KB, 35 KB, 3.5 × 4.5 cm). Nothing added.
 - [ ] BPSC (bpsc.bih.nic.in / onlinebpsc.bihar.gov.in): photo, signature
+  - 2026-11-27, not confirmed: the official user manual (https://bpsconline.bihar.gov.in/downloads/User_Manual.pdf) says the photo is taken live and gives only the signature image as under 20 KB, width 150–220 and height 250–320 (odd for a signature, no file type), while a BPSC notice says 50–300 KB. Sources disagree. Nothing added.
 - [ ] MPPSC / MPESB (mppsc.mp.gov.in, esb.mp.gov.in): photo, signature
 - [ ] Agniveer / Indian Army (joinindianarmy.nic.in): photo, signature
 - [ ] AFCAT / Agniveer Vayu (afcat.cdac.in, agnipathvayu.cdac.in): photo, signature, thumb
