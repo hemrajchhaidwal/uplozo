@@ -204,6 +204,27 @@ await check('scanned 20-page PDF (images only, ~30 MB) into a 2 MB PDF field →
   if (pdf.getPageCount() !== 20 || r.type !== 'application/pdf') throw new Error(JSON.stringify({ r, pages: pdf.getPageCount() }));
   return { ...r, pages: pdf.getPageCount(), seconds: Math.round((Date.now() - t0) / 1000) };
 });
+await check('PDF 1.7 with form fields, a link and object streams (2.4 MB) into a 2 MB PDF field → under 2 MB, still 2 pages', async () => {
+  const src = join(mkdtempSync(join(tmpdir(), 'uplozo-formpdf-')), 'application-form.pdf');
+  execFileSync('node', [join(FIX, 'make-form-pdf.mjs'), src]);
+  await clearCards();
+  await page.evaluate(() => { delete window.__results['scan-pdf']; });
+  await page.setInputFiles('#scan-pdf', src);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000) {
+    const r = await page.evaluate(() => window.__results['scan-pdf']);
+    if (r && r.accepted) break;
+    const fix = page.locator('uplozo-card').getByRole('button', { name: /^(Fix it|Use anyway)$/ });
+    if (await fix.count()) await fix.first().click().catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  const r = await page.evaluate(() => window.__results['scan-pdf']);
+  if (!r || !r.accepted) throw new Error(JSON.stringify({ r }));
+  const bytes = await fieldBytes('scan-pdf');
+  const pdf = await PDFDocument.load(bytes);
+  if (pdf.getPageCount() !== 2 || bytes.length > 2048 * 1024 || r.type !== 'application/pdf') throw new Error(JSON.stringify({ r, pages: pdf.getPageCount(), size: bytes.length }));
+  return { ...r, pages: pdf.getPageCount(), kb: Math.round(bytes.length / 1024) };
+});
 const unlock = async (pw) => { await card().getByLabel('Password', { exact: true }).fill(pw); await card().getByRole('button', { name: 'Unlock and fix' }).click(); };
 
 await check('e-Aadhaar PDF (locked) into a PDF field: asks the password, a wrong one is explained, then an unlocked PDF', async () => {
