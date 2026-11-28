@@ -298,6 +298,15 @@ await check('sideways phone photo (EXIF rotation) → upright 200x230 JPG at 20-
   return { ...px, kb: r.kb };
 });
 
+// A transparent PNG cut-out (made by tests/fixtures/make-transparent-photo.mjs) into a 200x230 JPG field: JPG has no
+// transparency, so the empty area must turn white, not black.
+await check('transparent PNG photo → 200x230 JPG with a light background (no black)', async () => {
+  const r = expectOk(await pick('face-photo', 'transparent-photo.png'));
+  const l = await look('face-photo');
+  if (l.w !== 200 || l.h !== 230 || l.corners < 235) throw new Error(JSON.stringify({ r, l }));
+  return { ...l, kb: r.kb };
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));
