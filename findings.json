@@ -1,21 +1,6 @@
 {
- "date": "2026-11-27",
+ "date": "2026-11-28",
  "season": [
-  {
-   "id": "jee-main-1",
-   "name": "JEE Main (Session 1)",
-   "guide": "jee-main",
-   "hasGuide": true,
-   "checked": "2026-11-10",
-   "official": "https://jeemain.nta.nic.in/",
-   "from": "2026-10-31",
-   "to": "2026-11-27",
-   "confirmed": false,
-   "source": "",
-   "days": -27,
-   "state": "open",
-   "stale": false
-  },
   {
    "id": "cuet-ug",
    "name": "CUET UG",
@@ -27,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 37,
+   "days": 36,
    "state": "soon",
    "stale": false
   }
@@ -46,11 +31,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 84,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
+    "lcp": "2.6 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +57,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 6
+   "impressions": 4
   },
   "weekBefore": {
    "clicks": 1,
-   "impressions": 26
+   "impressions": 28
   },
   "topQueries": [
    {
@@ -139,8 +124,47 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/management-trainees-xvi/",
+   "text": "CRP-PO/MT-XVI"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/rural-bank-xv/",
+   "text": "CRP- RRBs-XV"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/iebmtmnov26/",
+   "text": "IEB Direct Recruitment Drive for Management Trainees and Managers Registration From 27-Nov-2026"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/sidbimay26/",
+   "text": "SIDBI Recruitment of Officers Registration From 21-Nov-2026"
+  },
+  {
+   "exam": "CTET",
+   "slug": "ctet",
+   "href": "https://ctet.nic.in/view-centre-city-for-ctet-dec-2026/",
+   "text": "View Examination City for CTET Dec 2026"
+  },
+  {
+   "exam": "CTET",
+   "slug": "ctet",
+   "href": "https://examinationservices.nic.in/ExamSysCTET/downloadadmitcard/frmAuthforCity.aspx?enc=Ei4cajBkK1gZSfgr53ImFfEytN2I3LFrLvNrMJcZJNmO/XE3+xNuu3rFt9agQvt0",
+   "text": "View Examination City for CTET Dec 2026"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO, CTET. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
