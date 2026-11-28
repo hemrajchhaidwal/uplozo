@@ -28,6 +28,8 @@ and uses no logos or real body names on the look-alike.
 
 ## Notes
 
+- 2026-11-28 State police or teacher recruitment (still not done, stays on top): search now lists recruitment.py.gov.in (Puducherry police) and wbpolice.gov.in notices, but both refuse connections from the runner (fetch: ECONNREFUSED; PDF script printed nothing). Search summary only (unconfirmed): WB police photo 10-50 KB, signature 5-20 KB; Puducherry photo under 50 KB, signature under 30 KB.
+
 (Forms that need a login or hid their limits, and why an item was skipped.)
 
 - 2026-11-27 State police or teacher recruitment (still not done, stays on top): wbpolice.gov.in (West Bengal Police Recruitment Board, 2019 excise constable notice) times out / refuses connections from the runner, both by script and by fetch. Search snippet says photo 10-50 KB, signature 5-20 KB but unconfirmed.

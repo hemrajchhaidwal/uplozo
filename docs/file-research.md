@@ -6,7 +6,6 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Owner-password PDF (no open password) with printing disabled
 - [ ] Transparent PNG photo into a JPG field (no black background)
 - [ ] CMYK JPEG from a print shop scan
 - [ ] Tiny photo (120 × 150, 6 KB) into a field that needs at least 200 × 230 and 20 KB
@@ -16,6 +15,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
+- 2026-11-28 Owner-password PDF (no open password, printing disabled): already covered by tests/fixtures/owner-locked.pdf (1.8 KB, 5 pages merged) in the "several PDFs picked at once" case of tests/e2e/portals.mjs; it passes (one PDF, 5 pages, no password asked). No change to src/. Not tried: a large owner-locked scan into a size limit (no tool in the repo can write an encrypted PDF, so it would need a stored fixture).
 - 2026-11-27 PDF 1.7 with object streams, a fillable form (text field, checkbox), a link annotation and two image pages (2.4 MB, made by tests/fixtures/make-form-pdf.mjs) into a 2 MB PDF field: came out 1.8 MB with both pages in about 2 s, no change to src/. Case "PDF 1.7 with form fields" in tests/e2e/portals.mjs. Not checked: whether the filled-in field text is still visible after the page redraw (only page count and size are tested).
 - 2026-11-26 Scanned 20-page PDF (images only, 31 MB, made by tests/fixtures/make-scan-20-pages.mjs, grainy pages) into a 2 MB PDF field: came out under 2 MB with all 20 pages in about 15 s, no change to src/. Case "scanned 20-page PDF" in tests/e2e/portals.mjs (the file is generated at test time, not stored). Note: a field heading with "one PDF" makes the card ask for other documents first, as designed. Not tried: pages with a real text layer mixed with scans.
 - 2026-11-25 Signature on lined notebook paper (1600×1200, blue ruled lines and red margin, made by tests/fixtures/make-lined-signature-photo.mjs) into a 140×60, 10–20 KB field: the ruled lines and margin were kept as ink, so the result was a wide box of lines (ink span 56%, corners grey). Fixed in src/lib/cleanup.js (skipRuling: when the dark pixels split into a dark pen group and a much larger light-blue group, the cut goes between them); now clean 140×60 at 11 KB. Case "signature on lined notebook paper" in tests/e2e/portals.mjs. Not tried: squared (graph) paper, which has lines in both directions.
