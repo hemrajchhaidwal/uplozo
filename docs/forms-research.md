@@ -9,8 +9,8 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2026-11-30, still blocked: odishapolice.gov.in, svmcm.wb.gov.in refuse connections (ECONNREFUSED); pdf-text printed nothing for the Odisha and WB police PDFs. Stays on top.
   - 2026-11-29, not tried again: government recruitment sites (rsmssb, esb.mp.gov.in) time out from the runner; the item stays at the top.
-- [ ] National Scholarship Portal or a state scholarship: income certificate, bank passbook, photo
 - [ ] Bank or insurance recruitment outside IBPS (e.g. LIC, RBI): photo, signature, thumb, declaration
 - [ ] Passport Seva or visa-style photo upload: photo with pixel and background rules
 - [ ] DigiLocker-style document upload or e-district certificate application: PDF size limits
@@ -21,6 +21,8 @@ and uses no logos or real body names on the look-alike.
 ## Done
 
 (The run moves items here with the date, the form's address, and the source of the limits.)
+
+- 2026-11-30 National Scholarship Portal (taken because the police item is blocked): scholarships.gov.in, scanned bank passbook "in PDF or JPEG format (Maximum size 200 KB)". Source: official NSP SOP https://scholarships.gov.in/public/FAQ/NSP_SOP.pdf. Look-alike "Scholarship application style" in tests/test-site/portals.html, case schol-pass (820 KB PDF -> 178 KB): passed, no change to src/. Income certificate and photo limits not confirmed (state portals unreachable).
 
 - 2026-11-26 State police or teacher recruitment (not done): official recruitment sites (rsmssb.rajasthan.gov.in) refuse connections from the runner and search shows only blogs; no look-alike added.
 - 2026-11-24 State public service commission: Rajasthan recruitment portal (recruitment.rajasthan.gov.in), photo 3.5x4.5 cm JPG 240x320 to 480x640 px, 50-100 KB; signature JPG 280x80 to 560x160 px, 10-50 KB. Source: official upload steps PDF https://recruitment.rajasthan.gov.in/downloadservlet?docId=2665&rectId=2284 (read from a saved copy; the runner could not reach the site directly). Look-alike "State commission style" in tests/test-site/portals.html, cases sc-photo and sc-sig: passed, no change to src/.
