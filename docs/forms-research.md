@@ -9,6 +9,7 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2026-11-29, not tried again: government recruitment sites (rsmssb, esb.mp.gov.in) time out from the runner; the item stays at the top.
 - [ ] National Scholarship Portal or a state scholarship: income certificate, bank passbook, photo
 - [ ] Bank or insurance recruitment outside IBPS (e.g. LIC, RBI): photo, signature, thumb, declaration
 - [ ] Passport Seva or visa-style photo upload: photo with pixel and background rules

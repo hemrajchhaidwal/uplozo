@@ -24,7 +24,9 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] BPSC (bpsc.bih.nic.in / onlinebpsc.bihar.gov.in): photo, signature
   - 2026-11-27, not confirmed: the official user manual (https://bpsconline.bihar.gov.in/downloads/User_Manual.pdf) says the photo is taken live and gives only the signature image as under 20 KB, width 150–220 and height 250–320 (odd for a signature, no file type), while a BPSC notice says 50–300 KB. Sources disagree. Nothing added.
 - [ ] MPPSC / MPESB (mppsc.mp.gov.in, esb.mp.gov.in): photo, signature
+  - 2026-11-29, not confirmed: esb.mp.gov.in and mppsc.mp.gov.in time out from the runner. Search shows the 2026 MPESB rulebooks only say photo and signature are scanned and attached, with no KB or pixel limits. Nothing added.
 - [ ] Agniveer / Indian Army (joinindianarmy.nic.in): photo, signature
+  - 2026-11-29, not confirmed: joinindianarmy.nic.in, afcat.cdac.in and joinindiannavy.gov.in all time out from the runner. Nothing added.
 - [ ] AFCAT / Agniveer Vayu (afcat.cdac.in, agnipathvayu.cdac.in): photo, signature, thumb
 - [ ] Indian Navy (joinindiannavy.gov.in): photo, signature
 - [ ] GATE (GOAPS portal for the current year): photo, signature, category certificate
