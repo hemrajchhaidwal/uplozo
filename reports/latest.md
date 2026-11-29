@@ -1,9 +1,7 @@
-# SEO report 2026-11-28
-
-> **Needs attention:** New links on official exam sites: IBPS PO, CTET. Check the limits on their guides.
+# SEO report 2026-11-29
 
 ## Exam season (next 45 days)
-- **CUET UG: opens in 36 days** (usually 3 Jan – 30 Jan)
+- **CUET UG: opens in 35 days** (usually 3 Jan – 30 Jan)
   - Confirm the dates on the [official site](https://cuet.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - No guide yet. Add one when the official notice gives the upload limits (the Monday run can draft it; it must use only the official figures).
 
@@ -11,7 +9,7 @@
 37 pages in the sitemap checked: all fine.
 Images: 47 photos, screenshots and share images checked, all load and have alt text.
 Links: 0 other internal and 26 outside links checked, all fine.
-Did not answer GitHub’s servers today (often normal for government sites): www.instagram.com, www.linkedin.com, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
+Did not answer GitHub’s servers today (often normal for government sites): www.linkedin.com, www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
@@ -24,7 +22,7 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
 Sitemap: Google last read it 2026-11-24, no errors.
-Last 7 days: **0 clicks**, 4 times shown (week before: 1 clicks, 28 shown).
+Last 7 days: **0 clicks**, 3 times shown (week before: 1 clicks, 29 shown).
 
 **Top searches (30 days)**
 
@@ -59,15 +57,8 @@ _none yet_
 Google has not found these yet: in Search Console, submit `sitemap.xml` and use URL inspection → Request indexing for the most important ones.
 
 ## 3. Official exam notices
-**New on the official sites** (check whether upload limits changed, then update `site/content/exams.mjs`):
-
-- IBPS PO: [CRP-PO/MT-XVI](https://www.ibps.in/index.php/management-trainees-xvi/)
-- IBPS PO: [CRP- RRBs-XV](https://www.ibps.in/index.php/rural-bank-xv/)
-- IBPS PO: [IEB Direct Recruitment Drive for Management Trainees and Managers Registration From 27-Nov-2026](https://ibpsreg.ibps.in/iebmtmnov26/)
-- IBPS PO: [SIDBI Recruitment of Officers Registration From 21-Nov-2026](https://ibpsreg.ibps.in/sidbimay26/)
-- CTET: [View Examination City for CTET Dec 2026](https://ctet.nic.in/view-centre-city-for-ctet-dec-2026/)
-- CTET: [View Examination City for CTET Dec 2026](https://examinationservices.nic.in/ExamSysCTET/downloadadmitcard/frmAuthforCity.aspx?enc=Ei4cajBkK1gZSfgr53ImFfEytN2I3LFrLvNrMJcZJNmO/XE3+xNuu3rFt9agQvt0)
-Could not reach today: NEET UG, JEE Main (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
+Nothing new since the last check.
+Could not reach today: SBI PO, NEET UG, JEE Main, UPSC Civil Services (some government sites are slow or block servers outside India, where GitHub runs this; it is tried again tomorrow. If one never answers, check it yourself before its form season).
 
 ## 4. Bing / IndexNow
 No changed pages to send.

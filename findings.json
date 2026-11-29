@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 36,
+   "days": 35,
    "state": "soon",
    "stale": false
   }
@@ -57,11 +57,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 4
+   "impressions": 3
   },
   "weekBefore": {
    "clicks": 1,
-   "impressions": 28
+   "impressions": 29
   },
   "topQueries": [
    {
@@ -124,47 +124,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/management-trainees-xvi/",
-   "text": "CRP-PO/MT-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/rural-bank-xv/",
-   "text": "CRP- RRBs-XV"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/iebmtmnov26/",
-   "text": "IEB Direct Recruitment Drive for Management Trainees and Managers Registration From 27-Nov-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/sidbimay26/",
-   "text": "SIDBI Recruitment of Officers Registration From 21-Nov-2026"
-  },
-  {
-   "exam": "CTET",
-   "slug": "ctet",
-   "href": "https://ctet.nic.in/view-centre-city-for-ctet-dec-2026/",
-   "text": "View Examination City for CTET Dec 2026"
-  },
-  {
-   "exam": "CTET",
-   "slug": "ctet",
-   "href": "https://examinationservices.nic.in/ExamSysCTET/downloadadmitcard/frmAuthforCity.aspx?enc=Ei4cajBkK1gZSfgr53ImFfEytN2I3LFrLvNrMJcZJNmO/XE3+xNuu3rFt9agQvt0",
-   "text": "View Examination City for CTET Dec 2026"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO, CTET. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
