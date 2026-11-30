@@ -14,3 +14,10 @@ One line per published post, newest last: date · type · formula · first line 
 2026-11-28 (Sat) · Teach · carousel list · IBPS PO: 4 uploads, 4 different sizes · /exams/ibps-po/
 2026-11-29 (Sun) · Opinion · 16 The Verbatim Question · Still failing under 50 KB? Fix your pixels. · /tools/resize-photo-in-kb/
 2026-11-30 (Mon) · Teach · 20 Permission · Your NEET photo? 200 KB works, not 50. · /exams/neet-ug/
+2026-12-01 (Tue) · Teach · 12 The Objection · Still rejected? Your UPSC photo needs a plain white wall, not 200 KB. · /exams/upsc-cse/
+2026-12-02 (Wed) · Teach · carousel steps · Your e-Aadhaar PDF is locked · /tools/unlock-aadhaar-pdf/
+2026-12-03 (Thu) · Opinion · 24 The Reveal · Your iPhone saved HEIC. The form wants JPG, max 100 KB. · /tools/resize-photo-in-kb/
+2026-12-04 (Fri) · Teach · 22 Contrarian Flip · Don't sign in capitals for SBI. · /exams/sbi-po/
+2026-12-05 (Sat) · Teach · carousel myth vs fact · UPSC photo: 5 myths, 5 facts · /exams/upsc-cse/
+2026-12-06 (Sun) · Teach · 7 Wrong Way, Right Way · Still unclear? Grey paper, not the KB. · /tools/signature-resize/
+2026-12-07 (Mon) · Offer · 26 The Superlative · CTET photo: 10–100 KB. Never a selfie. · /exams/ctet/
