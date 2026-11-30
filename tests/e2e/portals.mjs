@@ -308,6 +308,19 @@ await check('transparent PNG photo → 200x230 JPG with a light background (no b
   return { ...l, kb: r.kb };
 });
 
+// A CMYK JPEG (print-shop scan, made by tests/fixtures/make-cmyk-photo.mjs, 4 channels + Adobe marker) into a 200x230,
+// 20-50 KB JPG field: must decode, with the right colours (skin stays skin, background stays light, not inverted).
+await check('CMYK JPEG photo → 200x230 JPG with natural colours (not inverted)', async () => {
+  const r = expectOk(await pick('face-photo', 'cmyk-photo.jpg'));
+  const l = await look('face-photo');
+  const skin = await page.evaluate(async () => {
+    const b = await createImageBitmap(document.getElementById('face-photo').files[0]); const c = new OffscreenCanvas(b.width, b.height); const x = c.getContext('2d'); x.drawImage(b, 0, 0);
+    const d = x.getImageData(Math.round(b.width * 0.5), Math.round(b.height * 0.6), 1, 1).data; return [d[0], d[1], d[2]];
+  });
+  if (l.w !== 200 || l.h !== 230 || l.corners < 200 || !(skin[0] > 150 && skin[0] > skin[1] && skin[1] > skin[2])) throw new Error(JSON.stringify({ r, l, skin }));
+  return { ...l, skin, kb: r.kb };
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));

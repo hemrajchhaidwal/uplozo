@@ -107,3 +107,15 @@ test('UPSC: photo 20-200 KB and signature 20-100 KB from the official upload ins
     assert.match(e.sourceUrl, /^https:\/\/upsconline\.nic\.in\/.*\.pdf$/);
   }
 });
+
+test('GATE 2027: photo and signature from the official GATE 2027 page', () => {
+  const want = { photo: [5, 600, 530, 690, 200, 260], signature: [3, 300, 580, 180, 250, 80] };
+  for (const [k, [min, max, w, h, minW, minH]] of Object.entries(want)) {
+    const e = verified.find((p) => p.host === 'gate2027.iitm.ac.in' && p.match.labelIncludes === k);
+    assert.ok(e, k);
+    assert.deepEqual(e.rule.types, ['image/jpeg']);
+    assert.deepEqual(e.rule.sizeKB, { min, max });
+    assert.deepEqual([e.rule.pixels.width, e.rule.pixels.height, e.rule.pixels.minWidth, e.rule.pixels.minHeight, e.rule.pixels.mode], [w, h, minW, minH, 'max']);
+    assert.equal(e.sourceUrl, 'https://gate2027.iitm.ac.in/photograph_and_signature');
+  }
+});

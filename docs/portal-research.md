@@ -28,8 +28,8 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] Agniveer / Indian Army (joinindianarmy.nic.in): photo, signature
   - 2026-11-29, not confirmed: joinindianarmy.nic.in, afcat.cdac.in and joinindiannavy.gov.in all time out from the runner. Nothing added.
 - [ ] AFCAT / Agniveer Vayu (afcat.cdac.in, agnipathvayu.cdac.in): photo, signature, thumb
+  - 2026-12-01, not confirmed: afcat.cdac.in and agnipathvayu.cdac.in refuse connections from the runner. A search summary of the Agniveer Vayu upload page says signature and thumb JPEG 10–50 KB; photo limits not seen. Nothing added.
 - [ ] Indian Navy (joinindiannavy.gov.in): photo, signature
-- [ ] GATE (GOAPS portal for the current year): photo, signature, category certificate
 - [ ] National Scholarship Portal (scholarships.gov.in): documents
 - [ ] Passport Seva (passportindia.gov.in): supporting documents
 - [ ] PAN (onlineservices.proteantech.in, utiitsl.com): photo, signature, documents
@@ -39,6 +39,8 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] Canada IRCC portal (ircc.canada.ca): documents and photo
 
 ## Done
+
+- 2026-12-01 GATE 2027 (IIT Madras): photo JPG 5–600 KB, 200×260 to 530×690 px; signature JPG 3–300 KB, 250×80 to 580×180 px. Source: https://gate2027.iitm.ac.in/photograph_and_signature. Host gate2027.iitm.ac.in (the page's own host; the GOAPS login host was not confirmed), not tested against the live portal. Aspect ratio rules (photo 0.66–0.89, signature height:width 1:2.75–3.75) and face/signature coverage are not enforced. The page has no category certificate rule, so none added.
 
 - 2026-11-27 UPSC: photo JPG 20–200 KB (colour, 3/4 face, white background), signature JPG 20–100 KB (three signatures stacked vertically in one image). Source: https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf (UPSC "Instructions for uploading the photo & signature"). Host upsconline.nic.in, not tested against the live portal. Signature "350–500 pixels" is stated without saying width or height, so no pixel rule was added. ID proof has no stated limit; the live photo capture has no upload rule.
 - 2026-11-24 SBI PO (June 2026 notice): photo JPG 20–50 KB 200×230, signature JPG 10–20 KB 140×60, left thumb JPG 20–50 KB 240×240, handwritten declaration JPG 50–100 KB 800×400 (all marked "preferred" in the notice). Source: https://ibpsreg.ibps.in/sbipojun26/uploads/loadpdf.php?file=k7m5p+fQ15e7vNTj0NPa2JucmdWyp5rXppSo3aRx&t=1LHArOLA2di0yczXwNDa083LmNWypw%3D%3D (Annexure II guidelines). Entries use host ibpsonline.ibps.in, path /sbipojun26 (same figures as the IBPS entries; path not tested against the live portal). The notice also asks for a live webcam photo, which has no upload rule.
