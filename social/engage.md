@@ -1,21 +1,19 @@
-# Engagement drafts, week of 2026-11-24 (for Hemraj to post by hand; the automation never comments, replies or sends DMs)
+# Engagement drafts (for Hemraj only; the automation never comments, replies or sends DMs)
+Written 2026-11-30. Not the first Monday of the month, so no profile score this week. Note: the viral scan found no specific recent Reels with view counts, so the comment targets below are described by kind and must be picked by hand from real, recent posts (no links invented).
 
-Note: the viral scan found no individual Reels with view data, so there are no specific post links to attach. For each comment below, find a recent post of that kind from an exam-prep or sarkari-form account (the niche search term in brackets) and paste the link here before posting. Never post anything you haven't read the target post for.
+## 5 comments (/ig-comment), on recent exam-form Reels from other accounts
+1. On a "NEET/JEE photo size" Reel: "Good list. One more thing that gets people: the KB is fine but the background isn't plain white. Worth a check before upload." (link to find: search #NEETPhotoSize, newest)
+2. On a "signature size" Reel: "Most rejections I see are grey paper and shadow, not the KB. Pen dark, paper white." (search #SignatureSize, newest)
+3. On a Reel about iPhone photos: "HEIC is the sneaky one. Renaming to .jpg doesn't convert it." (search #iPhonePhoto form, newest)
+4. On a "UPSC form" Reel: "Don't forget the live photo has to match the upload. Same look, recent photo." (search #UPSC2026, newest)
+5. On a "CTET/SSC form" Reel: "Always check the official notification, guides differ on the size." (search #CTET2026, newest)
+Rules: only on posts you've watched, no link in the comment, no "check my page".
 
-## 5 comments (for real, recent posts in the niche)
-1. [post about a form photo being rejected] "Size isn't the only check. Many forms also want exact pixels, like 200 × 230. Worth checking both before you re-upload."
-2. [post listing a JEE Main photo size] "Blogs disagree on this one. The official notice is the one to trust, so check it once before you resize."
-3. [post about SSC form steps] "Small thing people miss: the SSC photo is taken live, only the signature is uploaded, 10–20 KB on our page."
-4. [post about NEET photo rules] "NEET photo doesn't have to be squeezed to 50 KB. The guide I checked says 10–200 KB on white, face about 80%."
-5. [post about a cyber cafe trip for a form] "Doing it on your phone works too. The file never leaves the phone, and it's free."
+## 3 replies (/ig-reply), from our pages' FAQs
+1. "Is my photo uploaded anywhere?" - "No. The photo is changed inside your browser on your own phone. Nothing is sent to us or anyone else."
+2. "What's the e-Aadhaar password?" - "First 4 letters of your name as on Aadhaar, in CAPITALS, then your birth year. Example: ASHA1999."
+3. "Can it convert an iPhone HEIC photo?" - "Yes. HEIC, PNG and WebP come out as JPG, which almost every form accepts."
 
-## 3 ready replies (questions people ask under exam-form Reels)
-1. "Photo kitni KB honi chahiye?" → "Depends on the exam. JEE Main photo is 10–200 KB, IBPS PO is 20–50 KB. Pick your exam on uplozo.globlly.com/exams/ and confirm in the official notice."
-2. "Signature mein kya galti hoti hai?" → "Usually the size: too big or under the minimum (SSC: 10–20 KB). Black ink on white paper, and not in capitals for IBPS and SBI."
-3. "Kya photo upload hoti hai kahin?" → "No. The file stays on your phone while it's fixed. It's free, link is in bio."
-
-## 1 DM for "LINK" (keyword delivery; send by hand to someone who asks)
-"Hi! Here's the page: uplozo.globlly.com/exams/ (pick your exam, it has the photo and signature limits and a free fix on your phone). Tell me which form you're filling and I'll send the right guide."
-
-## Profile (ig-profile)
-Not the first Monday of the month, so no profile score this week.
+## 1 DM (/ig-dm), keyword "LINK"
+Reply to someone who sends "LINK" (a person types it; it is sent by hand, not automatically):
+"Hi! Here's the page for your form: https://uplozo.globlly.com/exams/ (pick your exam) or https://uplozo.globlly.com/tools/ for photo, signature and PDF fixes. It's free and your file stays on your phone. Check the official notification for the final limits."
