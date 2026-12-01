@@ -1,5 +1,5 @@
 {
- "date": "2026-11-30",
+ "date": "2026-12-01",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 34,
+   "days": 33,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 45,
+   "days": 44,
    "state": "soon",
    "stale": true
   }
@@ -46,12 +46,12 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 97,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
-    "tbt": "0 ms"
+    "lcp": "1.6 s",
+    "cls": "0",
+    "tbt": "20 ms"
    },
    {
     "page": "/exams/ibps-po/",
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 14
+   "impressions": 13
   },
   "weekBefore": {
-   "clicks": 1,
-   "impressions": 29
+   "clicks": 0,
+   "impressions": 17
   },
   "topQueries": [
    {
@@ -139,8 +139,17 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
+   "text": "CRP-RRBs–XIV"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
