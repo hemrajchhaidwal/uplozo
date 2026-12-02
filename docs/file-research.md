@@ -6,13 +6,13 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Tiny photo (120 × 150, 6 KB) into a field that needs at least 200 × 230 and 20 KB
 - [ ] Two-page DOCX with a photo inside into a PDF field
 - [ ] WEBP and AVIF photos from newer phones into a JPG field
 - [ ] File with a very long or Hindi (Devanagari) file name
 
 ## Done
 
+- 2026-12-02 Tiny photo (120×150, 5.6 KB, grainy drawn portrait made by tests/fixtures/make-tiny-photo.mjs) into a 200×230, 20–50 KB JPG field: came out exactly 200×230 within 20–50 KB, not blank, no change to src/. Case "tiny 120x150 6 KB photo" in tests/e2e/portals.mjs. Not tried: a tiny photo into a field with a larger minimum size (e.g. 413×531), where the enlargement would look much softer.
 - 2026-12-01 CMYK JPEG (800×1000, 4 channels with an Adobe marker, made by tests/fixtures/make-cmyk-photo.mjs with a small built-in encoder) into a 200×230, 20–50 KB JPG field: came out 200×230 at 21.5 KB with natural colours (skin stays skin, light background, not inverted), no change to src/. Case "CMYK JPEG photo" in tests/e2e/portals.mjs. Not tried: a CMYK file with an embedded ICC profile or YCCK (transform 2) encoding.
 - 2026-11-29 Transparent PNG cut-out (900×1100, empty background, made by tests/fixtures/make-transparent-photo.mjs) into a 200×230, 20–50 KB JPG field: came out 200×230 with a white background (corners 235 or lighter), no black, no change to src/. Case "transparent PNG photo" in tests/e2e/portals.mjs. Not tried: semi-transparent soft edges (feathered hair).
 - 2026-11-28 Owner-password PDF (no open password, printing disabled): already covered by tests/fixtures/owner-locked.pdf (1.8 KB, 5 pages merged) in the "several PDFs picked at once" case of tests/e2e/portals.mjs; it passes (one PDF, 5 pages, no password asked). No change to src/. Not tried: a large owner-locked scan into a size limit (no tool in the repo can write an encrypted PDF, so it would need a stored fixture).
