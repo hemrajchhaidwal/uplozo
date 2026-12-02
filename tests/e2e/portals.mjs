@@ -321,6 +321,15 @@ await check('CMYK JPEG photo → 200x230 JPG with natural colours (not inverted)
   return { ...l, skin, kb: r.kb };
 });
 
+// A tiny photo (120x150, 6 KB, made by tests/fixtures/make-tiny-photo.mjs) into a 200x230, 20-50 KB JPG field:
+// it must be enlarged to the exact size and padded to at least 20 KB, with no crash and no blank picture.
+await check('tiny 120x150 6 KB photo → 200x230 JPG at 20-50 KB (enlarged, not blank)', async () => {
+  const r = expectOk(await pick('face-photo', 'tiny-photo.jpg'));
+  const l = await look('face-photo');
+  if (r.w !== 200 || r.h !== 230 || l.w !== 200 || l.h !== 230 || l.darkest > 90) throw new Error(JSON.stringify({ r, l }));
+  return { ...l, kb: r.kb };
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));
