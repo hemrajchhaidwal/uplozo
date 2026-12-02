@@ -30,7 +30,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] AFCAT / Agniveer Vayu (afcat.cdac.in, agnipathvayu.cdac.in): photo, signature, thumb
   - 2026-12-01, not confirmed: afcat.cdac.in and agnipathvayu.cdac.in refuse connections from the runner. A search summary of the Agniveer Vayu upload page says signature and thumb JPEG 10–50 KB; photo limits not seen. Nothing added.
 - [ ] Indian Navy (joinindiannavy.gov.in): photo, signature
-- [ ] National Scholarship Portal (scholarships.gov.in): documents
+  - 2026-12-02, not confirmed: joinindiannavy.gov.in times out and the notice PDF on sailornavy.cdac.in printed no text from the runner. Search shows official sources disagreeing (FAQ: photo under 10 KB; SSR Med 02/2025 notice: 10–50 KB). Nothing added.
 - [ ] Passport Seva (passportindia.gov.in): supporting documents
 - [ ] PAN (onlineservices.proteantech.in, utiitsl.com): photo, signature, documents
 - [ ] DigiLocker uploads (digilocker.gov.in): documents
@@ -40,6 +40,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
+- 2026-12-02 National Scholarship Portal: scanned bank passbook with photograph, PDF or JPEG, max 200 KB (no minimum stated, 1 KB used as a floor; no pixels). Source: https://scholarships.gov.in/public/FAQ/NSP_SOP.pdf (SOP, p. 6). Matched by the label word "passbook"; income certificate, photo and bonafide certificate limits are not stated there, so not added. Not tested against the live portal.
 - 2026-12-01 GATE 2027 (IIT Madras): photo JPG 5–600 KB, 200×260 to 530×690 px; signature JPG 3–300 KB, 250×80 to 580×180 px. Source: https://gate2027.iitm.ac.in/photograph_and_signature. Host gate2027.iitm.ac.in (the page's own host; the GOAPS login host was not confirmed), not tested against the live portal. Aspect ratio rules (photo 0.66–0.89, signature height:width 1:2.75–3.75) and face/signature coverage are not enforced. The page has no category certificate rule, so none added.
 
 - 2026-11-27 UPSC: photo JPG 20–200 KB (colour, 3/4 face, white background), signature JPG 20–100 KB (three signatures stacked vertically in one image). Source: https://upsconline.nic.in/caf/assets/PDF/instruction-photo-signature-upload-upsc.pdf (UPSC "Instructions for uploading the photo & signature"). Host upsconline.nic.in, not tested against the live portal. Signature "350–500 pixels" is stated without saying width or height, so no pixel rule was added. ID proof has no stated limit; the live photo capture has no upload rule.
