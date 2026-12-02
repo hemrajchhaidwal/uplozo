@@ -1,5 +1,5 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 33,
+   "days": 32,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 44,
+   "days": 43,
    "state": "soon",
    "stale": true
   }
@@ -51,7 +51,7 @@
     "accessibility": 100,
     "lcp": "1.6 s",
     "cls": "0",
-    "tbt": "20 ms"
+    "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 13
+   "impressions": 12
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 17
+   "impressions": 9
   },
   "topQueries": [
    {
@@ -125,10 +125,6 @@
     "state": "URL is unknown to Google"
    },
    {
-    "page": "/tools/unlock-aadhaar-pdf/",
-    "state": "URL is unknown to Google"
-   },
-   {
     "page": "/exams/ctet/",
     "state": "URL is unknown to Google"
    }
@@ -139,17 +135,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
-   "text": "CRP-RRBs–XIV"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
