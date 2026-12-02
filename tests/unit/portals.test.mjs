@@ -119,3 +119,12 @@ test('GATE 2027: photo and signature from the official GATE 2027 page', () => {
     assert.equal(e.sourceUrl, 'https://gate2027.iitm.ac.in/photograph_and_signature');
   }
 });
+
+test('National Scholarship Portal: bank passbook PDF or JPEG up to 200 KB from the official SOP', () => {
+  const e = verified.find((p) => p.host === 'scholarships.gov.in' && p.match.labelIncludes === 'passbook');
+  assert.ok(e);
+  assert.deepEqual(e.rule.types, ['application/pdf', 'image/jpeg']);
+  assert.equal(e.rule.sizeKB.max, 200);
+  assert.equal(e.rule.pixels, null);
+  assert.match(e.sourceUrl, /^https:\/\/scholarships\.gov\.in\//);
+});
