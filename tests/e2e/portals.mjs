@@ -330,6 +330,16 @@ await check('tiny 120x150 6 KB photo → 200x230 JPG at 20-50 KB (enlarged, not 
   return { ...l, kb: r.kb };
 });
 
+// A two-page Word letter with a 1 MB picture inside (made by tests/fixtures/make-two-page-docx.mjs) into a PDF-only 50-300 KB field:
+// it must be made into a PDF on the device with both pages kept.
+await check('two-page DOCX with a photo inside → PDF at 50-300 KB, both pages kept', async () => {
+  const r = expectOk(await pick('neet-cert', 'two-page-photo.docx'));
+  const pages = await page.evaluate(async () => { const f = document.getElementById('neet-cert').files[0]; return { type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) }; });
+  const pdf = await PDFDocument.load(Buffer.from(Object.values(pages.bytes)), { ignoreEncryption: true });
+  if (r.type !== 'application/pdf' || pdf.getPageCount() !== 2) throw new Error(JSON.stringify({ r, pages: pdf.getPageCount() }));
+  return { kb: r.kb, pages: pdf.getPageCount() };
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));
