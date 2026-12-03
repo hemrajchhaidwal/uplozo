@@ -32,7 +32,9 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] Indian Navy (joinindiannavy.gov.in): photo, signature
   - 2026-12-02, not confirmed: joinindiannavy.gov.in times out and the notice PDF on sailornavy.cdac.in printed no text from the runner. Search shows official sources disagreeing (FAQ: photo under 10 KB; SSR Med 02/2025 notice: 10–50 KB). Nothing added.
 - [ ] Passport Seva (passportindia.gov.in): supporting documents
+  - 2026-12-03, not confirmed: passportindia.gov.in is reachable, but the official instruction booklet (ApplicationformInstructionBooklet-V3.0.pdf) and FAQ pages state no file type or KB limit for the supporting-document upload (search only shows an older appeal FAQ saying 1 MB). Nothing added.
 - [ ] PAN (onlineservices.proteantech.in, utiitsl.com): photo, signature, documents
+  - 2026-12-03, not confirmed: Protean's DSC-route page (https://tin.tin.proteantech.in/pan/InstructionDSC.html) says JPEG, photo 20 KB, signature 10 KB at 200 DPI, while its scanned-route article says 50 KB for both; the route decides the limit and the current upload page was not seen. Nothing added.
 - [ ] DigiLocker uploads (digilocker.gov.in): documents
 - [ ] US visa DS-160 photo (ceac.state.gov): digital photo requirements
 - [ ] UK visa (gov.uk visa application photo): digital photo
