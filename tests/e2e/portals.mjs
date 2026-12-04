@@ -340,6 +340,13 @@ await check('two-page DOCX with a photo inside → PDF at 50-300 KB, both pages 
   return { kb: r.kb, pages: pdf.getPageCount() };
 });
 
+// A WEBP photo (1200x1600, made by tests/fixtures/make-webp-photo.mjs) into a 200x230 JPG-only field: it must come out as a real JPG.
+await check('WEBP photo → exactly 200x230 JPG at 20-50 KB', async () => {
+  const r = expectOk(await pick('face-photo', 'webp-photo.webp'));
+  if (r.w !== 200 || r.h !== 230 || r.type !== 'image/jpeg') throw new Error(JSON.stringify(r));
+  return r;
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));

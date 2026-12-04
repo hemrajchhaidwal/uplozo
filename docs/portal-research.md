@@ -36,9 +36,12 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] PAN (onlineservices.proteantech.in, utiitsl.com): photo, signature, documents
   - 2026-12-03, not confirmed: Protean's DSC-route page (https://tin.tin.proteantech.in/pan/InstructionDSC.html) says JPEG, photo 20 KB, signature 10 KB at 200 DPI, while its scanned-route article says 50 KB for both; the route decides the limit and the current upload page was not seen. Nothing added.
 - [ ] DigiLocker uploads (digilocker.gov.in): documents
+  - 2026-12-04, not confirmed: digilocker.gov.in FAQ pages return no text on upload limits and the older digitallocker.gov.in FAQ hosts do not resolve from the runner. A search summary says 10 MB and pdf/jpeg/png, but I could not read it on an official page. Nothing added.
 - [ ] US visa DS-160 photo (ceac.state.gov): digital photo requirements
+  - 2026-12-04, not confirmed: travel.state.gov returns 403 to the runner. A search summary of its digital image page says JPEG, square 600–1200 px, up to 240 KB, but I could not read the page itself. Nothing added.
 - [ ] UK visa (gov.uk visa application photo): digital photo
 - [ ] Canada IRCC portal (ircc.canada.ca): documents and photo
+  - 2026-12-04, not confirmed as one rule: the IRCC help pages (https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1123 and qnum=1124) give different limits per account (4 MB for the secure account, Asylum and PR portals; 5 MB for the IRCC Portal) and different file types, with no host named, so no single entry fits. Nothing added.
 
 ## Done
 

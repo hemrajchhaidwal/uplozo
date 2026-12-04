@@ -7,10 +7,12 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 ## Queue (top = next)
 
 - [ ] Two-page DOCX with a photo inside into a PDF field
-- [ ] WEBP and AVIF photos from newer phones into a JPG field
+- [ ] AVIF photos from newer phones into a JPG field (WEBP done 2026-12-04; no AVIF encoder available in the repo or on the runner, so it needs a stored fixture)
 - [ ] File with a very long or Hindi (Devanagari) file name
 
 ## Done
+
+- 2026-12-04 WEBP photo (1200×1600, 17 KB, drawn portrait made by tests/fixtures/make-webp-photo.mjs) into a 200×230, 20–50 KB JPG field: came out a real JPG, exactly 200×230, within the limit, no change to src/. Case "WEBP photo" in tests/e2e/portals.mjs. Not tried: AVIF (Chromium cannot write AVIF and no encoder is installed), animated WEBP.
 
 - 2026-12-04 Two-page Word letter with a 1 MB picture inside (made by tests/fixtures/make-two-page-docx.mjs) into a PDF-only, 50-300 KB field: came out a PDF with both pages in under a second, within the limit, no change to src/. Case "two-page DOCX with a photo inside" in tests/e2e/portals.mjs. Not tried: a docx with a floating (text-wrapped) picture or a table.
 - 2026-12-02 Tiny photo (120×150, 5.6 KB, grainy drawn portrait made by tests/fixtures/make-tiny-photo.mjs) into a 200×230, 20–50 KB JPG field: came out exactly 200×230 within 20–50 KB, not blank, no change to src/. Case "tiny 120x150 6 KB photo" in tests/e2e/portals.mjs. Not tried: a tiny photo into a field with a larger minimum size (e.g. 413×531), where the enlargement would look much softer.
