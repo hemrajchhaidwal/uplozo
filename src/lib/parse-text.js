@@ -100,6 +100,9 @@ const MIN_BEFORE = /(min(imum)?|at\s*least|not\s*less|between|from)\s*(dimension
  */
 export function parsePixels(t) {
   const hasPxWord = /\b(px|pixels?|dimension|resolution)\b/.test(t);
+  // "at least 600 pixels wide and 750 pixels tall" (width and height in words, no "x")
+  const wide = t.match(/(at least|min(?:imum)?(?:\s+of)?|not less than|no less than)?\s*(\d{2,4})\s*(?:px|pixels?)\s*(?:wide|in width)\s*(?:and|by|,)?\s*(\d{2,4})\s*(?:px|pixels?)\s*(?:tall|high|in height)/);
+  if (wide && +wide[2] >= 16 && +wide[3] >= 16) return { width: +wide[2], height: +wide[3], mode: wide[1] ? 'min' : 'exact' };
   const square = /\bsquare\b|\b1\s*:\s*1\b/.test(t) || undefined;
   const pairs = [];
   const re = /(\d{2,4})\s*(?:px|pixels?)?\s*x\s*(\d{2,4})\s*(px|pixels?)?/g;

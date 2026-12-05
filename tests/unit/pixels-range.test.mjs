@@ -30,3 +30,10 @@ test('plan: a small image is enlarged up to the minimum of a range', () => {
   const p = plan(200, 200, { width: 1000, height: 1000, mode: 'max', minWidth: 350, minHeight: 350 });
   assert.deepEqual([p.w, p.h], [350, 350]);
 });
+
+test('"at least 600 pixels wide and 750 pixels tall" is a minimum size', () => {
+  assert.deepEqual(px('Your digital photo must be at least 600 pixels wide and 750 pixels tall, and at least 50KB and no more than 10MB.'),
+    { width: 600, height: 750, mode: 'min' });
+  assert.deepEqual(px('Minimum 400 px wide by 500 px high'), { width: 400, height: 500, mode: 'min' });
+  assert.deepEqual(px('The photo should be 413 pixels wide and 531 pixels tall.'), { width: 413, height: 531, mode: 'exact' });
+});
