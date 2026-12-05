@@ -6,12 +6,12 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] Two-page DOCX with a photo inside into a PDF field
 - [ ] AVIF photos from newer phones into a JPG field (WEBP done 2026-12-04; no AVIF encoder available in the repo or on the runner, so it needs a stored fixture)
-- [ ] File with a very long or Hindi (Devanagari) file name
 
 ## Done
 
+- 2026-12-05 Photo with a long Hindi (Devanagari) file name (82 characters, spaces and brackets, 1200×1600 drawn portrait made by tests/fixtures/make-hindi-name-photo.mjs) into a 200×230, 20–50 KB JPG field: came out exactly 200×230 at 21.5 KB, and the portal received the plain name photo.jpg (Uplozo always renames fixed files, which also avoids portals that reject non-English names). No change to src/. Case "photo with a long Hindi file name" in tests/e2e/portals.mjs. Not tried: a file left unchanged (already fits), where the original name would pass through; a name near the 255-byte limit.
+- 2026-12-03 (queue line removed 2026-12-05, already done below) Two-page DOCX with a photo.
 - 2026-12-04 WEBP photo (1200×1600, 17 KB, drawn portrait made by tests/fixtures/make-webp-photo.mjs) into a 200×230, 20–50 KB JPG field: came out a real JPG, exactly 200×230, within the limit, no change to src/. Case "WEBP photo" in tests/e2e/portals.mjs. Not tried: AVIF (Chromium cannot write AVIF and no encoder is installed), animated WEBP.
 
 - 2026-12-04 Two-page Word letter with a 1 MB picture inside (made by tests/fixtures/make-two-page-docx.mjs) into a PDF-only, 50-300 KB field: came out a PDF with both pages in under a second, within the limit, no change to src/. Case "two-page DOCX with a photo inside" in tests/e2e/portals.mjs. Not tried: a docx with a floating (text-wrapped) picture or a table.
