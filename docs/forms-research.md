@@ -13,13 +13,14 @@ and uses no logos or real body names on the look-alike.
   - 2026-11-30, still blocked: odishapolice.gov.in, svmcm.wb.gov.in refuse connections (ECONNREFUSED); pdf-text printed nothing for the Odisha and WB police PDFs. Stays on top.
   - 2026-11-29, not tried again: government recruitment sites (rsmssb, esb.mp.gov.in) time out from the runner; the item stays at the top.
 - [ ] Bank or insurance recruitment outside IBPS (e.g. LIC, RBI): photo, signature, thumb, declaration
-- [ ] Passport Seva or visa-style photo upload: photo with pixel and background rules
 - [ ] DigiLocker-style document upload or e-district certificate application: PDF size limits
 - [ ] Job portals with resume upload (PDF/DOCX limits)
 - [ ] School admission (RTE lottery forms): birth certificate, photo, address proof
 - [ ] Railway (RRB/RRC) group D or ALP: signature, SC/ST certificate
 
 ## Done
+
+- 2026-12-05 Government digital passport photo (taken because the police and bank items are blocked): official page https://www.gov.uk/photos-for-passports, "at least 600 pixels wide and 750 pixels tall" and "at least 50KB and no more than 10MB" (no file type stated). Look-alike "Online photo style" in tests/test-site/portals.html, case dig-photo (120×150 photo). Uplozo found the file size but did not read "wide and tall" wording as a pixel minimum, so the photo stayed 120×150; fixed in src/lib/parse-text.js with a test in tests/unit/pixels-range.test.mjs.
 
 (The run moves items here with the date, the form's address, and the source of the limits.)
 

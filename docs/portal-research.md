@@ -14,6 +14,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-05, still not confirmed: rrbcdg.gov.in and rrbahmedabad.gov.in PDFs fail from the runner (fetch failed / no answer). Search summary of CEN 03/2026 FAQ repeats signature JPG 30–49 KB, min 140×60 px; no 2026 photo limits (live capture). Nothing added.
   - 2026-11-25, not confirmed: rrbcdg.gov.in (CEN 01/2026 ALP notice) refuses connections from the runner, so the PDF could not be read. A search summary of it says signature JPG 30–49 KB, at least 140×60 px, 100 DPI, and that the photo is captured live; photo limits not seen. Nothing added.
 - [ ] RPSC (rpsc.rajasthan.gov.in, SSO Rajasthan sso.rajasthan.gov.in): photo, signature
   - 2026-11-25, not confirmed: the RPSC manuals could not be fetched from the runner, and search shows no RPSC-specific KB or pixel limits (the application takes a live photo). Nothing added.
@@ -40,6 +41,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 - [ ] US visa DS-160 photo (ceac.state.gov): digital photo requirements
   - 2026-12-04, not confirmed: travel.state.gov returns 403 to the runner. A search summary of its digital image page says JPEG, square 600–1200 px, up to 240 KB, but I could not read the page itself. Nothing added.
 - [ ] UK visa (gov.uk visa application photo): digital photo
+  - 2026-12-05, not confirmed: gov.uk has no single visa-photo upload page with one host; the only official limits found are for the passport photo (https://www.gov.uk/photos-for-passports: at least 600×750 px, 50 KB–10 MB, no file type stated), which is a different service. Nothing added to portals.json.
 - [ ] Canada IRCC portal (ircc.canada.ca): documents and photo
   - 2026-12-04, not confirmed as one rule: the IRCC help pages (https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1123 and qnum=1124) give different limits per account (4 MB for the secure account, Asylum and PR portals; 5 MB for the IRCC Portal) and different file types, with no host named, so no single entry fits. Nothing added.
 
