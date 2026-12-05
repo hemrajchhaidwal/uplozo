@@ -1,5 +1,5 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-05",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 30,
+   "days": 29,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 41,
+   "days": 40,
    "state": "soon",
    "stale": true
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 84,
+    "performance": 96,
     "seo": 100,
     "accessibility": 100,
     "lcp": "2.6 s",
-    "cls": "0.252",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 18
+   "impressions": 20
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 6
+   "impressions": 4
   },
   "topQueries": [
    {
@@ -135,41 +135,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/crppoxvijun26/docupload26",
-   "text": "CRP-PO/MTs-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "http://ibpsreg.ibps.in/crppoxvijun26/intcla_nove26/login.php?appid=df2c4d47a33e8a7ef438c4057fe33cc1",
-   "text": "CRP-PO/MTs-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/ibpsafeb26/dcm_nove26/",
-   "text": "Link for Selecting Examination Centre for Direct Recruitment of Server Administrator, Assistant & Programming Assistant on Regular Basis in IBPS"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/psbltoct26/",
-   "text": "PSB Lateral Recruitment of Specialist Officers Registration From 01-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/sbirajmoct26/",
-   "text": "SBI Recruitment of SCO (Rajbhasha Adhikari (JMGS-I)) Registration From 30-Nov-2026"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
