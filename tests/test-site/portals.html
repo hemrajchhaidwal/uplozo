@@ -163,5 +163,16 @@
   <span class="out" id="dig-photo-out"></span>
 </fieldset>
 
+<fieldset><legend>Bank recruitment style: photograph and signature scans</legend>
+  <label for="bank-photo">Upload photograph</label>
+  <p>The image of the photograph should be in JPG or JPEG format. Size of file for photograph should be between 20KB-50KB. Ensure that the size of the scanned image is not more than 50KB.</p>
+  <input type="file" id="bank-photo" data-check='{"types":["image/jpeg"],"min":20,"max":50}'>
+  <span class="out" id="bank-photo-out"></span>
+  <label for="bank-sig">Upload signature</label>
+  <p>The image of the signature should be in JPG or JPEG format. Size of file for signature should be between 10KB - 20KB. Ensure that the size of the scanned image is not more than 20KB.</p>
+  <input type="file" id="bank-sig" data-check='{"types":["image/jpeg"],"min":10,"max":20}'>
+  <span class="out" id="bank-sig-out"></span>
+</fieldset>
+
 <script src="check.js"></script>
 </body></html>
