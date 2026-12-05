@@ -347,6 +347,14 @@ await check('WEBP photo → exactly 200x230 JPG at 20-50 KB', async () => {
   return r;
 });
 
+// A photo with a long Hindi file name (made by tests/fixtures/make-hindi-name-photo.mjs): fixed, and the portal gets a plain ASCII name (many portals reject non-English names).
+await check('photo with a long Hindi file name → 200x230 JPG at 20-50 KB, gets a plain English name', async () => {
+  const file = 'मेरी_पासपोर्ट_साइज़_फोटो_आवेदन_पत्र_के_लिए_बहुत_लंबा_नाम_वाली_तस्वीर_2026 (1).jpg';
+  const r = expectOk(await pick('face-photo', file));
+  if (r.w !== 200 || r.h !== 230 || r.type !== 'image/jpeg' || !/^[\x20-\x7e]+\.jpg$/.test(r.name)) throw new Error(JSON.stringify(r));
+  return r;
+});
+
 // A 48 MP phone photo (12000x9000, made by tests/fixtures/make-huge-photo.mjs) into a 200x230, 20-50 KB field: no crash, no "out of memory".
 await check('48 MP photo (12000x9000) → 200x230 JPG at 20-50 KB, no crash', async () => {
   const r = expectOk(await pick('face-photo', 'huge-photo.jpg'));
