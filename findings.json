@@ -1,5 +1,5 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 27,
+   "days": 26,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 38,
+   "days": 37,
    "state": "soon",
    "stale": true
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 87,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
-    "cls": "0.065",
+    "lcp": "1.1 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -58,7 +58,7 @@
     "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.8 s",
+    "lcp": "0.9 s",
     "cls": "0.002",
     "tbt": "0 ms"
    }
@@ -76,7 +76,7 @@
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 14
+   "impressions": 13
   },
   "topQueries": [
    {
@@ -110,6 +110,11 @@
     "impressions": 1
    },
    {
+    "query": "ssc chsl signature dimensions",
+    "clicks": 0,
+    "impressions": 1
+   },
+   {
     "query": "ssc chsl signature size",
     "clicks": 0,
     "impressions": 1
@@ -135,8 +140,41 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "http://ibpsreg.ibps.in/crpspxvimy26/rstfa_dece26/login.php?appid=1bd91b91e0149ce2829532bed6e2e499",
+   "text": "CRP-SPL-XVI"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/rcfvpjul26/",
+   "text": "RCF Recruitment of Various Posts Registration From 05-Dec-2026"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/ippbcsenov26/",
+   "text": "IPPB Recruitment of Cyber Security Experts Registration From 05-Dec-2026"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/dpaaaesep26/",
+   "text": "DPA Recruitment of AEE and ATM Registration From 05-Dec-2026"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/rbiocsgaug26/",
+   "text": "RBI Recruitment for the Post of Officers Registration From 04-Dec-2026"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
