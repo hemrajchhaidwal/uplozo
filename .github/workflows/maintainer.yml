@@ -30,6 +30,44 @@ jobs:
       MODE: ${{ inputs.mode || (github.event.schedule == '2 17 * * *' && 'night' || 'afternoon') }}
       GH_TOKEN: ${{ github.token }}   # what Claude's gh calls use: read, and comment on issues
     steps:
+      - name: Check the automation key
+        env: { PAT: "${{ secrets.AUTOMATION_PAT }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          # AUTOMATION_PAT pushes and merges for this workflow, SEO weekly and the Uplozo API. Fine-grained keys expire,
+          # and an expired one only shows up as "could not read Username". So check it here, twice a day, and keep one
+          # issue open while it is broken or has a week or less left (GitHub emails it).
+          MSG=""; BROKEN=0
+          if [ -z "$PAT" ]; then MSG="The repository secret AUTOMATION_PAT is missing."; BROKEN=1
+          else
+            H=$(curl -s -o /dev/null -D - -H "Authorization: Bearer $PAT" "https://api.github.com/repos/$GITHUB_REPOSITORY" | tr -d '\r')
+            CODE=$(echo "$H" | head -1 | awk '{print $2}')
+            EXP=$(echo "$H" | grep -i '^github-authentication-token-expiration:' | cut -d' ' -f2-)
+            if [ "$CODE" != 200 ]; then MSG="GitHub refuses AUTOMATION_PAT (HTTP $CODE): it has expired or was deleted."; BROKEN=1
+            elif [ -n "$EXP" ]; then
+              LEFT=$(( ( $(date -d "$EXP" +%s) - $(date +%s) ) / 86400 ))
+              [ "$LEFT" -le 7 ] && MSG="AUTOMATION_PAT runs out in $LEFT day(s), on $EXP."
+              echo "AUTOMATION_PAT works; expires $EXP ($LEFT days)."
+            else echo "AUTOMATION_PAT works; no expiry date."; fi
+          fi
+          TITLE="Action needed: renew the automation key (AUTOMATION_PAT)"
+          N=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number')
+          if [ -z "$MSG" ]; then
+            [ -n "$N" ] && gh issue close "$N" --comment "The key works again. Thanks!"
+            exit 0
+          fi
+          BODY="$MSG
+
+          Until it is renewed, the Maintainer and SEO weekly runs fail (no daily fixes, no weekly Reels) and the API can't open issues.
+
+          1. On GitHub: your photo → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+          2. Open the Uplozo token and press **Regenerate token** (or create a new one for this repository with Contents, Pull requests, Issues and Workflows set to Read and write). Pick the longest expiry offered, for example 1 year.
+          3. Copy the key. In this repository: Settings → Secrets and variables → Actions → **AUTOMATION_PAT** → Update, paste, Save. Don't paste it anywhere else.
+          4. Actions → **Deploy API** → Run workflow (the API uses the same key), then Actions → **Maintainer** → Run workflow.
+
+          This issue closes by itself once the key works."
+          if [ -n "$N" ]; then gh issue edit "$N" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
+          if [ "$BROKEN" = 1 ]; then echo "::error::$MSG See the issue \"$TITLE\"."; exit 1; fi
+          echo "::warning::$MSG"
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, token: "${{ secrets.AUTOMATION_PAT }}" }
       - name: Today's branch and the picture so far
