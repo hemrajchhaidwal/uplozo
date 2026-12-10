@@ -1,5 +1,5 @@
 {
- "date": "2026-12-09",
+ "date": "2026-12-10",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 25,
+   "days": 24,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 36,
+   "days": 35,
    "state": "soon",
    "stale": true
   }
@@ -46,12 +46,12 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 90,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "0.9 s",
-    "cls": "0.065",
-    "tbt": "10 ms"
+    "lcp": "1.8 s",
+    "cls": "0.202",
+    "tbt": "0 ms"
    },
    {
     "page": "/exams/ibps-po/",
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 25
+   "impressions": 24
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 12
+   "impressions": 16
   },
   "topQueries": [
    {
@@ -93,6 +93,11 @@
     "query": "jee main photo size",
     "clicks": 0,
     "impressions": 3
+   },
+   {
+    "query": "ssc chsl photo and signature size",
+    "clicks": 0,
+    "impressions": 2
    },
    {
     "query": "jee main logo",
@@ -140,8 +145,23 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
+   "text": "CRP-RRBs–XIV"
+  },
+  {
+   "exam": "CTET",
+   "slug": "ctet",
+   "href": "https://examinationservices.nic.in/examsysctet/downloadadmitcard/LoginCTET.aspx?enc=Ei4cajBkK1gZSfgr53ImFfEytN2I3LFrLvNrMJcZJNmO/XE3+xNuu3rFt9agQvt0",
+   "text": "Admit Card: CTET Dec-2026 (link1)"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO, CTET. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
