@@ -14,14 +14,13 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-11, still not confirmed: www.rrbcdg.gov.in times out from the runner (CEN 01/2026 ALP PDF could not be read). Nothing added.
   - 2026-12-05, still not confirmed: rrbcdg.gov.in and rrbahmedabad.gov.in PDFs fail from the runner (fetch failed / no answer). Search summary of CEN 03/2026 FAQ repeats signature JPG 30–49 KB, min 140×60 px; no 2026 photo limits (live capture). Nothing added.
   - 2026-11-25, not confirmed: rrbcdg.gov.in (CEN 01/2026 ALP notice) refuses connections from the runner, so the PDF could not be read. A search summary of it says signature JPG 30–49 KB, at least 140×60 px, 100 DPI, and that the photo is captured live; photo limits not seen. Nothing added.
 - [ ] RPSC (rpsc.rajasthan.gov.in, SSO Rajasthan sso.rajasthan.gov.in): photo, signature
   - 2026-11-25, not confirmed: the RPSC manuals could not be fetched from the runner, and search shows no RPSC-specific KB or pixel limits (the application takes a live photo). Nothing added.
 - [ ] RSMSSB (rsmssb.rajasthan.gov.in): photo, signature
   - 2026-11-26, not confirmed: rsmssb.rajasthan.gov.in refuses connections from the runner (ECONNREFUSED); search shows only blogs, no official notice. Nothing added. UPPSC not tried (its site failed TLS checks on 2026-11-24).
-- [ ] UPPSC (uppsc.up.nic.in): photo, signature
-  - 2026-11-27, not confirmed: the official guideline PDF https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf says photo under 50 KB (5 × 6 cm), signature under 30 KB (6 × 3 cm), 200 DPI, true colour, but names no file type; the upload page (uploadphotosign.aspx) fails TLS checks from the runner, and search summaries of other UPPSC pages give different figures (20 KB, 35 KB, 3.5 × 4.5 cm). Nothing added.
 - [ ] BPSC (bpsc.bih.nic.in / onlinebpsc.bihar.gov.in): photo, signature
   - 2026-11-27, not confirmed: the official user manual (https://bpsconline.bihar.gov.in/downloads/User_Manual.pdf) says the photo is taken live and gives only the signature image as under 20 KB, width 150–220 and height 250–320 (odd for a signature, no file type), while a BPSC notice says 50–300 KB. Sources disagree. Nothing added.
 - [ ] MPPSC / MPESB (mppsc.mp.gov.in, esb.mp.gov.in): photo, signature
@@ -47,6 +46,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 
 ## Done
 
+- 2026-12-11 UPPSC (one-time registration): photo under 50 KB, 5 × 6 cm; signature under 30 KB, 6 × 3 cm; 200 DPI, true colour. At 200 DPI that is at most 394×472 px (photo) and 472×236 px (signature). Source: https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf (readable today; RRB and RPSC still time out). File type is not stated, so JPEG is assumed (Uplozo outputs JPEG); KB minimum not stated, 1 KB floor used. Host uppsc.up.nic.in; the upload page itself was not seen or tested. Earlier search summaries with other figures (20 KB, 35 KB) were not official and are ignored.
 - 2026-12-02 National Scholarship Portal: scanned bank passbook with photograph, PDF or JPEG, max 200 KB (no minimum stated, 1 KB used as a floor; no pixels). Source: https://scholarships.gov.in/public/FAQ/NSP_SOP.pdf (SOP, p. 6). Matched by the label word "passbook"; income certificate, photo and bonafide certificate limits are not stated there, so not added. Not tested against the live portal.
 - 2026-12-01 GATE 2027 (IIT Madras): photo JPG 5–600 KB, 200×260 to 530×690 px; signature JPG 3–300 KB, 250×80 to 580×180 px. Source: https://gate2027.iitm.ac.in/photograph_and_signature. Host gate2027.iitm.ac.in (the page's own host; the GOAPS login host was not confirmed), not tested against the live portal. Aspect ratio rules (photo 0.66–0.89, signature height:width 1:2.75–3.75) and face/signature coverage are not enforced. The page has no category certificate rule, so none added.
 

@@ -128,3 +128,14 @@ test('National Scholarship Portal: bank passbook PDF or JPEG up to 200 KB from t
   assert.equal(e.rule.pixels, null);
   assert.match(e.sourceUrl, /^https:\/\/scholarships\.gov\.in\//);
 });
+
+test('UPPSC: photo under 50 KB (5x6 cm) and signature under 30 KB (6x3 cm) at 200 DPI from the official guideline', () => {
+  const want = { photo: [50, 394, 472], signature: [30, 472, 236] };
+  for (const [k, [max, w, h]] of Object.entries(want)) {
+    const e = verified.find((p) => p.host === 'uppsc.up.nic.in' && p.match.labelIncludes === k);
+    assert.ok(e, k);
+    assert.equal(e.rule.sizeKB.max, max);
+    assert.deepEqual([e.rule.pixels.width, e.rule.pixels.height, e.rule.pixels.mode], [w, h, 'max']);
+    assert.equal(e.sourceUrl, 'https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf');
+  }
+});
