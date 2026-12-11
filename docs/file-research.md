@@ -6,7 +6,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Queue (top = next)
 
-- [ ] AVIF photos from newer phones into a JPG field (WEBP done 2026-12-04; no AVIF encoder available in the repo or on the runner, so it needs a stored fixture)
+- [ ] A real AVIF file (stored fixture) to prove decoding; detection by name is done 2026-12-11 (no AVIF encoder on the runner, so it needs a stored file)
   - 2026-12-13, not done: still no AVIF encoder (no avifenc, ffmpeg, ImageMagick, sharp or Pillow on the runner), so no fixture could be made. Needs a stored AVIF file.
   - 2026-12-16, not done: still no AVIF encoder or stored AVIF file; nothing started.
   - 2026-12-19, not done: still no AVIF encoder or stored AVIF file; nothing started.
@@ -17,6 +17,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 
 ## Done
 
+- 2026-12-11 AVIF photos (.avif / image/avif): found a real gap. Uplozo did not treat AVIF as an image at all (src/content.js), so an .avif photo was left untouched (1200×1600 into a 200×230 field). Fixed: AVIF is now recognised; the photo comes out an exact 200×230 JPG. Case "AVIF photo" in tests/e2e/portals.mjs. Limit: no AVIF encoder exists here (and installing one was not allowed), so tests/fixtures/make-avif-named-photo.mjs writes PNG bytes under an .avif name; this proves detection by name/type, but not decoding of a real AVIF (Chromium 85+ decodes AVIF natively). Still worth a stored real AVIF fixture if one can be supplied.
 - 2026-12-05 Photo with a long Hindi (Devanagari) file name (82 characters, spaces and brackets, 1200×1600 drawn portrait made by tests/fixtures/make-hindi-name-photo.mjs) into a 200×230, 20–50 KB JPG field: came out exactly 200×230 at 21.5 KB, and the portal received the plain name photo.jpg (Uplozo always renames fixed files, which also avoids portals that reject non-English names). No change to src/. Case "photo with a long Hindi file name" in tests/e2e/portals.mjs. Not tried: a file left unchanged (already fits), where the original name would pass through; a name near the 255-byte limit.
 - 2026-12-03 (queue line removed 2026-12-05, already done below) Two-page DOCX with a photo.
 - 2026-12-04 WEBP photo (1200×1600, 17 KB, drawn portrait made by tests/fixtures/make-webp-photo.mjs) into a 200×230, 20–50 KB JPG field: came out a real JPG, exactly 200×230, within the limit, no change to src/. Case "WEBP photo" in tests/e2e/portals.mjs. Not tried: AVIF (Chromium cannot write AVIF and no encoder is installed), animated WEBP.

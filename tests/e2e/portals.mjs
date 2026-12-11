@@ -367,6 +367,13 @@ await check('WEBP photo → exactly 200x230 JPG at 20-50 KB', async () => {
   return r;
 });
 
+// An .avif photo (newer phones; made by tests/fixtures/make-avif-named-photo.mjs, AVIF-named, PNG bytes): Uplozo must recognise it and make a real JPG.
+await check('AVIF photo → exactly 200x230 JPG at 20-50 KB', async () => {
+  const r = expectOk(await pick('face-photo', 'avif-named-photo.avif'));
+  if (r.w !== 200 || r.h !== 230 || r.type !== 'image/jpeg') throw new Error(JSON.stringify(r));
+  return r;
+});
+
 // A photo with a long Hindi file name (made by tests/fixtures/make-hindi-name-photo.mjs): fixed, and the portal gets a plain ASCII name (many portals reject non-English names).
 await check('photo with a long Hindi file name → 200x230 JPG at 20-50 KB, gets a plain English name', async () => {
   const file = 'मेरी_पासपोर्ट_साइज़_फोटो_आवेदन_पत्र_के_लिए_बहुत_लंबा_नाम_वाली_तस्वीर_2026 (1).jpg';
