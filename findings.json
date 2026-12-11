@@ -1,5 +1,5 @@
 {
- "date": "2026-12-10",
+ "date": "2026-12-11",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 24,
+   "days": 23,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 35,
+   "days": 34,
    "state": "soon",
    "stale": true
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 90,
+    "performance": 87,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "1.8 s",
-    "cls": "0.202",
+    "lcp": "1.1 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 24
+   "impressions": 23
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 16
+   "impressions": 18
   },
   "topQueries": [
    {
@@ -149,18 +149,12 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
-   "text": "CRP-RRBs–XIV"
-  },
-  {
-   "exam": "CTET",
-   "slug": "ctet",
-   "href": "https://examinationservices.nic.in/examsysctet/downloadadmitcard/LoginCTET.aspx?enc=Ei4cajBkK1gZSfgr53ImFfEytN2I3LFrLvNrMJcZJNmO/XE3+xNuu3rFt9agQvt0",
-   "text": "Admit Card: CTET Dec-2026 (link1)"
+   "href": "http://ibpsreg.ibps.in/rrbxvaug26/resopcla_dec26/login.php?appid=6755cebf3df3eeb9aeb3ee39c0173a02",
+   "text": "CRP-RRBs-XV"
   }
  ],
  "alerts": [
-  "New links on official exam sites: IBPS PO, CTET. Check the limits on their guides."
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
  ],
  "pages": {
   "tools": [
