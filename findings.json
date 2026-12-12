@@ -1,5 +1,5 @@
 {
- "date": "2026-12-11",
+ "date": "2026-12-12",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 23,
+   "days": 22,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 34,
+   "days": 33,
    "state": "soon",
    "stale": true
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "1.1 s",
-    "cls": "0.252",
+    "lcp": "0.9 s",
+    "cls": "0",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 23
+   "impressions": 21
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 18
+   "impressions": 20
   },
   "topQueries": [
    {
@@ -145,17 +145,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "http://ibpsreg.ibps.in/rrbxvaug26/resopcla_dec26/login.php?appid=6755cebf3df3eeb9aeb3ee39c0173a02",
-   "text": "CRP-RRBs-XV"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
