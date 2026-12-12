@@ -9,17 +9,18 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2026-12-12, night run: still blocked (prb.wb.gov.in PDF fetch timed out, pdf-text printed nothing for WB and Odisha police PDFs). Stays on top.
   - 2026-12-04, not retried (night run; official police and teacher recruitment sites have refused the runner on every earlier try). Stays on top.
   - 2026-11-30, still blocked: odishapolice.gov.in, svmcm.wb.gov.in refuse connections (ECONNREFUSED); pdf-text printed nothing for the Odisha and WB police PDFs. Stays on top.
   - 2026-11-29, not tried again: government recruitment sites (rsmssb, esb.mp.gov.in) time out from the runner; the item stays at the top.
 - [ ] DigiLocker-style document upload or e-district certificate application: PDF size limits
   - 2026-12-11, not done: search points to the Delhi e-District FAQ (https://edistrict.delhi.gov.in/Downloads/Instruction/General_Faq.pdf, said to say about 100 KB) but the site times out from the runner, so the wording could not be read. No look-alike added.
 - [ ] Job portals with resume upload (PDF/DOCX limits)
-- [ ] School admission (RTE lottery forms): birth certificate, photo, address proof
 - [ ] Railway (RRB/RRC) group D or ALP: signature, SC/ST certificate
 
 ## Done
 
+- 2026-12-12 School admission (RTE lottery, taken because the police item is blocked): Madhya Pradesh RTE portal https://rteportal.mp.gov.in/Lottery/Public/OnlineApplication.aspx, wording read from search excerpts (the runner could not open the page): child's photo "(100 KB, Only .jpg/.jpeg/.png files)", reserved-category document "(500 KB, Only .pdf file)". Look-alike "Child admission style" in tests/test-site/portals.html, cases adm-photo and adm-doc. Uplozo did not read a size written bare in brackets as a maximum; fixed in src/lib/parse-text.js with cases in tests/unit/parse-text.test.mjs.
 - 2026-12-06 Bank recruitment outside IBPS (taken because the police item is blocked): RBI Services Board scanning guidelines https://rbidocs.rbi.org.in/rdocs/content/pdfs/RPJECE07012019_AN1.pdf (also LIC notices at licindia.in): photograph JPG/JPEG 20KB-50KB, signature JPG/JPEG 10KB-20KB (pixel sizes only "preferred"). Wording read from search excerpts of the official PDF (the runner could not open it directly). Look-alike "Bank recruitment style" in tests/test-site/portals.html, cases bank-photo and bank-sig: passed, no change to src/. Thumb and declaration were already covered by the existing banking cases.
 - 2026-12-05 Government digital passport photo (taken because the police and bank items are blocked): official page https://www.gov.uk/photos-for-passports, "at least 600 pixels wide and 750 pixels tall" and "at least 50KB and no more than 10MB" (no file type stated). Look-alike "Online photo style" in tests/test-site/portals.html, case dig-photo (120×150 photo). Uplozo found the file size but did not read "wide and tall" wording as a pixel minimum, so the photo stayed 120×150; fixed in src/lib/parse-text.js with a test in tests/unit/pixels-range.test.mjs.
 
