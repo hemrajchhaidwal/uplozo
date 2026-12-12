@@ -70,6 +70,8 @@ const CASES = [
   ['dig-photo', 'tiny-photo.jpg', 'online photo style: tiny 120x150 photo → at least 600x750 and at least 50 KB'],
   ['bank-photo', 'big-photo.jpg', 'bank recruitment style: big photo → JPG, 20-50 KB'],
   ['bank-sig', 'dark-signature-photo.jpg', 'bank recruitment style: signature photo → JPG, 10-20 KB'],
+  ['adm-photo', 'big-photo.jpg', 'child admission style: big photo → 100 KB, only jpg/jpeg/png'],
+  ['adm-doc', 'certificate.pdf', 'child admission style: certificate PDF → only pdf, 500 KB'],
   ['dpi-photo', 'big-photo.jpg', '"scanned at 300 DPI": the JPG says 300 DPI inside'],
 ];
 // QUALITY_OUT=<folder>: also save every file the "portal" received next to its original, with the card's quality

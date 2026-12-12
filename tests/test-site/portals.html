@@ -174,5 +174,14 @@
   <span class="out" id="bank-sig-out"></span>
 </fieldset>
 
+<fieldset><legend>Child admission style: photo and category document</legend>
+  <label for="adm-photo">Child's photo (100 KB, Only .jpg/.jpeg/.png files)</label>
+  <input type="file" id="adm-photo" data-check='{"types":["image/jpeg","image/png"],"max":100}'>
+  <span class="out" id="adm-photo-out"></span>
+  <label for="adm-doc">Upload documents for the reserved category (500 KB, Only .pdf file)</label>
+  <input type="file" id="adm-doc" data-check='{"types":["application/pdf"],"max":500}'>
+  <span class="out" id="adm-doc-out"></span>
+</fieldset>
+
 <script src="check.js"></script>
 </body></html>

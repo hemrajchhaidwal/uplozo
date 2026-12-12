@@ -6,6 +6,8 @@ import { parseText, parseSize, normalize } from '../../src/lib/parse-text.js';
 const size = (s) => parseSize(normalize(s));
 
 const SIZE_CASES = [
+  ["Child's photo (100 KB, Only .jpg/.jpeg/.png files)", { max: 100 }],
+  ['Upload documents for the reserved category (500 KB, Only .pdf file)', { max: 500 }],
   ['JPG/JPEG only, 20 KB to 50 KB', { min: 20, max: 50 }],
   ['Size: 20kb-50kb', { min: 20, max: 50 }],
   ['File size 20 – 50 KB', { min: 20, max: 50 }],

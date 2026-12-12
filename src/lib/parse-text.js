@@ -82,6 +82,11 @@ export function parseSize(t) {
     m = t.match(new RegExp('(?:file\\s*)?size\\s*(?:should\\s*be\\s*|must\\s*be\\s*|:|-)?\\s*' + NUM + '\\s*' + UNIT));
     if (m) out.max = toKB(m[1], m[2]);
   }
+  // "Photo (100 KB, Only .jpg files)": a lone size in brackets, right after the field name, is a maximum
+  if (out.max == null && out.min == null) {
+    m = t.match(new RegExp('\\(\\s*' + NUM + '\\s*' + UNIT + '\\s*[,;)]'));
+    if (m) out.max = toKB(m[1], m[2]);
+  }
   if (out.min != null && out.max != null && out.min > out.max) return order(out.min, out.max);
   return out.max != null || out.min != null ? out : null;
 }
