@@ -1,5 +1,5 @@
 {
- "date": "2026-12-12",
+ "date": "2026-12-13",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 22,
+   "days": 21,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 33,
+   "days": 32,
    "state": "soon",
    "stale": true
   }
@@ -46,11 +46,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 100,
+    "performance": 87,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -72,11 +72,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 21
+   "impressions": 20
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 20
+   "impressions": 21
   },
   "topQueries": [
    {
@@ -145,8 +145,18 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "http://ibpsreg.ibps.in/crpspxvimy26/intgcla_nove26/login.php?appid=48a41c41efd3752f87b2b53ff54c3f50",
+   "text": "CRP-SPL-XVI"
+  }
+ ],
+ "alerts": [
+  "CUET UG form usually opens in 21 days (3 Jan): no guide yet.",
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
