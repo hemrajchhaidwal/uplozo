@@ -7,6 +7,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
 ## Queue (top = next)
 
 - [ ] AVIF photos from newer phones into a JPG field (WEBP done 2026-12-04; no AVIF encoder available in the repo or on the runner, so it needs a stored fixture)
+  - 2026-12-13, not done: still no AVIF encoder (no avifenc, ffmpeg, ImageMagick, sharp or Pillow on the runner), so no fixture could be made. Needs a stored AVIF file.
 
 ## Done
 
