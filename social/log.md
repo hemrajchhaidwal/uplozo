@@ -21,3 +21,10 @@ One line per published post, newest last: date · type · formula · first line 
 2026-12-05 (Sat) · Teach · carousel myth vs fact · UPSC photo: 5 myths, 5 facts · /exams/upsc-cse/
 2026-12-06 (Sun) · Teach · 7 Wrong Way, Right Way · Still unclear? Grey paper, not the KB. · /tools/signature-resize/
 2026-12-07 (Mon) · Offer · 26 The Superlative · CTET photo: 10–100 KB. Never a selfie. · /exams/ctet/
+2026-12-15 (Tue) · Teach · 11 Numbered · Stop these 4 UPSC mistakes. Not the KB. · /exams/upsc-cse/
+2026-12-16 (Wed) · Opinion · carousel checklist · UPSC photo: 20 to 200 KB. Signature: 20 to 100 KB. Do both today. · /exams/upsc-cse/
+2026-12-17 (Thu) · Teach · 3 Nobody Tells You · Nobody says 3.5 cm is 276 pixels. · /tools/resize-photo-in-kb/
+2026-12-18 (Fri) · Story · 2 Negative Command · Don't shrink your NEET signature to 4 KB. · /exams/neet-ug/
+2026-12-19 (Sat) · Teach · carousel steps · 5 marksheets, 1 upload box · /tools/merge-pdf/
+2026-12-20 (Sun) · Opinion · 20 Permission · Stop searching SSC photo size. Only signature. · /exams/ssc-cgl/
+2026-12-21 (Mon) · Offer · 2 Negative Command · Don't guess IBPS photo size. 20-50 KB. · /exams/ibps-po/
