@@ -14,6 +14,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-14, still not confirmed: www.rrbcdg.gov.in, rpsc.rajasthan.gov.in, rsmssb.rajasthan.gov.in, esb.mp.gov.in, joinindianarmy.nic.in, afcat.cdac.in and joinindiannavy.gov.in all give no answer from the runner; the reachable ones (bpsconline, proteantech, digilocker, ircc) were already judged on earlier days. Nothing added.
   - 2026-12-13, still not confirmed: www.rrbcdg.gov.in gives no answer and rpsc.rajasthan.gov.in times out from the runner. Nothing added.
   - 2026-12-12, still not confirmed: www.rrbcdg.gov.in gives no answer from the runner. Also tried today with no answer: rpsc.rajasthan.gov.in, rsmssb.rajasthan.gov.in, mppsc.mp.gov.in, esb.mp.gov.in, joinindianarmy.nic.in, afcat.cdac.in, agnipathvayu.cdac.in, joinindiannavy.gov.in. Nothing added.
   - 2026-12-11, still not confirmed: www.rrbcdg.gov.in times out from the runner (CEN 01/2026 ALP PDF could not be read). Nothing added.
