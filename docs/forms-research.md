@@ -9,6 +9,7 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2026-12-17, afternoon run: recruitment.itbpolice.nic.in, edistrict.delhi.gov.in and www.rrbcdg.gov.in all time out from the runner. Nothing read, no look-alike added. Stays on top.
   - 2026-12-16, night run: recruitment.itbpolice.nic.in fetch timed out again (no answer in 30 s). Nothing read, no look-alike added. Stays on top.
   - 2026-12-15, night run: search lists CISF, ITBP (recruitment.itbpolice.nic.in), WB police and jkbopee.gov.in guideline pages, but fetch timed out for jkbopee and the PDF script timed out connecting to itbpolice.nic.in. Nothing read from an official page, so no look-alike added. Stays on top.
   - 2026-12-12, night run: still blocked (prb.wb.gov.in PDF fetch timed out, pdf-text printed nothing for WB and Odisha police PDFs). Stays on top.
