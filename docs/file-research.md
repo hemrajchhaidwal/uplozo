@@ -10,6 +10,7 @@ anything that fails or looks wrong. Every fix ships with the test that found it.
   - 2026-12-13, not done: still no AVIF encoder (no avifenc, ffmpeg, ImageMagick, sharp or Pillow on the runner), so no fixture could be made. Needs a stored AVIF file.
   - 2026-12-16, not done: still no AVIF encoder or stored AVIF file; nothing started.
   - 2026-12-14, not done: same blockers (no AVIF encoder; libheif-js in node_modules only decodes). Still needs a stored AVIF file, so nothing else was started.
+  - 2026-12-17, not done: checked again (no avifenc, ffmpeg, ImageMagick, sharp; libheif-js only decodes). Still needs a stored AVIF file; nothing started.
 
 ## Done
 
