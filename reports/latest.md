@@ -1,10 +1,10 @@
-# SEO report 2026-12-15
+# SEO report 2026-12-16
 
 ## Exam season (next 45 days)
-- **CUET UG: opens in 19 days** (usually 3 Jan – 30 Jan)
+- **CUET UG: opens in 18 days** (usually 3 Jan – 30 Jan)
   - Confirm the dates on the [official site](https://cuet.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - No guide yet. Add one when the official notice gives the upload limits (the Monday run can draft it; it must use only the official figures).
-- **UPSC Civil Services: opens in 30 days** (usually 14 Jan – 3 Feb)
+- **UPSC Civil Services: opens in 29 days** (usually 14 Jan – 3 Feb)
   - Confirm the dates on the [official site](https://upsconline.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - The [guide](https://uplozo.globlly.com/exams/upsc-cse/) was last checked 2026-11-10: re-check every upload limit against the new notice, then update its edition, figures and `checked` date.
   - Prepare a Short for the opening day: "UPSC Civil Services photo and signature size", linking the [guide](https://uplozo.globlly.com/exams/upsc-cse/).
@@ -13,30 +13,28 @@
 37 pages in the sitemap checked: all fine.
 Images: 47 photos, screenshots and share images checked, all load and have alt text.
 Links: 0 other internal and 26 outside links checked, all fine.
-Did not answer GitHub’s servers today (often normal for government sites): www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
+Did not answer GitHub’s servers today (often normal for government sites): www.instagram.com, www.ibps.in, sbi.co.in, neet.nta.nic.in, jeemain.nta.nic.in, www.pexels.com.
 
 **Mobile scores (PageSpeed Insights)**
 
 | Page | Speed | SEO | Accessibility | LCP | CLS | Real-user INP |
 |---|---|---|---|---|---|---|
 | / | 100 | 100 | 100 | 0.8 s | 0.033 | not enough visits yet |
-| /tools/resize-photo-in-kb/ | 87 | 100 | 100 | 0.9 s | 0.252 | not enough visits yet |
+| /tools/resize-photo-in-kb/ | 87 | 100 | 100 | 1.1 s | 0.252 | not enough visits yet |
 | /exams/ibps-po/ | 100 | 100 | 100 | 0.9 s | 0.002 | not enough visits yet |
 
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
 Sitemap: Google last read it 2026-11-24, no errors.
-Last 7 days: **0 clicks**, 7 times shown (week before: 0 clicks, 24 shown).
+Last 7 days: **0 clicks**, 6 times shown (week before: 0 clicks, 25 shown).
 
 **Top searches (30 days)**
 
 | Search | Shown | Clicks |
 |---|---|---|
-| `neet photo size` | 4 | 0 |
-| `jee main photo and signature size` | 3 | 0 |
+| `neet photo size` | 2 | 0 |
 | `ssc chsl photo and signature size` | 2 | 0 |
 | `cgl photo` | 1 | 0 |
-| `jee main photo size` | 1 | 0 |
 | `ssc cgl signature` | 1 | 0 |
 | `ssc chsl signature dimensions` | 1 | 0 |
 | `ssc chsl signature size` | 1 | 0 |
