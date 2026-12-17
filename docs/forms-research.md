@@ -9,6 +9,7 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2026-12-18, night run: recruitment.itbpolice.nic.in fetch timed out (30 s). Also tried the RRB ALP CEN 01/2026 notice (https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf): pdf-text printed nothing; search summary says signature JPG 30-49 KB, min 140x60 px, but that is not the notice's own wording, so no look-alike added. Stays on top.
   - 2026-12-17, afternoon run: recruitment.itbpolice.nic.in, edistrict.delhi.gov.in and www.rrbcdg.gov.in all time out from the runner. Nothing read, no look-alike added. Stays on top.
   - 2026-12-16, night run: recruitment.itbpolice.nic.in fetch timed out again (no answer in 30 s). Nothing read, no look-alike added. Stays on top.
   - 2026-12-15, night run: search lists CISF, ITBP (recruitment.itbpolice.nic.in), WB police and jkbopee.gov.in guideline pages, but fetch timed out for jkbopee and the PDF script timed out connecting to itbpolice.nic.in. Nothing read from an official page, so no look-alike added. Stays on top.
