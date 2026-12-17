@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 18,
+   "days": 17,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,22 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 29,
+   "days": 28,
+   "state": "soon",
+   "stale": true
+  },
+  {
+   "id": "jee-main-2",
+   "name": "JEE Main (Session 2)",
+   "guide": "jee-main",
+   "hasGuide": true,
+   "checked": "2026-11-10",
+   "official": "https://jeemain.nta.nic.in/",
+   "from": "2027-01-31",
+   "to": "2027-02-25",
+   "confirmed": false,
+   "source": "",
+   "days": 45,
    "state": "soon",
    "stale": true
   }
@@ -72,18 +87,13 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 6
+   "impressions": 3
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 25
+   "impressions": 24
   },
   "topQueries": [
-   {
-    "query": "neet photo size",
-    "clicks": 0,
-    "impressions": 2
-   },
    {
     "query": "ssc chsl photo and signature size",
     "clicks": 0,

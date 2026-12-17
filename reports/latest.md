@@ -1,13 +1,17 @@
-# SEO report 2026-12-16
+# SEO report 2026-12-17
 
 ## Exam season (next 45 days)
-- **CUET UG: opens in 18 days** (usually 3 Jan – 30 Jan)
+- **CUET UG: opens in 17 days** (usually 3 Jan – 30 Jan)
   - Confirm the dates on the [official site](https://cuet.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - No guide yet. Add one when the official notice gives the upload limits (the Monday run can draft it; it must use only the official figures).
-- **UPSC Civil Services: opens in 29 days** (usually 14 Jan – 3 Feb)
+- **UPSC Civil Services: opens in 28 days** (usually 14 Jan – 3 Feb)
   - Confirm the dates on the [official site](https://upsconline.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
   - The [guide](https://uplozo.globlly.com/exams/upsc-cse/) was last checked 2026-11-10: re-check every upload limit against the new notice, then update its edition, figures and `checked` date.
   - Prepare a Short for the opening day: "UPSC Civil Services photo and signature size", linking the [guide](https://uplozo.globlly.com/exams/upsc-cse/).
+- **JEE Main (Session 2): opens in 45 days** (usually 31 Jan – 25 Feb)
+  - Confirm the dates on the [official site](https://jeemain.nta.nic.in/) and add them to `site/content/seasons.mjs` (`confirmed`).
+  - The [guide](https://uplozo.globlly.com/exams/jee-main/) was last checked 2026-11-10: re-check every upload limit against the new notice, then update its edition, figures and `checked` date.
+  - Prepare a Short for the opening day: "JEE Main (Session 2) photo and signature size", linking the [guide](https://uplozo.globlly.com/exams/jee-main/).
 
 ## 1. Site health
 37 pages in the sitemap checked: all fine.
@@ -26,13 +30,12 @@ Did not answer GitHub’s servers today (often normal for government sites): www
 ## 2. Google Search
 Search Console property: `sc-domain:uplozo.globlly.com`.
 Sitemap: Google last read it 2026-11-24, no errors.
-Last 7 days: **0 clicks**, 6 times shown (week before: 0 clicks, 25 shown).
+Last 7 days: **0 clicks**, 3 times shown (week before: 0 clicks, 24 shown).
 
 **Top searches (30 days)**
 
 | Search | Shown | Clicks |
 |---|---|---|
-| `neet photo size` | 2 | 0 |
 | `ssc chsl photo and signature size` | 2 | 0 |
 | `cgl photo` | 1 | 0 |
 | `ssc cgl signature` | 1 | 0 |
