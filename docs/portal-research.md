@@ -14,6 +14,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-17 (afternoon run), still not confirmed: www.rrbcdg.gov.in, rsmssb.rajasthan.gov.in, joinindianarmy.nic.in and afcat.cdac.in give no answer from the runner (no HTTP response). Nothing added.
   - 2026-12-17, still not confirmed: www.rrbcdg.gov.in (ALP PDF), rpsc.rajasthan.gov.in, rsmssb.rajasthan.gov.in, joinindianarmy.nic.in and afcat.cdac.in all time out from the runner. Nothing added.
   - 2026-12-16, still not confirmed: the ALP CEN 01/2026 PDF still fails to fetch (fetch failed) and rpsc.rajasthan.gov.in gives no answer from the runner. Nothing added.
   - 2026-12-15, still not confirmed: the ALP CEN 01/2026 PDF (https://www.rrbcdg.gov.in/uploads/2026/01-ALP/012026ALP-CEN.pdf) still fails to fetch from the runner. Search shows the RRB limits differ per notice (NTPC 06/2024: 30–70 KB; NTPC 08/2024: photo 50–100 KB, signature 30–50 KB; ALP 01/2026: signature 30–49 KB, min 140×60) and 2026 photos are captured live, so no single rule can be confirmed. Nothing added; the other queued sites were already judged on 2026-12-14.
