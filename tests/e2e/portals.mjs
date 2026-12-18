@@ -291,6 +291,21 @@ await check('several PDFs picked at once (one locked, one with only edit limits)
   return { ...r, pages: pdf.getPageCount() };
 });
 
+// Quality: a portrait fitted to 200x230 must keep the face's shape (not stretched or squeezed) and keep the whole
+// face inside the picture. The skin-coloured area of the drawn face (below the hair) is 540x570 (0.95) in the original.
+await check('WhatsApp portrait → face keeps its shape (not stretched) and is not cut off', async () => {
+  const r = expectOk(await pick('face-photo', 'whatsapp-photo.jpg'));
+  const f = await page.evaluate(async () => {
+    const b = await createImageBitmap(document.getElementById('face-photo').files[0]); const c = new OffscreenCanvas(b.width, b.height); const x = c.getContext('2d'); x.drawImage(b, 0, 0);
+    const d = x.getImageData(0, 0, b.width, b.height).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+    for (let y = 0; y < b.height; y++) for (let X = 0; X < b.width; X++) { const i = (y * b.width + X) * 4, R = d[i], G = d[i + 1], B = d[i + 2]; if (R > 150 && R - G > 25 && G - B > 15 && R < 235) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    return { w: b.width, h: b.height, x0, x1, y0, y1 };
+  });
+  const fw = f.x1 - f.x0 + 1, fh = f.y1 - f.y0 + 1, ratio = fw / fh;
+  if (f.w !== 200 || f.h !== 230 || ratio < 0.85 || ratio > 1.05 || fh < 100 || f.x0 < 5 || f.x1 > f.w - 6 || f.y1 > f.h - 5) throw new Error(JSON.stringify({ r, f, ratio }));
+  return { ...f, ratio: +ratio.toFixed(2), kb: r.kb };
+});
+
 // A photo taken sideways (landscape pixels + EXIF "rotate 90") must come out upright: dark hair near the top. The field has a white-background rule, so the shoulders are turned white and the hair is the cue.
 await check('sideways phone photo (EXIF rotation) → upright 200x230 JPG at 20-50 KB', async () => {
   const r = expectOk(await pick('face-photo', 'sideways-photo.jpg'));
