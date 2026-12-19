@@ -25,7 +25,7 @@ jobs:
   maintain:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
-    permissions: { contents: write, pull-requests: write, issues: write, actions: read, checks: read, statuses: read, id-token: write }
+    permissions: { contents: write, pull-requests: write, issues: write, actions: write, checks: read, statuses: read, id-token: write }
     env:
       MODE: ${{ inputs.mode || (github.event.schedule == '2 17 * * *' && 'night' || 'afternoon') }}
       GH_TOKEN: ${{ github.token }}   # what Claude's gh calls use: read, and comment on issues
@@ -273,10 +273,27 @@ jobs:
             if GH_TOKEN=$PAT gh pr merge "$URL" --squash --delete-branch; then echo "merged=1" >> "$GITHUB_OUTPUT"
             else echo "::warning::Could not merge $URL automatically; it waits for review."; fi
           fi
+      - name: Clear out old quality pictures
+        if: always() && steps.ctx.outputs.skip != '1'
+        continue-on-error: true
+        run: |
+          # Actions storage is small: in Dec 2026 a month of these filled it and every upload failed. Keep one week.
+          CUT=$(date -u -d '7 days ago' +%FT%TZ)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            -q ".artifacts[] | select(.name | startswith(\"quality-review-\")) | select(.created_at < \"$CUT\") | .id" |
+            while read -r ID; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID" >/dev/null && echo "deleted artifact $ID"; done
       - name: Attach the quality review pictures
         if: always() && steps.ctx.outputs.skip != '1' && hashFiles('maint-out/quality/sheet.png') != ''
+        # The sheet already shows every before/after pair, so only it and the table go up, kept for a week.
+        # Storage being full must not turn a good run red.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
-        with: { name: "quality-review-${{ steps.ctx.outputs.today }}-${{ env.MODE }}", path: maint-out/quality/, retention-days: 30 }
+        with:
+          name: "quality-review-${{ steps.ctx.outputs.today }}-${{ env.MODE }}"
+          path: |
+            maint-out/quality/sheet.png
+            maint-out/quality/summary.md
+          retention-days: 7
       - name: Merge older automation pull requests that are green
         if: always() && steps.ctx.outputs.skip != '1'
         # Reading PRs and their check results uses this run's own token (it has checks/statuses read; the
