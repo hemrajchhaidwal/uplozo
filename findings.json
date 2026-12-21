@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-21",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 15,
+   "days": 13,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 26,
+   "days": 24,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 43,
+   "days": 41,
    "state": "soon",
    "stale": true
   }
@@ -87,11 +87,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 5
+   "impressions": 16
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 21
+   "impressions": 7
   },
   "topQueries": [
    {
@@ -130,47 +130,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/rural-bank-xv/",
-   "text": "CRP-RRBs-XV"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/rrbxvaug26/dcad_dec26/",
-   "text": "CRP-RRBs-XV"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "http://ibpsreg.ibps.in/csaxvijul26/opresta_decr26/login.php?appid=de18468dfe13a1be466a9b57ee91ea3d",
-   "text": "CRP-CSA-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/crnssbloct26/",
-   "text": "CRNSSBL Recruitment of Junior Officers (Clerical Grade) Registration From 12-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/nseclnove26/",
-   "text": "NSEL Direct Recruitment of Various Posts Registration From 09-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/iebmtmnov26/",
-   "text": "IEB Direct Recruitment Drive for Management Trainees and Managers Registration From 27-Nov-2026"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
