@@ -1,35 +1,42 @@
-# Social plan, week of 2026-12-15 (written 2026-12-14)
+# Social plan, week of 2026-12-22 (written 2026-12-21)
 
-**Audit:** social-audit.md says there are no published posts with numbers yet, so there is too little data for STOP or DO MORE lines. Defaults used. No Proof post: our own numbers are 0 clicks and 7 impressions in the last 7 days, nothing to show, so Teach instead.
+**Audit:** social-audit.md says there are no published posts with numbers yet, so there is too little data for STOP or DO MORE lines. Defaults used. No Proof post: our own numbers are 0 clicks and 16 impressions in the last 7 days, nothing worth showing, so Teach, Opinion, Story and Offer instead.
 
-**Season:** UPSC Civil Services usually opens 14 Jan (31 days; not confirmed, the official site redirects to a login for our server, so the guide is unchanged). CUET UG usually opens 3 Jan; nta's page still shows the 2026 cycle, no 2027 notice, and we have no guide, so no CUET post. UPSC gets 2 posts (Reel 1 and carousel 1), the maximum.
+**Season:** JEE Main Session 2 usually opens 31 Jan (41 days, not confirmed; the NTA site shows no 2027 notice we could read). UPSC usually opens 14 Jan (24 days, not confirmed; the UPSC site gave no notice). CUET UG usually opens 3 Jan, no guide yet and no 2027 notice, so no CUET post. UPSC already had 4 posts in the last 3 weeks, so it rests this week. JEE Main gets 2 posts (carousel 1 and Reel 2), the maximum.
 
-**Last 4 weeks (recent-posts.md) and the log to 12-07:** JEE Main, IBPS PO (carousel only), SBI PO, SSC CGL signature, CTET, NEET photo, UPSC (signature x3, white wall, myths, live photo), resize-photo (HEIC, 200 x 230 px), signature-resize (grey paper, JEE), locked e-Aadhaar. Not repeated this week: NEET signature limits disagreeing (never covered), SSC live photo (never covered), cm to pixels (never covered), UPSC blue ink / ruled paper / scan mistakes (only "black ink, one below the other" touched before) and the UPSC prep checklist, IBPS PO photo as a Reel, merge PDF (new page, never covered). Hook formulas not reused from the last 2 weeks (12, 24, 22, 7, 26): this week 11, 3, 2, 20, 2.
+**Not repeated (recent-posts.md):** UPSC (all angles), JEE Main KB limit, SSC signature, NEET signature limits, cm to pixels, merge PDF, HEIC, grey paper, e-Aadhaar, CTET. **New this week:** NEET white wall and face 80%, JEE blue pen, JEE Class 10 PDF lower limit (50 KB), signature crop (blank paper), cyber cafe vs phone, IBPS handwritten declaration. Reel 3 (signature crop, 140 x 60 px) and Reel 4 (cyber cafe vs phone) are problems nowhere in recent-posts.md. Hook formulas not reused from the last 2 weeks (11, 3, 2, 20, 26): this week 12, 22, 19, 17, 14.
 
 ## Viral scan (ig-viral)
-WebSearch (run today, two queries) returned only coaching and tool guides (Careers360, Physics Wallah, Collegedunia, Edesy and others), no Reel or Short with view counts. So I cannot say which formats beat their account's usual views, and nothing is invented. Two facts visible there: the guides disagree on NEET signature limits (4-30 KB in some, 10-100 KB in others), which became Reel 3; and "photo size" searches mix up uploads with the live photo, which became Reel 4. Inspiration is the format "the number is right but the form says no", not any one video.
+Two WebSearch queries today returned only coaching and tool guides (Careers360, Physics Wallah, ICAI, Edesy and others), no Reel or Short with view counts. So I cannot say which formats beat their account's usual views, and nothing is invented. The search did show that guides disagree on exam limits (for example two JEE photo ranges), which backs the "check the notice" line in every caption. Inspiration is the format "the number is right but the form says no", not any one video. swipe.md does not exist.
 
-## Long asset (ig-repurpose): the UPSC CSE guide, /exams/upsc-cse/ (exam in season)
+## Long asset (ig-repurpose): the JEE Main guide, /exams/jee-main/ (exam in season)
 What it holds:
-- 2 uploads: photo JPG 20 to 200 KB; signature (three times) JPG 20 to 100 KB, 350 to 500 px
-- 4 look rules: white background, face about 75%, both ears visible, no dark glasses or uniform
-- 4 rejects: blue ink, signatures side by side, ruled paper, blurred scans
-- 1 mechanism: live photo by webcam or phone QR that must match the upload
-- 1 tip: name the files photo and signature if the form asks
-- 1 quotable line: "UPSC now takes a live photo that must match your uploaded photo"
-Built from it: Reel 1 (the four rejects, a numbered mistakes list) and carousel 1 (the prep checklist, an opinion: do it today).
+- 4 uploads: photo JPG 10 to 200 KB; signature JPG 10 to 100 KB; Class 10 certificate PDF 50 to 300 KB; PwD / other certificates PDF 50 to 300 KB
+- 1 mechanism: a live photo, by webcam or phone QR code, is mandatory
+- 3 look rules: plain white background, face about 80% with ears, no mask
+- 1 pen rule: blue or black pen on plain white paper
+- 2 myths worth breaking: "smaller is always safer" (PDF floor is 50 KB), "black ink only"
+- 1 quotable line: "NTA takes a live photo and also asks for these uploads"
+Built from it: carousel 1 (myth vs fact, mechanism and list) and Reel 2 (blue pen, a claim).
 
 ## The week
 | Day | Format | Type | Angle | Page | Hook formula |
 |---|---|---|---|---|---|
-| Tue 15 Dec | Reel 1 | Teach | UPSC signature: 4 mistakes that are not the KB (mistakes list) | /exams/upsc-cse/ | 11 Numbered |
-| Wed 16 Dec | Carousel 1 | Opinion | Do your UPSC files today, not the last night (checklist) | /exams/upsc-cse/ | list |
-| Thu 17 Dec | Reel 2 | Teach | 3.5 x 4.5 cm is about 276 x 354 px (cm to pixels) | /tools/resize-photo-in-kb/ | 3 Nobody Tells You |
-| Fri 18 Dec | Reel 3 | Story | NEET signature: guides disagree, 10-30 KB fits both (POV 11:58) | /exams/neet-ug/ | 2 Negative Command |
-| Sat 19 Dec | Carousel 2 | Teach | Merge marksheets into one PDF, 5 steps | /tools/merge-pdf/ | steps |
-| Sun 20 Dec | Reel 4 | Opinion | SSC has no photo upload, only a signature (before/after counter) | /exams/ssc-cgl/ | 20 Permission |
-| Mon 21 Dec | Reel 5 | Offer | IBPS PO photo 20-50 KB: Chrome extension on laptop, website on phone (compare), Android coming soon | /exams/ibps-po/ | 2 Negative Command |
+| Tue 22 Dec | Reel 1 | Teach | NEET photo: 200 KB, but the wall and face 80% fail it too | /exams/neet-ug/ | 12 The Objection |
+| Wed 23 Dec | Carousel 1 | Opinion | JEE Main Class 10 PDF is too small at under 50 KB (myth vs fact) | /exams/jee-main/ | myth vs fact |
+| Thu 24 Dec | Reel 2 | Teach | JEE Main signature can be blue or black | /exams/jee-main/ | 22 Contrarian Flip |
+| Fri 25 Dec | Reel 3 | Story | POV 11:58 PM: the signature file is big because of blank paper, crop to 140 x 60 | /tools/signature-resize/ | 19 The Deadline |
+| Sat 26 Dec | Carousel 2 | Teach | IBPS PO declaration: 5 things to get right (list) | /exams/ibps-po/ | list |
+| Sun 27 Dec | Reel 4 | Opinion | Cyber cafe vs your phone for one photo (compare) | /tools/resize-photo-in-kb/ | 17 Head To Head |
+| Mon 28 Dec | Reel 5 | Offer | SBI PO photo: Chrome extension on a computer, free tool on a phone; Android app coming soon | /exams/sbi-po/ | 14 The Callout |
 
-Pages: upsc-cse x2, resize-photo-in-kb, neet-ug, merge-pdf, ssc-cgl, ibps-po (7 pages, 6 different). No type twice in a row. Reel 3 (NEET signature disagreement) and carousel 2 (merge PDF) are problems and a page not in recent-posts.md at all. Hooks all scored 80+ in hookscore (Reel 1 94.8, Reel 2 84.4, Reel 3 81.4, Reel 4 85.8, Reel 5 83.2), all timed 15 to 22 s with no beat flags except where noted. The Offer is exactly 14 days after the last one (12-07). The Android app is only ever "coming soon".
+Pages: 6 different (neet-ug, jee-main x2, signature-resize, ibps-po, resize-photo-in-kb, sbi-po). Types never back to back. The Reels use the formats compare cards (Reel 4), deadline story (Reel 3), mistakes / myth (Reels 1, 2), before/after counter (Reel 5).
 
-Reel 2 note: the page lists 276 x 354 px at 200 DPI as "about"; the Reel says "about" in the list card and the caption. The sample fix is a KB range with no pixel size.
+## Hooks (scored with hookscore.py, all 80+)
+1. "200 KB photo, still failed? Check your wall." 100
+2. "Don't swap pens: JEE Main can be blue." 80.2
+3. "Don't send blank paper. Crop your signature." 81.4
+4. "Cyber cafe versus your phone? Phone won, free." 87
+5. "Your photo failed? Not again. Chrome fixes it." 84.4
+
+Reels 3 and 4 show the real fix on our pages with the sample phone photo; all lines are humanized, timed (19 to 22 s) and the figures are only {limit}, {px}, {before}, {after} or numbers from our own pages. The Android app is only ever "coming soon".

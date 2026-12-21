@@ -28,3 +28,10 @@ One line per published post, newest last: date · type · formula · first line 
 2026-12-19 (Sat) · Teach · carousel steps · 5 marksheets, 1 upload box · /tools/merge-pdf/
 2026-12-20 (Sun) · Opinion · 20 Permission · Stop searching SSC photo size. Only signature. · /exams/ssc-cgl/
 2026-12-21 (Mon) · Offer · 2 Negative Command · Don't guess IBPS photo size. 20-50 KB. · /exams/ibps-po/
+2026-12-22 (Tue) · Teach · 12 The Objection · 200 KB photo, still failed? Check your wall. · /exams/neet-ug/
+2026-12-23 (Wed) · Opinion · carousel myth vs fact · Class 10 PDF: too small fails too · /exams/jee-main/
+2026-12-24 (Thu) · Teach · 22 Contrarian Flip · Don't swap pens: JEE Main can be blue. · /exams/jee-main/
+2026-12-25 (Fri) · Story · 19 The Deadline · Don't send blank paper. Crop your signature. · /tools/signature-resize/
+2026-12-26 (Sat) · Teach · carousel list · IBPS declaration: 5 things to get right · /exams/ibps-po/
+2026-12-27 (Sun) · Opinion · 17 Head To Head · Cyber cafe versus your phone? Phone won, free. · /tools/resize-photo-in-kb/
+2026-12-28 (Mon) · Offer · 14 The Callout · Your photo failed? Not again. Chrome fixes it. · /exams/sbi-po/
