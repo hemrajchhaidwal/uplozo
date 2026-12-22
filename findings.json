@@ -1,5 +1,5 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 13,
+   "days": 12,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 24,
+   "days": 23,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 41,
+   "days": 40,
    "state": "soon",
    "stale": true
   }
@@ -61,11 +61,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0.252",
+    "cls": "0",
     "tbt": "0 ms"
    },
    {
@@ -130,8 +130,23 @@
    "top": []
   }
  },
- "notices": [],
- "alerts": [],
+ "notices": [
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/careers/",
+   "text": "Online Exam Call Letter for Direct Recruitment of Server Administrator, Assistant & Programming Assistant on Regular Basis"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/clerical-cadre-xvi/",
+   "text": "CRP-CSA-XVI"
+  }
+ ],
+ "alerts": [
+  "New links on official exam sites: IBPS PO. Check the limits on their guides."
+ ],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
