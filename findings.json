@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 12,
+   "days": 11,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 23,
+   "days": 22,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 40,
+   "days": 39,
    "state": "soon",
    "stale": true
   }
@@ -87,11 +87,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 16
+   "impressions": 17
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 7
+   "impressions": 6
   },
   "topQueries": [
    {
@@ -134,14 +134,38 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/careers/",
-   "text": "Online Exam Call Letter for Direct Recruitment of Server Administrator, Assistant & Programming Assistant on Regular Basis"
+   "href": "https://ibpsreg.ibps.in/rcflocedec26/",
+   "text": "RCF Recruitment of Operator (Chemical) Trainee Registration From 23-Dec-26"
   },
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/clerical-cadre-xvi/",
-   "text": "CRP-CSA-XVI"
+   "href": "https://ibpsreg.ibps.in/nabrdamdec26/",
+   "text": "NABARD Recruitment to the post of Assistant Manager Registration From 23-Dec-26"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/ippblmay26/",
+   "text": "IPPBL Recruitment of Junior Associate (No Scale) and Assistant Manager (Scale-I) Registration From 21-Dec-26"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/rcflvapdec26/",
+   "text": "RCF Recruitment of Various Posts Registration From 19-Dec-26"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/bomgeooct26/",
+   "text": "BOM Recruitment of Generalist Officers in Scale II Registration From 16-Dec-26"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/sbirajmoct26/",
+   "text": "SBI Recruitment of SCO (Rajbhasha Adhikari (JMGS-I)) Registration From 30-Nov-2026"
   }
  ],
  "alerts": [
