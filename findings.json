@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 11,
+   "days": 10,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 22,
+   "days": 21,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 39,
+   "days": 38,
    "state": "soon",
    "stale": true
   }
@@ -61,11 +61,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 100,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -87,11 +87,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 17
+   "impressions": 19
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 6
+   "impressions": 3
   },
   "topQueries": [
    {
@@ -134,41 +134,18 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/rcflocedec26/",
-   "text": "RCF Recruitment of Operator (Chemical) Trainee Registration From 23-Dec-26"
+   "href": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA_XVI_23.12.2026.pdf",
+   "text": "CRP-CSA-XVI"
   },
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/nabrdamdec26/",
-   "text": "NABARD Recruitment to the post of Assistant Manager Registration From 23-Dec-26"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/ippblmay26/",
-   "text": "IPPBL Recruitment of Junior Associate (No Scale) and Assistant Manager (Scale-I) Registration From 21-Dec-26"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/rcflvapdec26/",
-   "text": "RCF Recruitment of Various Posts Registration From 19-Dec-26"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/bomgeooct26/",
-   "text": "BOM Recruitment of Generalist Officers in Scale II Registration From 16-Dec-26"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/sbirajmoct26/",
-   "text": "SBI Recruitment of SCO (Rajbhasha Adhikari (JMGS-I)) Registration From 30-Nov-2026"
+   "href": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
+   "text": "CRP-CSA-XVI"
   }
  ],
  "alerts": [
+  "UPSC Civil Services form usually opens in 21 days (14 Jan): re-check its guide.",
   "New links on official exam sites: IBPS PO. Check the limits on their guides."
  ],
  "pages": {
