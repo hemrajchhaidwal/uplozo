@@ -94,11 +94,20 @@ async function keep(id, file, r) {
   writeFileSync(join(QOUT, 'quality.json'), JSON.stringify(quality, null, 2));
 }
 const detailKept = {};
+const pdfKept = {};
 for (const [id, file, name] of CASES) await check(name, async () => {
   const r = expectOk(await pick(id, file)); await keep(id, file, r);
   const s = Number(await page.locator('uplozo-card .card').first().getAttribute('data-ssim').catch(() => null)) || null;
   if (s) detailKept[id] = { ssim: s, kb: r.kb, type: r.type };
+  if (r.type === 'application/pdf') pdfKept[id] = { kb: r.kb };
   return r;
+});
+// Quality guard: a PDF made from page pictures must not be squeezed into an unreadable few KB (the worst case seen
+// in the 2026-12-25 review was 92 KB for a one-page scan, so 20 KB is far below anything sharp).
+await check('quality: every fixed PDF page set stays above 20 KB (not squeezed to unreadable)', async () => {
+  const bad = Object.entries(pdfKept).filter(([, v]) => v.kb < 20);
+  if (bad.length) throw new Error(bad.map(([k, v]) => k + ' ' + v.kb + ' KB').join('; '));
+  return { checked: Object.keys(pdfKept).length, smallest: Math.min(...Object.values(pdfKept).map((v) => v.kb)) };
 });
 // Quality guard (maintainer quality review): a picture that went through Uplozo keeps its detail (card score at least
 // 0.9, so nothing blurry or blocky) and a photo is not squeezed to a tiny file when the limit allows much more.
