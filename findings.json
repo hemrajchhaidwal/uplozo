@@ -1,5 +1,5 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 10,
+   "days": 9,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 21,
+   "days": 20,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,22 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 38,
+   "days": 37,
+   "state": "soon",
+   "stale": true
+  },
+  {
+   "id": "neet-ug",
+   "name": "NEET UG",
+   "guide": "neet-ug",
+   "hasGuide": true,
+   "checked": "2026-11-10",
+   "official": "https://neet.nta.nic.in/",
+   "from": "2027-02-08",
+   "to": "2027-03-08",
+   "confirmed": false,
+   "source": "",
+   "days": 45,
    "state": "soon",
    "stale": true
   }
@@ -87,7 +102,7 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 19
+   "impressions": 18
   },
   "weekBefore": {
    "clicks": 0,
@@ -134,18 +149,29 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA_XVI_23.12.2026.pdf",
+   "href": "https://www.ibps.in/index.php/management-trainees-xvi/",
+   "text": "CRP-PO/MTs-XVI"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://www.ibps.in/index.php/specialist-officers-xvi/",
+   "text": "CRP-SPL-XVI"
+  },
+  {
+   "exam": "IBPS PO",
+   "slug": "ibps-po",
+   "href": "https://ibpsreg.ibps.in/csaxvijul26/dcaadh_dec26/",
    "text": "CRP-CSA-XVI"
   },
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
-   "text": "CRP-CSA-XVI"
+   "href": "https://ibpsreg.ibps.in/rcffodec26/",
+   "text": "RCF Recruitment for the post of Officer (Finance) E1 Grade Registration From 24-Dec-2026"
   }
  ],
  "alerts": [
-  "UPSC Civil Services form usually opens in 21 days (14 Jan): re-check its guide.",
   "New links on official exam sites: IBPS PO. Check the limits on their guides."
  ],
  "pages": {
