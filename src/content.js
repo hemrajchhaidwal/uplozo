@@ -16,7 +16,7 @@ import { openerRule, withOpener, OPENER_MS } from './lib/opener.js';
 import { CHUNK, INLINE_MAX, chunkCount, joinChunks } from './lib/chunks.js';
 
 const HOST = location.hostname || 'local-file';
-const IMAGE_RE = /\.(jpe?g|png|webp|heic|heif|bmp)$/i;
+const IMAGE_RE = /\.(jpe?g|png|webp|avif|heic|heif|bmp)$/i;
 const BIG = 2 * 1024 * 1024;
 const TIMEOUT_MS = 25000;
 const MB = 1024 * 1024;
@@ -59,7 +59,7 @@ async function getUI() {
   return ui;
 }
 
-const isImage = (f) => /^image\/(jpeg|png|webp|heic|heif|bmp)$/i.test(f.type) || IMAGE_RE.test(f.name);
+const isImage = (f) => /^image\/(jpeg|png|webp|avif|heic|heif|bmp)$/i.test(f.type) || IMAGE_RE.test(f.name);
 const isHeicFile = (f) => /hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
 
 function fieldLabel(input, rule) {
