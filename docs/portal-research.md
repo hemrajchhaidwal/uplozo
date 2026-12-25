@@ -14,6 +14,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-25 (afternoon run), still not confirmed: rrbapply, rrbcdg, rpsc, rsmssb, mppsc, esb.mp, joinindianarmy, afcat and joinindiannavy still give no HTTP answer (curl code 000); travel.state.gov gives 403; digilocker answers but was already judged. Nothing added.
   - 2026-12-23 (afternoon run), still not confirmed: rrbapply, rrbcdg, rpsc, rsmssb, esb.mp, mppsc, joinindianarmy, afcat and joinindiannavy give no HTTP answer from the runner (the ALP PDF fetch timed out). The reachable ones (bpsconline, passportindia) were already judged. Nothing added.
   - 2026-12-22 (second afternoon run), still not confirmed: rrbcdg, rpsc, rsmssb, esb.mp, joinindianarmy, afcat.cdac and joinindiannavy still give no HTTP answer (curl code 000); travel.state.gov gives 403. Nothing added.
   - 2026-12-22 (afternoon run), still not confirmed: rrbcdg.gov.in, rpsc, rsmssb, esb.mp.gov.in, joinindianarmy.nic.in, afcat.cdac.in and joinindiannavy.gov.in still give no HTTP answer from the runner (curl code 000); bpsconline.bihar.gov.in answers but was already judged. Nothing added.
