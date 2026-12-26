@@ -1,5 +1,5 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 9,
+   "days": 8,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 20,
+   "days": 19,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 37,
+   "days": 36,
    "state": "soon",
    "stale": true
   },
@@ -57,7 +57,7 @@
    "to": "2027-03-08",
    "confirmed": false,
    "source": "",
-   "days": 45,
+   "days": 44,
    "state": "soon",
    "stale": true
   }
@@ -76,11 +76,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 99,
+    "performance": 87,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0.065",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -106,7 +106,7 @@
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 3
+   "impressions": 5
   },
   "topQueries": [
    {
@@ -149,26 +149,8 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/management-trainees-xvi/",
-   "text": "CRP-PO/MTs-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/specialist-officers-xvi/",
-   "text": "CRP-SPL-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/csaxvijul26/dcaadh_dec26/",
+   "href": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
    "text": "CRP-CSA-XVI"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/rcffodec26/",
-   "text": "RCF Recruitment for the post of Officer (Finance) E1 Grade Registration From 24-Dec-2026"
   }
  ],
  "alerts": [
