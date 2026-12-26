@@ -72,6 +72,8 @@ const CASES = [
   ['bank-sig', 'dark-signature-photo.jpg', 'bank recruitment style: signature photo → JPG, 10-20 KB'],
   ['pol-photo', 'big-photo.jpg', 'police application style: big photo → JPEG, at most 150 KB'],
   ['pol-sig', 'signature.png', 'police application style: PNG signature → JPEG, within 150 KB'],
+  ['lab-sig', 'signature.png', 'forensic lab application style: PNG signature → exactly 140x60 JPG, 10-20 KB'],
+  ['lab-doc', 'certificate.pdf', 'forensic lab application style: certificate PDF "not exceeding 500 KB" → PDF, within 500 KB'],
   ['adm-photo', 'big-photo.jpg', 'child admission style: big photo → 100 KB, only jpg/jpeg/png'],
   ['adm-doc', 'certificate.pdf', 'child admission style: certificate PDF → only pdf, 500 KB'],
   ['dpi-photo', 'big-photo.jpg', '"scanned at 300 DPI": the JPG says 300 DPI inside'],
