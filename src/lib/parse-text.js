@@ -72,10 +72,10 @@ export function parseSize(t) {
   if (m) return order(toKB(m[1], m[3]), toKB(m[2], m[3]));
   const out = {};
   // maximum
-  m = t.match(new RegExp('(?:max(?:imum)?(?:\\s*(?:file\\s*)?size)?|up\\s*to|upto|less\\s*than|lesser\\s*than|not\\s*(?:to\\s*)?(?:exceed(?:ing)?|more\\s*than|greater\\s*than)|should\\s*not\\s*exceed|must\\s*not\\s*exceed|must\\s*be\\s*(?:under|below|less\\s*than)|under|below|within|size\\s*limit|limit|<=?)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
+  m = t.match(new RegExp('(?:max(?:imum)?(?:\\s*(?:file\\s*)?size)?|up\\s*to|upto|less\\s*than|lesser\\s*than|not\\s*(?:to\\s*|be\\s*)?(?:exceed(?:ing)?|more\\s*than|greater\\s*than)|should\\s*not\\s*exceed|must\\s*not\\s*exceed|must\\s*be\\s*(?:under|below|less\\s*than)|under|below|within|size\\s*limit|limit|<=?)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
   if (m) out.max = toKB(m[1], m[2]);
   // minimum
-  m = t.match(new RegExp('(?:min(?:imum)?(?:\\s*(?:file\\s*)?size)?|at\\s*least|not\\s*less\\s*than|(?<!not\\s|no\\s)more\\s*than|(?<!not\\s|no\\s)greater\\s*than|above)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
+  m = t.match(new RegExp('(?:min(?:imum)?(?:\\s*(?:file\\s*)?size)?|at\\s*least|not\\s*less\\s*than|(?<!not\\s|no\\s|not\\sbe\\s)more\\s*than|(?<!not\\s|no\\s|not\\sbe\\s)greater\\s*than|above)\\s*(?:is\\s*|of\\s*|:\\s*|-\\s*)?' + NUM + '\\s*' + UNIT));
   if (m) out.min = toKB(m[1], m[2]);
   // "size: 2 mb" with nothing else: treat a lone size next to "size" as a maximum
   if (out.max == null && out.min == null) {

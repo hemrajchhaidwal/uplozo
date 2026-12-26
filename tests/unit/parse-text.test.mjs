@@ -18,6 +18,8 @@ const SIZE_CASES = [
   ['Maximum file size: 1 MB', { max: 1024 }],
   ['Max. size 500 KB', { max: 500 }],
   ['should not exceed 100 KB', { max: 100 }],
+  ['Size of the file should not be exceeding 500 KB', { max: 500 }],
+  ['file size should not be more than 200 KB', { max: 200 }],
   ['File must be less than 300kb', { max: 300 }],
   ['Upload up to 5 MB', { max: 5120 }],
   ['not more than 200 KB', { max: 200 }],

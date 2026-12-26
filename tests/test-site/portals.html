@@ -192,5 +192,16 @@
   <span class="out" id="pol-sig-out"></span>
 </fieldset>
 
+<fieldset><legend>Forensic lab assistant application style: signature and documents</legend>
+  <label for="lab-sig">Signature file type/ size (jpg/jpeg)</label>
+  <p>Size of file should be between 10kb - 20kb and Dimensions 140 x 60 pixels. Ensure that the size of the scanned image is not more than 20kb.</p>
+  <input type="file" id="lab-sig" data-check='{"types":["image/jpeg"],"min":10,"max":20,"w":140,"h":60}'>
+  <span class="out" id="lab-sig-out"></span>
+  <label for="lab-doc">Educational certificate (PDF)</label>
+  <p>All Documents must be in PDF format. Size of the file should not be exceeding 500 KB.</p>
+  <input type="file" id="lab-doc" data-check='{"types":["application/pdf"],"max":500}'>
+  <span class="out" id="lab-doc-out"></span>
+</fieldset>
+
 <script src="check.js"></script>
 </body></html>
