@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 8,
+   "days": 7,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 19,
+   "days": 18,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 36,
+   "days": 35,
    "state": "soon",
    "stale": true
   },
@@ -57,7 +57,7 @@
    "to": "2027-03-08",
    "confirmed": false,
    "source": "",
-   "days": 44,
+   "days": 43,
    "state": "soon",
    "stale": true
   }
@@ -102,11 +102,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 18
+   "impressions": 7
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 5
+   "impressions": 16
   },
   "topQueries": [
    {
@@ -145,17 +145,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_23.12.2026.pdf",
-   "text": "CRP-CSA-XVI"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
