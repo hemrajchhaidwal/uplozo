@@ -35,3 +35,10 @@ One line per published post, newest last: date · type · formula · first line 
 2026-12-26 (Sat) · Teach · carousel list · IBPS declaration: 5 things to get right · /exams/ibps-po/
 2026-12-27 (Sun) · Opinion · 17 Head To Head · Cyber cafe versus your phone? Phone won, free. · /tools/resize-photo-in-kb/
 2026-12-28 (Mon) · Offer · 14 The Callout · Your photo failed? Not again. Chrome fixes it. · /exams/sbi-po/
+2026-12-29 (Tue) · Teach · 7 Wrong Way, Right Way · Don't wear a mask in your JEE Main photo. · /exams/jee-main/
+2026-12-30 (Wed) · Opinion · carousel list · NEET UG: 3 uploads, 3 limits · /exams/neet-ug/
+2026-12-31 (Thu) · Teach · 23 The Statistic · Don't hide your ears. UPSC wants 75% face. · /exams/upsc-cse/
+2027-01-01 (Fri) · Story · 5 Time Collapse · 2 minutes left. Your thumb scan: {before}. · /tools/signature-resize/
+2027-01-02 (Sat) · Teach · carousel myth vs fact · Form wants a PDF. You have photos. · /tools/jpg-to-pdf/
+2027-01-03 (Sun) · Opinion · 8 Insider Leak · Don't skip your SBI PO thumb. Right works. · /exams/sbi-po/
+2027-01-04 (Mon) · Teach · 4 The Replacement · Don't shrink your photo below 20 KB. · /tools/resize-photo-in-kb/
