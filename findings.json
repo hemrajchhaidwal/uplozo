@@ -1,5 +1,5 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 7,
+   "days": 6,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 18,
+   "days": 17,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 35,
+   "days": 34,
    "state": "soon",
    "stale": true
   },
@@ -57,7 +57,7 @@
    "to": "2027-03-08",
    "confirmed": false,
    "source": "",
-   "days": 43,
+   "days": 42,
    "state": "soon",
    "stale": true
   }
@@ -76,11 +76,11 @@
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
+    "performance": 99,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0.252",
+    "cls": "0.065",
     "tbt": "0 ms"
    },
    {
@@ -102,7 +102,7 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 7
+   "impressions": 6
   },
   "weekBefore": {
    "clicks": 0,
