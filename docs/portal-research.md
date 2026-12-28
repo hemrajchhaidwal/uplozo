@@ -14,6 +14,7 @@ Rules change with each recruitment notice. A portal checked more than 180 days a
 ## Queue (top = next)
 
 - [ ] RRB (rrbapply.gov.in): photo, signature, SC/ST certificate
+  - 2026-12-29 (afternoon run), still not confirmed: rrbapply, rrbcdg, rpsc, rsmssb/rssb, esb.mp, mppsc, joinindianarmy, afcat, agnipathvayu and joinindiannavy give no HTTP answer (curl code 000); sso.rajasthan.gov.in and bpsconline answer but were already judged. A search for RPSC/SSO Rajasthan limits shows only per-advertisement figures that differ (e.g. photo 20–50 KB / signature 10–20 KB in one, 50–100 KB / 10–50 KB in others), so no single rule. Nothing added.
   - 2026-12-27 (afternoon run), still not confirmed: rrbcdg, rrbapply, rpsc, rsmssb, mppsc, joinindianarmy, afcat and joinindiannavy give no HTTP answer (curl code 000); bpsconline answers but was already judged. Nothing added.
   - 2026-12-26 (afternoon run), still not confirmed: rrbcdg, rrbapply, rpsc and rsmssb give no HTTP answer (curl code 000). Nothing added.
   - 2026-12-25 (afternoon run), still not confirmed: rrbapply, rrbcdg, rpsc, rsmssb, mppsc, esb.mp, joinindianarmy, afcat and joinindiannavy still give no HTTP answer (curl code 000); travel.state.gov gives 403; digilocker answers but was already judged. Nothing added.
