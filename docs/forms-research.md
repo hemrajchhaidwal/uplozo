@@ -24,6 +24,7 @@ and uses no logos or real body names on the look-alike.
   - 2026-11-30, still blocked: odishapolice.gov.in, svmcm.wb.gov.in refuse connections (ECONNREFUSED); pdf-text printed nothing for the Odisha and WB police PDFs. Stays on top.
   - 2026-11-29, not tried again: government recruitment sites (rsmssb, esb.mp.gov.in) time out from the runner; the item stays at the top.
 - [ ] DigiLocker-style document upload or e-district certificate application: PDF size limits
+  - 2026-12-30, night run: General_Faq.pdf fetch gave no data in 30 s again. Search summary only ("file size should not be more than 100 KB, clearly legible"; Kerala e-District differs: 100 KB per page, 10 pages), not the page's own wording, so no look-alike added. Police item also still unreachable (curl code 000 for jkbopee and itbpolice).
   - 2026-12-11, not done: search points to the Delhi e-District FAQ (https://edistrict.delhi.gov.in/Downloads/Instruction/General_Faq.pdf, said to say about 100 KB) but the site times out from the runner, so the wording could not be read. No look-alike added.
 - [ ] Job portals with resume upload (PDF/DOCX limits)
 - [ ] Railway (RRB/RRC) group D or ALP: signature, SC/ST certificate
