@@ -142,6 +142,18 @@ await check('PNG signatures (neet-sig, ssc-sig, upsc-sig) come out as dark ink o
   return out;
 });
 
+// Added in the 2026-12-31 quality review: the newer signature fields (even the tiny 140x60 one) must also give dark
+// ink on white paper, cropped close, so the strokes do not wash out when the picture is made small.
+await check('PNG signatures in newer fields (rrb-sig, sc-sig, pol-sig, lab-sig) are dark ink on white paper, cropped close', async () => {
+  const out = {};
+  for (const id of ['rrb-sig', 'sc-sig', 'pol-sig', 'lab-sig']) {
+    const l = await look(id);
+    if (l.corners < 245 || l.darkest > 60 || l.span < 0.75) throw new Error(id + ' ' + JSON.stringify(l));
+    out[id] = l;
+  }
+  return out;
+});
+
 await check('dark-table signature photo (bank-sig) → white paper, dark ink, no black frame, cropped close', async () => {
   const l = await look('bank-sig');
   if (l.corners < 245 || l.darkest > 60 || l.span < 0.75) throw new Error(JSON.stringify(l));
