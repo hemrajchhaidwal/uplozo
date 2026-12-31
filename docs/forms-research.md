@@ -9,6 +9,7 @@ and uses no logos or real body names on the look-alike.
 ## Queue (top = next)
 
 - [ ] State police or teacher recruitment: photo, signature, thumb
+  - 2027-01-01, night run: jkbopee.gov.in (fetch: no data in 30 s), recruitment.itbpolice.nic.in, edistrict.delhi.gov.in and rrbcdg.gov.in (curl code 000) all unreachable from the runner. Nothing read, no look-alike added. Stays on top.
   - 2026-12-29, second afternoon run: jkbopee.gov.in/html/ImageGuidelines.htm gave no data in 30 s again; a search found only other bodies' pages and summaries, not an official police or teacher page read in full. Nothing added. Stays on top.
   - 2026-12-29, afternoon run: jkbopee.gov.in, edistrict.delhi.gov.in, recruitment.itbpolice.nic.in and naukri.com give no HTTP answer from the runner (curl code 000); foundit.in gives 403. Nothing read, no look-alike added. Stays on top.
   - 2026-12-27, night run: jkbopee.gov.in/html/ImageGuidelines.htm fetch timed out, recruitment.crpf.gov.in PDF gave HTTP 403 and wbpolice.gov.in timed out. Search summaries only (J&K thumb 10-50 KB, Rajasthan thumb 20-50 KB), not the pages' own wording, so no look-alike added. Stays on top.
