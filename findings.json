@@ -1,5 +1,5 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 3,
+   "days": 2,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 14,
+   "days": 13,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 31,
+   "days": 30,
    "state": "soon",
    "stale": true
   },
@@ -57,7 +57,7 @@
    "to": "2027-03-08",
    "confirmed": false,
    "source": "",
-   "days": 39,
+   "days": 38,
    "state": "soon",
    "stale": true
   }
@@ -72,15 +72,15 @@
     "accessibility": 100,
     "lcp": "0.8 s",
     "cls": "0.033",
-    "tbt": "0 ms"
+    "tbt": "20 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 90,
+    "performance": 87,
     "seo": 100,
     "accessibility": 100,
-    "lcp": "1.7 s",
-    "cls": "0.202",
+    "lcp": "0.9 s",
+    "cls": "0.252",
     "tbt": "0 ms"
    },
    {
@@ -102,11 +102,11 @@
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
    "clicks": 0,
-   "impressions": 10
+   "impressions": 11
   },
   "weekBefore": {
    "clicks": 0,
-   "impressions": 19
+   "impressions": 18
   },
   "topQueries": [
    {
@@ -154,38 +154,20 @@
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/clerical-cadre-xv/",
-   "text": "CRP-CSA-XV"
+   "href": "https://www.ibps.in/wp-content/uploads/1.ADVERTISEMENT_FOR_PROFESSOR_AND_DM-AI_APPLICATION_DEVELOPER.pdf",
+   "text": "Advertisement"
   },
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
-   "text": "CRP-PO/MTs-XVI"
+   "href": "https://www.ibps.in/wp-content/uploads/ADVERTISEMENT_FOR_EXEC_SECT__CH_HINDI_OFFICER_ON_CONTRACT_2.pdf",
+   "text": "Advertisement"
   },
   {
    "exam": "IBPS PO",
    "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/nabsagnov26/",
-   "text": "NABFID Recruitment of Officers (Senior Analyst Grade) On Full Term (Regular Basis) Registration From 31-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/naboftnov26/",
-   "text": "NABFID Recruitment of Officers (Senior Analyst Grade) on Fixed Term Basis (On Contract) Registration From 31-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/oiclaoapr26/",
-   "text": "OICL Recruitment of 596 Administrative Officers (Scale-I) Registration From 29-Dec-2026"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://ibpsreg.ibps.in/uiiclajul26/",
-   "text": "UIICL Recruitment of Assistant Registration From 26-Dec-2026"
+   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
+   "text": "CRP-RRBs–XIV"
   }
  ],
  "alerts": [
