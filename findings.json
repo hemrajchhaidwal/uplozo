@@ -1,5 +1,5 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "season": [
   {
    "id": "cuet-ug",
@@ -12,7 +12,7 @@
    "to": "2027-01-30",
    "confirmed": false,
    "source": "",
-   "days": 2,
+   "days": 1,
    "state": "soon",
    "stale": false
   },
@@ -27,7 +27,7 @@
    "to": "2027-02-03",
    "confirmed": false,
    "source": "",
-   "days": 13,
+   "days": 12,
    "state": "soon",
    "stale": true
   },
@@ -42,7 +42,7 @@
    "to": "2027-02-25",
    "confirmed": false,
    "source": "",
-   "days": 30,
+   "days": 29,
    "state": "soon",
    "stale": true
   },
@@ -57,7 +57,7 @@
    "to": "2027-03-08",
    "confirmed": false,
    "source": "",
-   "days": 38,
+   "days": 37,
    "state": "soon",
    "stale": true
   }
@@ -72,15 +72,15 @@
     "accessibility": 100,
     "lcp": "0.8 s",
     "cls": "0.033",
-    "tbt": "20 ms"
+    "tbt": "0 ms"
    },
    {
     "page": "/tools/resize-photo-in-kb/",
-    "performance": 87,
+    "performance": 100,
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0.252",
+    "cls": "0",
     "tbt": "0 ms"
    },
    {
@@ -89,7 +89,7 @@
     "seo": 100,
     "accessibility": 100,
     "lcp": "0.9 s",
-    "cls": "0.002",
+    "cls": "0",
     "tbt": "0 ms"
    }
   ],
@@ -101,8 +101,8 @@
  "gsc": {
   "site": "sc-domain:uplozo.globlly.com",
   "week": {
-   "clicks": 0,
-   "impressions": 11
+   "clicks": 1,
+   "impressions": 20
   },
   "weekBefore": {
    "clicks": 0,
@@ -110,9 +110,19 @@
   },
   "topQueries": [
    {
+    "query": "ssc cgl signature",
+    "clicks": 0,
+    "impressions": 2
+   },
+   {
     "query": "ssc chsl photo and signature size",
     "clicks": 0,
     "impressions": 2
+   },
+   {
+    "query": "cgl format",
+    "clicks": 0,
+    "impressions": 1
    },
    {
     "query": "cgl photo",
@@ -150,29 +160,8 @@
    "top": []
   }
  },
- "notices": [
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/1.ADVERTISEMENT_FOR_PROFESSOR_AND_DM-AI_APPLICATION_DEVELOPER.pdf",
-   "text": "Advertisement"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/wp-content/uploads/ADVERTISEMENT_FOR_EXEC_SECT__CH_HINDI_OFFICER_ON_CONTRACT_2.pdf",
-   "text": "Advertisement"
-  },
-  {
-   "exam": "IBPS PO",
-   "slug": "ibps-po",
-   "href": "https://www.ibps.in/index.php/rural-bank-xiv/",
-   "text": "CRP-RRBs–XIV"
-  }
- ],
- "alerts": [
-  "New links on official exam sites: IBPS PO. Check the limits on their guides."
- ],
+ "notices": [],
+ "alerts": [],
  "pages": {
   "tools": [
    "resize-photo-in-kb",
